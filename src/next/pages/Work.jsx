@@ -11,8 +11,6 @@ import { gsap } from "../motion";
 import { Footer } from "../NextApp";
 import duoCardMp4 from "../../assets/case-studies/duo/duo-card.mp4";
 import duoCardPoster from "../../assets/case-studies/duo/duo-card-poster.jpg";
-import evenHand from "../../assets/case-studies/even-hand.png";
-import evenCardBg from "../../assets/case-studies/even/card-bg.jpg";
 import bHome from "../../assets/case-studies/bound/bound-card.jpg";
 import jCard from "../../assets/case-studies/joydrop/joydrop-card.jpg";
 import lCard from "../../assets/case-studies/layer2/layer-card.jpg";
@@ -130,11 +128,9 @@ const ORDER = ["joydrop", "utter", "layer", "even", "bound"];
 const ordered = [...all].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORDER.indexOf(b.slug) + 1 || 99));
 // card backdrops picked by hand: Even in the app's own blue, Bound on the research chat's photo
 const CARD_BG = {
-  // a bus interior, blurred and grained in the file itself, so it reads as a soft gradient behind the hand
-  even: `center / cover no-repeat url(${evenCardBg})`,
 };
-const FULLBLEED = ["utter", "iphone-duo", "zoomies", "bound", "joydrop", "layer"]; // no colour panel, the content fills the card
-const FLOW = { even: 2, layer: 1, bound: 1 }; // which of the Solution flows to show
+const FULLBLEED = ["even", "utter", "iphone-duo", "zoomies", "bound", "joydrop", "layer"]; // no colour panel, the content fills the card
+const FLOW = { layer: 1, bound: 1 }; // which of the Solution flows to show
 const appClip = (p) => {
   const sol = p.sections?.[0] || {};
   if (p.slug in FLOW && sol.flows?.[FLOW[p.slug]]) { const f = sol.flows[FLOW[p.slug]]; return { kind: f.kind || "phone", frame: f.frame, mp4: f.mp4, poster: f.poster, tone: f.tone }; }
@@ -162,8 +158,8 @@ const CardArt = ({ p }) => {
       <Clip mp4={p.cardDemo.mp4} poster={p.cardDemo.poster} className="w-[84%] h-auto shadow-[0_12px_30px_-12px_rgba(30,60,110,0.35)]" />
     </div>
   );
-  // Even: the phone in hand, cropped in close on the route
-  if (p.slug === "even") return <img src={evenHand} alt="" loading="lazy" className="absolute max-w-none w-[165%] left-[-16%] top-[-4%]" />;
+  // Even: the reach dial turning on the web app, cropped tall so the ring fills the card
+  if (p.slug === "even" && p.cardDemo?.mp4) return <Clip mp4={p.cardDemo.mp4} poster={p.cardDemo.poster} className="absolute inset-0 w-full h-full object-cover" />;
   // Joydrop: the app in hand, sending a joydrop
   if (p.slug === "joydrop") return <img src={jCard} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[78%_50%]" />;
   if (p.slug === "iphone-duo") return <Clip mp4={duoCardMp4} poster={duoCardPoster} className="absolute inset-0 w-full h-full object-cover scale-[1.06]" />;

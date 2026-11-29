@@ -60,24 +60,37 @@ import boundIconHome from "../../assets/case-studies/bound/icon-homescreen.png";
 import boundTearSpec from "../../assets/case-studies/bound/tear-spec.jpg";
 import boundPortraits from "../../assets/case-studies/bound/portrait-picker.jpg";
 import boundSignIn from "../../assets/case-studies/bound/sign-in.jpg";
-import evenCard from "../../assets/case-studies/even/card-3d.png";
-import evenHero from "../../assets/case-studies/even/hero-3d.jpg";
-import evenHeroMp4 from "../../assets/case-studies/even/hero-flyin.mp4";
-import evenHeroPoster from "../../assets/case-studies/even/hero-flyin-poster.jpg";
+import evenCardMp4 from "../../assets/case-studies/even/web-card.mp4"; // the reach dial, cropped tall
+import evenCardPoster from "../../assets/case-studies/even/web-card-poster.jpg";
+import evenHeroMp4 from "../../assets/case-studies/even/web-hero.mp4"; // a full pass through the web app, recorded on a Mac
+import evenHeroPoster from "../../assets/case-studies/even/web-hero-poster.jpg";
+import evenBts from "../../assets/case-studies/even/bts-web-and-ios.jpg"; // the web app and the iOS simulator side by side
+import evenDragMp4 from "../../assets/case-studies/even/web-drag.mp4";
+import evenDragPoster from "../../assets/case-studies/even/web-drag-poster.jpg";
+import evenDialMp4 from "../../assets/case-studies/even/web-dial.mp4";
+import evenDialPoster from "../../assets/case-studies/even/web-dial-poster.jpg";
+import evenInspectMp4 from "../../assets/case-studies/even/web-inspect.mp4";
+import evenInspectPoster from "../../assets/case-studies/even/web-inspect-poster.jpg";
+import evenDetailsMp4 from "../../assets/case-studies/even/web-details.mp4";
+import evenDetailsPoster from "../../assets/case-studies/even/web-details-poster.jpg";
+import evenWebOnboardingMp4 from "../../assets/case-studies/even/web-onboarding.mp4";
+import evenWebRoute from "../../assets/case-studies/even/web-route.jpg";
+import evenWebReach from "../../assets/case-studies/even/web-reach.jpg";
+import evenSketchPlates from "../../assets/case-studies/even/sketches/01-two-plates.svg";
+import evenSketchSize from "../../assets/case-studies/even/sketches/02-sizing-the-ring.svg";
+import evenSketchRim from "../../assets/case-studies/even/sketches/03-words-on-the-rim.svg";
+import evenSketchModes from "../../assets/case-studies/even/sketches/04-route-vs-reach.svg";
+import evenSketchDial from "../../assets/case-studies/even/sketches/05-the-dial.svg";
+import evenIosOnboardingMp4 from "../../assets/case-studies/even/ios-onboarding.mp4";
+import evenIosOnboardingPoster from "../../assets/case-studies/even/ios-onboarding-poster.jpg";
+import evenIosReachMp4 from "../../assets/case-studies/even/ios-reach-to-route.mp4";
+import evenIosReachPoster from "../../assets/case-studies/even/ios-reach-to-route-poster.jpg";
+import evenIosRoute from "../../assets/case-studies/even/ios-route.jpg";
+import evenIosDetails from "../../assets/case-studies/even/ios-details.jpg";
+import evenIosSettings from "../../assets/case-studies/even/ios-route-settings.jpg";
 import evenBgBay from "../../assets/case-studies/even/bg-bay.jpg"; // looking down to the bay and Alcatraz
 import evenBgHill from "../../assets/case-studies/even/bg-hill.jpg"; // a street climbing toward Russian Hill
 import evenBgStreet from "../../assets/case-studies/even/bg-street.jpg"; // a steep block of bay windows
-import evenIcons from "../../assets/case-studies/even/icons.png";
-import evenSlopeLayer from "../../assets/case-studies/even/slope-layer.png";
-import evenLegend from "../../assets/case-studies/even/legend.png";
-import evenTripInfo from "../../assets/case-studies/even/trip-info.png";
-import evenDirections from "../../assets/case-studies/even/directions.png";
-import evenAppStartMp4 from "../../assets/case-studies/even/app-start-2.mp4";
-import evenAppStartPoster from "../../assets/case-studies/even/app-start-2-poster.jpg";
-import evenChangeLocationMp4 from "../../assets/case-studies/even/change-location.mp4";
-import evenChangeLocationPoster from "../../assets/case-studies/even/change-location-poster.jpg";
-import evenPickLocationMp4 from "../../assets/case-studies/even/pick-location-2.mp4";
-import evenPickLocationPoster from "../../assets/case-studies/even/pick-location-2-poster.jpg";
 import utterHeroMp4 from "../../assets/case-studies/utter/hero-watch-3.mp4";
 import utterHeroWrist from "../../assets/case-studies/utter/hero-wrist.jpg"; // the welcome screen on a wrist
 import lumonHeroMp4 from "../../assets/case-studies/lumon/hero-imac.mp4";
@@ -885,57 +898,98 @@ export const projects = [
     name: "Even",
     tagline: "Directions that know the hills",
     featured: true,
-    tags: ["iOS", "Python", "PostGIS"],
-    frame: evenCard,
-    tint: "#141a2e", // deep blue behind the 3D phones
-    // full-bleed 3D render with its own blue gradient background
-    heroImage: evenHero,
-    // the phones fly in on a loop (wins over heroImage)
-    heroVideo: { mp4: evenHeroMp4, poster: evenHeroPoster, width: "mx-auto md:w-[82%]" },
+    tags: ["Web", "TypeScript", "MapLibre"],
+    // work card: the reach dial turning, cropped tall from the web app
+    cardDemo: { kind: "video", mp4: evenCardMp4, poster: evenCardPoster },
+    frame: evenCardPoster,
+    tint: "#15120F",
+    // the web app on a MacBook: a route, the reach dial, then a long route across the Mission
+    laptopDemo: { frame: macbookFrame, mp4: evenHeroMp4, poster: evenHeroPoster },
     github: "https://github.com/RJoshi141/even",
+    site: "https://rjoshi141.github.io/even/",
+    siteLabel: "rjoshi141.github.io/even",
     summary:
-      "Map apps send everyone the same way. In San Francisco that can mean a 15% hill or a corner with no curb ramp. Even plans routes around how you get around, then shows you why it picked them.",
+      "Map apps send everyone the same way. In San Francisco that can mean a 15% hill or a corner with no curb ramp. Even plans step-free routes around how you get around, shows you why, and runs entirely in the browser.",
     role: "Solo: design, data, engineering",
-    platform: "iOS 26",
+    platform: "Web, with an iOS app",
     year: "2026",
-    stack: ["SwiftUI", "MapKit", "Swift Charts", "FastAPI", "PostGIS", "pgRouting", "Python"],
+    stack: ["React", "TypeScript", "MapLibre GL", "Vite", "Python", "PostGIS", "pgRouting", "SwiftUI"],
     layout: "story",
-    accent: "#1D4ED8",
+    accent: "#FF6A13",
     sections: [
       {
         eyebrow: "Solution", nav: "Solution",
-        heading: "Directions that know the hills",
-        body: "Tell it how you get around. It plans around the slopes and curbs that would stop you, and shows you why.",
-        flows: [
-          {
-            label: "Get started",
-            text: "One question first: how do you get around? A manual chair, a power chair, a cane or a stroller each set their own uphill, downhill and curb limits, so every route after that is planned for you.",
-            frame: iphoneFrame, mp4: evenAppStartMp4, poster: evenAppStartPoster,
-            tone: `center / cover no-repeat url(${evenBgBay})`,
-          },
-          {
-            label: "Search",
-            text: "Search only suggests places Even can actually route to, and checks that where you are is covered first. No dead ends after you've already picked a destination.",
-            frame: iphoneFrame, mp4: evenPickLocationMp4, poster: evenPickLocationPoster,
-            tone: `center / cover no-repeat url(${evenBgHill})`,
-          },
-          {
-            label: "Tap anywhere",
-            text: "Tap any sidewalk to see its incline and surface before you commit, then start or end a route right there. The map becomes something you can question, not just follow.",
-            frame: iphoneFrame, mp4: evenChangeLocationMp4, poster: evenChangeLocationPoster,
-            tone: `center / cover no-repeat url(${evenBgStreet})`,
-          },
+        heading: "A map printed for one trip",
+        body: [
+          "Tell it how you get around and where you're going. Even finds the gentlest step-free way, draws a ring around just that trip, and writes the answer on the rim: how long, whether it fits you, and what to watch for.",
+          "Switch to Reach and the ring becomes a dial. Turn it, and the city inks in everywhere you can get to in that many minutes.",
+        ],
+        web: [
+          { mp4: evenDragMp4, poster: evenDragPoster, caption: "Drag A or B and the route redraws as you move. The back arrow puts it where it was." },
+          { mp4: evenDialMp4, poster: evenDialPoster, caption: "Reach: turn the number on the rim. Paths ink in as they come into range, and stations stamp black." },
+          { mp4: evenInspectMp4, poster: evenInspectPoster, caption: "Tap any sidewalk to see its incline, length and surface, then start or end a route right there." },
+          { mp4: evenDetailsMp4, poster: evenDetailsPoster, caption: "Drag along the hills chart and the spot lights up on the map. Click a step to fly to it." },
         ],
       },
       {
         eyebrow: "Problem", nav: "Problem",
         heading: "A route is only as good as its worst block",
-        body: "Map apps send everyone the same way. In San Francisco that can mean a 15% hill or a corner with no curb ramp, and one of those is enough to end the trip.",
+        body: "Map apps send everyone the same way. In San Francisco that can mean a 15% hill, a corner with no curb ramp, or stairs in the middle of the route, and one of those is enough to end the trip for someone in a wheelchair, on a cane or pushing a stroller.",
+      },
+      {
+        eyebrow: "Exploration", nav: "The ring",
+        heading: "One circle instead of a legend",
+        body: [
+          "A normal basemap makes every street shout at once, so the route gets lost. I sketched the map as a two-ink risograph instead: the city in one flat orange, and a paper circle that only shows your trip.",
+          "The circle then had to earn its place. It had to frame the route without cropping it, carry the answer around its edge, and work as a control in Reach.",
+        ],
+        media: [
+          { src: evenSketchPlates, caption: "Two plates and a hole: orange for context, paper for the trip." },
+          { src: evenSketchSize, caption: "Sizing the ring. Through A and B cropped the route; around the whole trip stayed." },
+          { src: evenSketchRim, caption: "Words on the rim: the verdict, the time and the hills, with the badge kept clear of A and B." },
+          { src: evenSketchModes, caption: "The same ring does two jobs: it frames a route, and measures what's in reach." },
+          { src: evenSketchDial, caption: "The dial: drag the number, not a slider. Distance from A sets the minutes." },
+        ],
+      },
+      {
+        eyebrow: "Design decision", nav: "Design decisions",
+        heading: "Your limit is a wall, not a penalty",
+        decision: {
+          options: [{ label: "Penalize steep blocks" }, { label: "Block anything over your limit" }],
+          chose: 1,
+          why: "A penalty can still be paid. A wall means the route never asks you to climb what you can't, and if nothing fits the whole way, Even takes you as close as it can and says how far is left.",
+        },
+        steps: [
+          {
+            label: "Over your limits is impassable",
+            text: "Uphill and downhill are checked separately, in the direction you're travelling. -1 means the edge doesn't exist.",
+            code: `// forward travel climbs at +grade; reverse travel climbs at -grade
+const climb = forward ? g.grade[e] : -g.grade[e]
+if (blocked || climb > up || -climb > down) return -1
+return weight(g, e)`,
+          },
+          {
+            label: "Everything else costs extra",
+            text: "Hills, unsurveyed curbs and worn ramps make an edge feel longer than it is, so a 15 m crossing with a bad ramp is worth a 45 m detour.",
+            code: `WEIGHT = length_m * (1 + abs(grade) / 10)
+    * (curb == 'unknown' ? 1.5 : 1)
+    * (steep_ramp || poor_ramp ? 4 : 1)`,
+          },
+        ],
+      },
+      {
+        eyebrow: "Design", nav: "The plan",
+        heading: "Read it like a station sign",
+        body: "The panel reads top to bottom like a sentence and a sign: From, To, As, then the answer. The answer borrows from subway wayfinding: an arrow that points the way, a big departure-board time, and round line bullets for climb, drop and steps. Hover any bullet and it explains itself.",
+        media: [
+          { src: evenWebRoute, caption: "Route: the trip card, the sign, and the ring with its verdict, time and hills on the rim." },
+          { src: evenWebReach, caption: "Reach: how much of the city is in range in 13 minutes. Hovering a station lights it up on the map." },
+        ],
       },
       {
         eyebrow: "Engineering", nav: "Data",
         heading: "Building the map from open data",
-        body: "No single dataset knows where you can roll, so Even stitches four into one graph.",
+        body: "No single dataset knows where you can roll, so a Python pipeline stitches four into one graph.",
         steps: [
           { label: "Sidewalks", text: "OpenStreetMap sidewalks, crossings, steps and elevators, loaded into PostGIS." },
           {
@@ -954,84 +1008,81 @@ MAX_CORNER_ANGLE = 67.5     # end's bearing must roughly point at the labeled co
         ],
       },
       {
-        eyebrow: "Design decision", nav: "Design decisions",
-        heading: "Your limit is a wall, not a penalty",
-        decision: {
-          options: [{ label: "Penalize steep blocks" }, { label: "Block anything over your limit" }],
-          chose: 1,
-          why: "A penalty can still be paid. A wall means the route never asks you to climb what you can't.",
-        },
+        eyebrow: "Engineering", nav: "In the browser",
+        heading: "No server: routing runs in the browser",
+        body: "The first version asked a FastAPI server for every route. For the web app I exported the graph once and ported the router to TypeScript, so it's a static site that answers as fast as you can drag a pin.",
         steps: [
-          {
-            label: "Over your limits is impassable",
-            text: "-1 means the edge doesn't exist, and uphill and downhill are checked separately.",
-            code: `# forward travel climbs at +grade; reverse travel climbs at -grade
-CASE WHEN grade > {up} OR -grade > {down} THEN -1 ELSE {WEIGHT} END AS cost,
-CASE WHEN -grade > {up} OR grade > {down} THEN -1 ELSE {WEIGHT} END AS reverse_cost`,
-          },
-          {
-            label: "Everything else costs extra",
-            text: "Hills, unsurveyed curbs and worn ramps make an edge feel longer than it is.",
-            code: `# a bad ramp makes its crosswalk cost 4x, so a ~15 m crossing
-# is worth a ~45 m detour to avoid
-WEIGHT = """length_m * (1 + abs(grade) / 10)
-    * (CASE WHEN curb = 'unknown' THEN 1.5 ELSE 1 END)
-    * (CASE WHEN steep_ramp OR poor_ramp THEN 4 ELSE 1 END)"""`,
-          },
+          { label: "A 1.8 MB graph", text: "19,352 junctions and 24,274 sidewalk edges, stored as flat columns with delta-encoded coordinates instead of GeoJSON." },
+          { label: "The same rules", text: "Dijkstra with the same cost function as the server, plus turn-by-turn steps, tap to inspect, and reach as a time-limited search." },
+          { label: "Checked against the API", text: "A test plans 240 trips both ways. 237 come back identical to the server; the other 3 tie on cost and pick a different equal path." },
         ],
       },
       {
-        eyebrow: "Core flows", nav: "Core flows",
-        heading: "One route, and why",
-        body: "One line colored by slope, green under 3% and amber up to 8%. The reasoning lives in two pop-ups.",
-        carousel: [
-          { src: evenTripInfo, tall: true, caption: "Trip info: the slope profile against your limits, and what the shortest route would have cost you." },
-          { src: evenDirections, tall: true, caption: "Directions: nine raw path pieces merged into five readable steps, each with slope and curb status." },
-          { src: evenLegend, tall: true, caption: "The legend: slope, curb status and map markers in one panel." },
-          { src: evenSlopeLayer, tall: true, caption: "The slope layer: every street colored by how steep it is." },
-        ],
+        eyebrow: "Onboarding", nav: "Onboarding",
+        heading: "Five short pages, then the map",
+        body: "What Even is, what it checks, how you get around, the two ways to plan, and where to start. Each one is a single decision, and you can skip straight to the map.",
+        video: { src: evenWebOnboardingMp4, caption: "The intro on the web: picking a stroller sets the limits shown on the card." },
       },
       {
         eyebrow: "Visual design", nav: "Visual design",
-        heading: "Subway signage, one blue",
-        body: "Bold Helvetica, thick borders and hard shadows. Blue is the only accent, so wherever it shows up, that's the thing to tap.",
-        image: { src: evenIcons, caption: "The app icon in light, dark and tinted: A to B, one bend." },
+        heading: "Two inks and one blue",
+        body: "The map is printed in fluorescent orange and paper, like a risograph. The plan around it is ink black. Blue is the only accent, so wherever it shows up, that's the thing to act on.",
         brand: {
           colors: [
-            { name: "Paper", hex: "#FBFAF7" },
-            { name: "Ink", hex: "#111111" },
+            { name: "Riso orange", hex: "#FF6A13" },
+            { name: "Paper", hex: "#FCFBF8" },
+            { name: "Ink", hex: "#15120F" },
             { name: "Blue", hex: "#1D4ED8" },
-            { name: "Light blue", hex: "#DCE6FF" },
             { name: "Easy", hex: "#15803D" },
             { name: "Moderate", hex: "#D98E04" },
           ],
         },
       },
       {
+        eyebrow: "iOS", nav: "On iPhone",
+        heading: "The same map on iPhone",
+        body: "A native SwiftUI app with the same engine ported to Swift, so it plans offline. The map is MapLibre on two plates, the paper one masked to the ring, and the plan folds down so the map gets the room.",
+        flows: [
+          { label: "Onboarding", text: "The same five pages, sized for a thumb, with the mobility icons moving the way each person moves.", frame: iphoneFrame, mp4: evenIosOnboardingMp4, poster: evenIosOnboardingPoster, tone: `center / cover no-repeat url(${evenBgBay})` },
+          { label: "Reach to route", text: "Turn the dial, change how you get around, open the stations in reach, and route to one.", frame: iphoneFrame, mp4: evenIosReachMp4, poster: evenIosReachPoster, tone: `center / cover no-repeat url(${evenBgHill})` },
+        ],
+        phones: [
+          { frame: iphoneFrame, poster: evenIosRoute, tone: `center / cover no-repeat url(${evenBgStreet})`, caption: "A route, with the plan folded to one line." },
+          { frame: iphoneFrame, poster: evenIosSettings, tone: `center / cover no-repeat url(${evenBgHill})`, caption: "The plan opened up: from, to, and four ways to get around in one row." },
+          { frame: iphoneFrame, poster: evenIosDetails, tone: `center / cover no-repeat url(${evenBgBay})`, caption: "The details sheet: hills, what to watch for, and every step." },
+        ],
+      },
+      {
+        eyebrow: "Behind the scenes", nav: "Behind the scenes",
+        heading: "Building both at once",
+        body: "The web app and the iOS app share the same graph and the same routing rules, so I kept them open side by side and checked every change in both: the same trip in the browser and in the simulator should give the same ring, the same time and the same verdict.",
+        image: { src: evenBts, caption: "The web app in the browser and the iOS app in the simulator, mid-build." },
+      },
+      {
         eyebrow: "Impact", nav: "Impact",
         heading: "Curb ramps the map can finally see",
         stats: [
           { value: "77%", label: "Curb coverage, up from 27%" },
-          { value: "4", label: "Mobility profiles" },
-          { value: "9 → 5", label: "Path pieces merged into direction steps" },
+          { value: "237/240", label: "Browser routes identical to the server" },
+          { value: "0", label: "Servers: it's a static site" },
         ],
       },
       {
         eyebrow: "What's next",
         heading: "Still to come",
-        list: ["Street names in directions.", "BART elevator outages that reroute you.", "A web client on the same API."],
+        list: ["More of San Francisco than downtown, SoMa and the Mission.", "BART elevator outages that reroute you.", "Live curb reports from people who use the routes."],
       },
     ],
     tools: [
-      { name: "Xcode", logo: "xcode" },
-      { name: "Swift", logo: "swift", note: "SwiftUI" },
-      { name: "MapKit", icon: "map" },
-      { name: "Swift Charts", icon: "chart" },
+      { name: "React", logo: "react" },
+      { name: "TypeScript", logo: "typescript" },
+      { name: "MapLibre GL", icon: "map" },
       { name: "Python", logo: "python" },
-      { name: "FastAPI", logo: "fastapi" },
       { name: "PostgreSQL", logo: "postgresql", note: "PostGIS, pgRouting" },
       { name: "Docker", logo: "docker" },
       { name: "OpenStreetMap", logo: "openstreetmap" },
+      { name: "Swift", logo: "swift", note: "SwiftUI" },
+      { name: "Xcode", logo: "xcode" },
     ],
     metrics: [],
     gallery: [],

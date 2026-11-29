@@ -107,6 +107,7 @@ const HERO_WIDTH = { utter: "w-full md:max-w-[52rem]", bound: "w-full md:w-[80%]
 const Hero = ({ p, clip = true, top = false }) => {
   let inner;
   if (p.heroVideo) inner = <video autoPlay muted loop playsInline poster={p.heroVideo.poster} src={p.heroVideo.mp4} className="w-full h-auto" />;
+  else if (p.laptopDemo) inner = <Device kind="laptop" {...p.laptopDemo} className="w-full" />;
   else if (p.landscapeDemo) inner = <Device kind="landscape" {...p.landscapeDemo} className="w-full" />;
   else if (p.phoneDemo) inner = <Device kind="phone" {...p.phoneDemo} className="h-[28rem] md:h-[32rem] mx-auto" />;
   else if (p.heroImage || p.hero) {
