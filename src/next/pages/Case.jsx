@@ -622,12 +622,12 @@ const StoryItems = ({ items, s, p }) => {
 // the rest struck through) and one line on why
 const StoryDecision = ({ d }) => (
   <div className="mt-6 md:mt-7">
-    <ul className="flex flex-wrap items-center gap-x-3 gap-y-2 text-[1rem] md:text-[1.12rem] tracking-[-0.01em]">
+    <ul className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-x-3 gap-y-1.5 text-[1rem] md:text-[1.12rem] tracking-[-0.01em]">
       {d.options.map((o, i) => {
         const on = i === d.chose;
         return (
           <li key={o.label} className="flex items-center gap-3">
-            {i > 0 && <span className="text-[var(--line)]">/</span>}
+            {i > 0 && <span className="hidden sm:inline text-[var(--line)]">/</span>}
             <span className={on ? "font-medium" : "text-[var(--muted)] line-through decoration-1"}>{o.label}</span>
             {on && <span className="w-1.5 h-1.5 rounded-full" style={{ background: "var(--accent, currentColor)" }} />}
           </li>
@@ -641,13 +641,13 @@ const StoryDecision = ({ d }) => (
 const TwoCol = ({ rows }) => {
   const code = rows.some((r) => r.code);
   return (
-    <div className={`mt-8 grid ${code ? "" : "md:grid-cols-2"} gap-x-10 gap-y-8`}>
+    <div className={`mt-8 grid grid-cols-1 ${code ? "" : "md:grid-cols-2"} gap-x-10 gap-y-8`}>
       {rows.map((r) => (
-        <div key={r.title} data-fade>
+        <div key={r.title} data-fade className="min-w-0">
           <p className="text-[0.92rem] md:text-[0.98rem] font-medium">{r.title}</p>
           <p className="mt-1.5 max-w-2xl text-[0.82rem] md:text-[0.86rem] leading-[1.6] text-[var(--muted)]">{r.text}</p>
           {r.code && (
-            <pre className="mt-4 overflow-x-auto bg-[#1C1C1B] border border-white/[0.06] p-4 md:p-5 text-[0.72rem] md:text-[0.78rem] leading-[1.6] text-[#E6E4DE]"><code className="mono">{r.code}</code></pre>
+            <pre className="mt-4 max-w-full overflow-x-auto bg-[#1C1C1B] border border-white/[0.06] p-4 md:p-5 text-[0.72rem] md:text-[0.78rem] leading-[1.6] text-[#E6E4DE]"><code className="mono">{r.code}</code></pre>
           )}
         </div>
       ))}
@@ -790,7 +790,7 @@ const StoryChapter = ({ s, p, i, prev }) => {
         <div className="mt-8 grid gap-x-6 md:gap-x-10" style={{ gridTemplateColumns: `repeat(${s.stats.length}, minmax(0, 1fr))` }}>
           {s.stats.map((m) => (
             <div key={m.label} className="pt-4 border-t border-[var(--line)]">
-              <p className="text-[2rem] md:text-[3.2rem] font-medium leading-none tracking-[-0.04em]">{m.value}</p>
+              <p className="text-[1.5rem] sm:text-[2rem] md:text-[3.2rem] font-medium leading-none tracking-[-0.04em] whitespace-nowrap">{m.value}</p>
               <p className="mt-2 text-[0.82rem] md:text-[0.95rem] leading-[1.45] text-[var(--muted)]">{m.label}</p>
             </div>
           ))}

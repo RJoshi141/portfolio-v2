@@ -943,7 +943,7 @@ export const projects = [
           "A normal basemap makes every street shout at once, so the route gets lost. I sketched the map as a two-ink risograph instead: the city in one flat orange, and a paper circle that only shows your trip.",
           "The circle then had to earn its place. It had to frame the route without cropping it, carry the answer around its edge, and work as a control in Reach.",
         ],
-        media: [
+        carousel: [
           { src: evenSketchPlates, caption: "Two plates and a hole: orange for context, paper for the trip." },
           { src: evenSketchSize, caption: "Sizing the ring. Through A and B cropped the route; around the whole trip stayed." },
           { src: evenSketchRim, caption: "Words on the rim: the verdict, the time and the hills, with the badge kept clear of A and B." },
