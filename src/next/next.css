@@ -51,7 +51,7 @@ a:hover > .roll > span + span, button:hover > .roll > span + span, .roll-host:ho
 
 /* selected text: red on a pale red wash */
 :root { --red: #B8322A; }
-::selection { background: rgba(184, 50, 42, 0.12); color: var(--red); }
+::selection { background: rgba(20, 20, 19, 0.12); color: #141413; }
 
 /* company logos in the marquee: shown in their own colors, as on the original site */
 img.logo-ink { transition: transform .4s; }
@@ -134,8 +134,8 @@ html.navigated .fade-in { animation: fade-in 0.45s ease-out 0.15s both; }
 @keyframes badge-in { from { opacity: 0; } to { opacity: 1; } }
 .badge-in { }  /* the badge fades itself in once its scene is ready (see Lanyard) */
 
-/* every text link turns red on hover */
-.has-cursor a:hover, .has-cursor button:hover { color: var(--red); }
+/* every text link turns full black on hover (from the soft grey most of them rest in) */
+.has-cursor a:hover, .has-cursor button:hover { color: #141413; }
 
 /* only words can be selected: pictures, videos, phone frames and their panels never pick up the
    selection highlight when you drag across text next to them */
@@ -149,7 +149,7 @@ img, video { -webkit-user-drag: none; }
    the page colour itself is on <body>, so it's there from the first frame */
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
 #root { animation: page-in 0.6s ease-out both; }
-/* resume roles: no red text on hover, the logo and photos fade instead */
+/* resume roles: no colour change on hover, the logo and photos fade instead */
 .has-cursor button.no-red:hover { color: inherit; }
 /* resume photos: when a role closes they rise, overshoot ~1.5px and settle */
 @keyframes photo-bounce { 0% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } 100% { transform: translateY(0); } }
@@ -250,6 +250,21 @@ img, video { -webkit-user-drag: none; }
 .bot-stars span:nth-child(3) { animation-delay: -.66s; color: #7A5CE6; }
 @keyframes bot-orbit { from { transform: rotate(0deg) translateX(15px) rotate(0deg) scaleY(1); } to { transform: rotate(360deg) translateX(15px) rotate(-360deg); } }
 /* dancing: little notes pop up and drift away */
+/* sunbathing: a few soft rays slanting down from the upper right onto Pip, no sun, just the light */
+.bot-rays { position: fixed; left: 0; bottom: 34px; width: 0; height: 0; z-index: 91; pointer-events: none; opacity: 0; transition: opacity 1.2s ease; }
+.bot-rays[data-on="1"] { opacity: 1; }
+.bot-rays i { position: absolute; left: -6px; bottom: 0; height: 16px; width: 130px; margin-bottom: -8px; transform-origin: 0 50%;
+  transform: rotate(-52deg); border-radius: 8px; filter: blur(3px);
+  background: linear-gradient(90deg, rgba(255,222,140,0) 0, rgba(255,222,140,.42) 14%, rgba(255,226,160,.18) 60%, rgba(255,230,170,0)); }
+.bot-rays i:nth-child(2) { left: 8px; height: 8px; width: 115px; transform: rotate(-47deg); opacity: .8; }
+.bot-rays i:nth-child(3) { left: -18px; height: 22px; width: 150px; transform: rotate(-58deg); opacity: .55; }
+.bot-rays i:nth-child(4) { left: -24px; bottom: -6px; width: 56px; height: 18px; transform: none; border-radius: 50%; filter: blur(6px);
+  background: radial-gradient(closest-side, rgba(255,214,120,.45), rgba(255,214,120,0)); }
+.bot-rays[data-on="1"] i:nth-child(-n+3) { animation: bot-ray 4.5s ease-in-out infinite; }
+.bot-rays[data-on="1"] i:nth-child(2) { animation-delay: -1.5s; }
+.bot-rays[data-on="1"] i:nth-child(3) { animation-delay: -3s; }
+@keyframes bot-ray { 0%, 100% { filter: blur(3px) opacity(1); } 50% { filter: blur(4px) opacity(.55); } }
+
 .bot-notes { position: fixed; left: 0; bottom: 46px; z-index: 91; pointer-events: none; opacity: 0; transition: opacity .3s ease; color: #C65989; font-size: .8rem; }
 .bot-notes[data-on="1"] { opacity: 1; }
 .bot-notes span { position: absolute; left: 0; bottom: 0; opacity: 0; animation: bot-note 1.2s infinite ease-out; }
@@ -279,12 +294,21 @@ img, video { -webkit-user-drag: none; }
 .bot-msg { max-width: 86%; padding: 9px 13px; border-radius: 18px; font-size: .84rem; line-height: 1.5; white-space: pre-wrap; }
 .bot-msg-bot { background: rgba(255,255,255,.85); border-bottom-left-radius: 6px; box-shadow: 0 0 0 0.5px rgba(0,0,0,.05), 0 2px 8px -4px rgba(0,0,0,.08); }
 .bot-msg-me { background: #141413; color: #fff; border-bottom-right-radius: 6px; }
+/* links inside Pip's answers (About her, Resume…): half-white glass pills with dark text */
 .bot-action {
   display: inline-flex; gap: 5px; align-items: center; padding: 4px 10px; border-radius: 99px; font-size: .76rem;
-  background: #FBE3EE; color: #A83F72; transition: background .2s;
+  color: #141413; background: rgba(255,255,255,.55);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 0 0 0.5px rgba(0,0,0,.12), 0 1px 3px -1px rgba(0,0,0,.12);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: background .2s, transform .25s cubic-bezier(.34,1.56,.64,1);
 }
-.bot-action:hover { background: #F6CFE1; }
-.bot-chip { padding: 6px 11px; border-radius: 99px; font-size: .78rem; font-weight: 500; background: #FBE3EE; color: #A83F72; transition: transform .25s cubic-bezier(.34,1.56,.64,1); }
+.bot-action:hover { background: rgba(255,255,255,.95); transform: translateY(-1px); }
+/* suggested questions look like your own messages: black with white text */
+.bot-chip { padding: 6px 12px; border-radius: 99px; font-size: .78rem; font-weight: 500; background: #141413; color: #fff; transition: transform .25s cubic-bezier(.34,1.56,.64,1), background .2s ease; }
+/* on hover the text stays white (not the site's usual black link hover, which vanished here) and goes bold */
+.bot-chip:hover, .has-cursor .bot-chip:hover { background: #2a2a29; color: #fff; font-weight: 600; }
+/* same for the other white-on-colour buttons in the chat */
+.has-cursor .bot-send:hover { color: #fff; }
 .bot-chips { animation: bot-rise .4s cubic-bezier(.34,1.56,.64,1) both; }
 @keyframes bot-rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 .bot-chip:hover { transform: translateY(-2px); }
@@ -360,6 +384,46 @@ img, video { -webkit-user-drag: none; }
 .pl-pip.is-shown { opacity: 1; transform: none; }
 /* a soft shadow under Pip, like the one it casts at the bottom of the page */
 .pl-pip::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 40px; height: 8px; margin-left: -20px; border-radius: 50%; background: radial-gradient(closest-side, rgba(120,40,80,.28), transparent); z-index: -1; }
-/* the progress pill: a soft grey track filling with black */
-.pl-track { width: 150px; height: 8px; border-radius: 99px; background: rgba(20,20,19,.08); box-shadow: inset 0 1px 2px rgba(0,0,0,.06); overflow: hidden; }
-.pl-bar { height: 100%; border-radius: 99px; background: #141413; transform: scaleX(.04); transform-origin: left; }
+/* the ring of dots around Pip: plain black circles that pop in one by one */
+.pl-dot { position: absolute; border-radius: 50%; background: #141413; will-change: transform; }
+
+/* footer: GitHub, LinkedIn and Medium as their real app icons, piled up in a small messy stack
+   (after adasilv2.framer.website's resume pill). Hover or focus it and they spill out into a
+   snug cluster, a little bigger and each tilted its own way. Phones have no hover, so there the icons
+   just sit in a row. */
+/* the pile sits in a small box; reaching into it fans the icons out (they stay "hovered" as you move onto them) */
+.social-pill { position: relative; width: 46px; height: 46px; }
+.social-fan { position: absolute; left: 4px; top: 4px; width: 38px; height: 38px; }
+.social-tile {
+  position: absolute; inset: 0; display: grid; place-items: center; border-radius: 11px; background: #181717;
+  box-shadow: 0 4px 10px -4px rgba(0,0,0,.35);
+  transition: transform .5s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease;
+}
+.social-tile[data-brand="GitHub"] { background: #181717; }
+.social-tile[data-brand="LinkedIn"] { background: #0A66C2; }
+.social-tile[data-brand="Medium"] { background: #000; }
+/* at rest: a small messy pile, GitHub on top */
+.social-tile:nth-child(1) { z-index: 3; transform: rotate(-8deg); }
+.social-tile:nth-child(2) { z-index: 2; transform: translate(-4px, -3px) rotate(9deg); transition-delay: .03s; }
+.social-tile:nth-child(3) { z-index: 1; transform: translate(-7px, 3px) rotate(-16deg); transition-delay: .06s; }
+/* reach for it: they spill out into a snug cluster around the pill's edge, just touching */
+.social-pill:hover .social-tile:nth-child(1), .social-pill:focus-within .social-tile:nth-child(1) { transform: translate(2px, -24px) rotate(-9deg) scale(1.06); }
+.social-pill:hover .social-tile:nth-child(2), .social-pill:focus-within .social-tile:nth-child(2) { transform: translate(-30px, -8px) rotate(8deg) scale(1.06); }
+.social-pill:hover .social-tile:nth-child(3), .social-pill:focus-within .social-tile:nth-child(3) { transform: translate(-12px, 22px) rotate(-5deg) scale(1.06); }
+/* the one under the cursor straightens, lifts to the front and says its name */
+.social-pill .social-tile:hover, .social-pill .social-tile:focus-visible { z-index: 4; box-shadow: 0 12px 22px -10px rgba(0,0,0,.45); transition-delay: 0s; }
+.social-pill .social-tile:nth-child(1):hover { transform: translate(2px, -27px) rotate(0) scale(1.16); }
+.social-pill .social-tile:nth-child(2):hover { transform: translate(-30px, -11px) rotate(0) scale(1.16); }
+.social-pill .social-tile:nth-child(3):hover { transform: translate(-12px, 19px) rotate(0) scale(1.16); }
+.social-tip {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 4px) scale(.85); white-space: nowrap; pointer-events: none;
+  padding: 2px 8px; border-radius: 99px; font-size: .62rem; color: #fff; background: #141413; opacity: 0;
+  transition: opacity .2s ease, transform .3s cubic-bezier(.34,1.56,.64,1);
+}
+.social-tile:hover .social-tip, .social-tile:focus-visible .social-tip { opacity: 1; transform: translate(-50%, 0) scale(.85); }
+@media (hover: none) {
+  .social-pill { width: auto; height: auto; }
+  .social-fan { position: static; display: flex; gap: 10px; width: auto; height: auto; margin: 0; }
+  .social-tile, .social-tile:nth-child(n) { position: relative; width: 40px; height: 40px; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .social-tile { transition: none; } }

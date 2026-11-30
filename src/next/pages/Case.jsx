@@ -927,8 +927,9 @@ const Legend = ({ sections, accent }) => {
     const btn = navRef.current?.querySelector(`[data-i="${on}"]`);
     if (btn) setPill({ top: btn.offsetTop, height: btn.offsetHeight });
   }, [on, sections]);
+  // left edge lines up with the back button above it (header padding 1.5rem, pulled in by 0.375rem)
   return (
-    <nav ref={navRef} className="fade-in fixed left-3 top-[calc(30vh-0.75rem)] z-[90] w-[10rem] p-1.5 rounded-[22px] glass-tray">
+    <nav ref={navRef} className="fade-in fixed left-[1.125rem] top-[calc(30vh-0.75rem)] z-[90] w-[10rem] p-1.5 rounded-[22px] glass-tray">
       {pill && <span key={on} aria-hidden className="pill-in absolute left-1.5 right-1.5 rounded-[12px] bg-white/80 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.06)]" style={{ top: pill.top, height: pill.height }} />}
       {entries.map((e) => {
         const active = e.i === on;

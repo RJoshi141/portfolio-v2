@@ -8,14 +8,6 @@ import { BotFace } from "./BotFace";
 
 const BotScene = lazy(() => import("./BotScene"));
 
-// the nav dock's colours, so the bot's chips read as part of the same family
-const TONE = {
-  work: { bg: "#FFE6DC", ink: "#C2502F" },
-  about: { bg: "#EEE6FF", ink: "#6A4AD8" },
-  resume: { bg: "#DDF7E6", ink: "#1E8A50" },
-  contact: { bg: "#DDF0FF", ink: "#2C79C4" },
-  pip: { bg: "#FBE3EE", ink: "#A83F72" }, // Pip's own pink, for the fun one
-};
 
 const webgl = () => {
   try { const c = document.createElement("canvas"); return !!(c.getContext("webgl2") || c.getContext("webgl")); } catch { return false; }
@@ -114,7 +106,7 @@ function Chat({ open, onClose, bot, returnFocus, woke, queued, onQueued }) {
         {chips.length > 0 && (
           <div className="bot-chips flex flex-wrap gap-1.5 pt-1">
             {chips.map((c) => (
-              <button key={c.label} type="button" onClick={() => send(c.label)} className="bot-chip" style={c.tone ? { background: TONE[c.tone].bg, color: TONE[c.tone].ink } : undefined}>{c.label}</button>
+              <button key={c.label} type="button" onClick={() => send(c.label)} className="bot-chip">{c.label}</button>
             ))}
           </div>
         )}
@@ -243,6 +235,7 @@ function BotDock() {
     return () => window.removeEventListener("resize", place);
   }, [bot]);
 
+
   const setO = (v) => { bot.open = v; setOpen(v); if (v) say(""); };
 
   // other parts of the site can open Pip: window.dispatchEvent(new CustomEvent("pip:open", { detail: { ask } }))
@@ -259,6 +252,7 @@ function BotDock() {
       {gl && <div ref={(el) => (bot.shadowEl = el)} className="bot-shadow" aria-hidden />}
       {gl && <div ref={(el) => (bot.zzzEl = el)} className="bot-zzz" data-on="0" aria-hidden><span>z</span><span>z</span><span>Z</span></div>}
       {gl && <div ref={(el) => (bot.starsEl = el)} className="bot-stars" data-on="0" aria-hidden><span>✦</span><span>✦</span><span>✦</span></div>}
+      {gl && <div ref={(el) => (bot.raysEl = el)} className="bot-rays" data-on="0" aria-hidden><i /><i /><i /><i /></div>}
       {gl && <div ref={(el) => (bot.notesEl = el)} className="bot-notes" data-on="0" aria-hidden><span>♪</span><span>♫</span><span>♪</span></div>}
       <div ref={(el) => (bot.bubbleEl = el)} className="bot-bubble-track" aria-hidden={!bubble}>
         <p className={`bot-bubble ${bubble ? "is-on" : ""}`}>{bubble}</p>

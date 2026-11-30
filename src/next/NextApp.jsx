@@ -1,7 +1,7 @@
 // The site: smooth velocity scroll (Lenis + GSAP), pages that slide in from the right,
 // ink headings, a custom cursor and Pip's loading screen. Served at /portfolio-v2/; the version before
 // it lives on at /portfolio-v2/previous/.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, createContext, useContext, lazy, Suspense } from "react";
+import { useCallback, useEffect, useRef, useState, createContext, useContext, lazy, Suspense } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, SplitText, makeInk } from "./motion";
 import { findProject, featured, selected } from "../revamp/data/projects";
@@ -225,7 +225,7 @@ const Nav = ({ route, theme, setTheme }) => {
           <span className="text-[var(--fg)]">{findProject(route.slug).name}</span>
         </p>
       ) : (
-        <a key="name" href="#/work" onClick={go("#/work")} className="fade-in block text-[0.92rem] hover:text-[var(--red)] transition-colors whitespace-nowrap">Ritika Joshi</a>
+        <a key="name" href="#/work" onClick={go("#/work")} className="fade-in block text-[0.92rem] hover:text-[#141413] transition-colors whitespace-nowrap">Ritika Joshi</a>
       )}
       <nav ref={navEl} onPointerLeave={out} className="relative flex items-start gap-6 md:gap-0 md:justify-end text-[0.85rem] leading-[1.5]">
         {/* the pill and its drop are SVG shapes with the goo filter applied inside the SVG: Safari
@@ -262,12 +262,44 @@ const Nav = ({ route, theme, setTheme }) => {
 };
 
 // ---------------------------------------------------------------- footer
+// the footer's social links as their real app icons: each tile is the brand's own colour with its
+// mark in white (GitHub black, LinkedIn blue, Medium black)
+const GITHUB_MARK = "M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3";
+const SocialIcon = ({ kind }) => {
+  if (kind === "GitHub") return <svg viewBox="0 0 24 24" className="w-[62%] h-[62%]" fill="#fff" aria-hidden><path d={GITHUB_MARK} /></svg>;
+  if (kind === "LinkedIn") return (
+    <svg viewBox="0 0 24 24" className="w-[58%] h-[58%]" fill="#fff" aria-hidden>
+      <circle cx="5.2" cy="4.9" r="2.4" />
+      <rect x="3.1" y="8.6" width="4.2" height="12.6" rx=".6" />
+      <path d="M9.9 9.2c0-.3.3-.6.6-.6h3c.3 0 .6.3.6.6v1.3c.8-1.3 2.2-2.2 4-2.2 3 0 4.4 1.9 4.4 5.4v6.9c0 .3-.3.6-.6.6h-3c-.3 0-.6-.3-.6-.6v-6.3c0-1.6-.6-2.5-1.9-2.5-1.4 0-2.2 1-2.2 2.6v6.2c0 .3-.3.6-.6.6h-3c-.3 0-.6-.3-.6-.6z" />
+    </svg>
+  );
+  // Medium: its mark, a circle and two narrowing ovals
+  return (
+    <svg viewBox="0 0 24 24" className="w-[68%] h-[68%]" fill="#fff" aria-hidden>
+      <ellipse cx="6.8" cy="12" rx="6.3" ry="6.4" />
+      <ellipse cx="16.7" cy="12" rx="3.15" ry="6" />
+      <ellipse cx="22" cy="12" rx="1.15" ry="5.4" />
+    </svg>
+  );
+};
+
 export const Footer = ({ tight }) => (
-  // just the links, no rule, no copyright
-  <footer className={`${tight ? "mt-10 md:mt-12" : "mt-32 md:mt-48"} pb-8 flex flex-wrap gap-x-5 gap-y-1 md:justify-end text-[0.85rem]`}>
-    {socials.filter((s) => s.label !== "Email").map((s) => (
-      <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" className="text-[var(--muted)] hover:text-[var(--red)] transition-colors">{s.label}</a>
-    ))}
+  // just the links, as a little pile of app icons; no rule, no copyright. Extra room underneath so they sit
+  // above Pip's strip along the bottom edge (and the dock on phones) instead of under them
+  <footer className={`${tight ? "mt-10 md:mt-12" : "mt-32 md:mt-48"} pb-28 md:pb-20 flex flex-wrap gap-2.5 md:justify-end`}>
+    {/* after adasilv2.framer.website's resume pill: the app icons in a small messy pile. Reach for
+        it and they spill out into a snug little cluster, each one tilted its own way */}
+    <div className="social-pill">
+      <div className="social-fan">
+        {socials.filter((s) => s.label !== "Email").map((s) => (
+          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} data-cursor={s.label} data-brand={s.label} className="social-tile no-red">
+            <SocialIcon kind={s.label} />
+            <span className="social-tip" aria-hidden>{s.label}</span>
+          </a>
+        ))}
+      </div>
+    </div>
   </footer>
 );
 

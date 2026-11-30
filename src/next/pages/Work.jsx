@@ -175,7 +175,7 @@ const GridCard = ({ p, i }) => (
       </div>
     </Grain>
     <div className="mt-3 flex items-baseline gap-2 text-[0.9rem]">
-      <p className="group-hover:text-[var(--red)] transition-colors">{p.name}</p>
+      <p className="group-hover:text-[#141413] group-hover:font-medium transition-colors">{p.name}</p>
       <span className="text-[var(--line)]">/</span>
       <p className="text-[var(--muted)] truncate">{kind(p)}</p>
     </div>
