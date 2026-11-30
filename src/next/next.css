@@ -415,12 +415,6 @@ img, video { -webkit-user-drag: none; }
 .social-pill .social-tile:nth-child(1):hover { transform: translate(2px, -27px) rotate(0) scale(1.16); }
 .social-pill .social-tile:nth-child(2):hover { transform: translate(-30px, -11px) rotate(0) scale(1.16); }
 .social-pill .social-tile:nth-child(3):hover { transform: translate(-12px, 19px) rotate(0) scale(1.16); }
-.social-tip {
-  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translate(-50%, 4px) scale(.85); white-space: nowrap; pointer-events: none;
-  padding: 2px 8px; border-radius: 99px; font-size: .62rem; color: #fff; background: #141413; opacity: 0;
-  transition: opacity .2s ease, transform .3s cubic-bezier(.34,1.56,.64,1);
-}
-.social-tile:hover .social-tip, .social-tile:focus-visible .social-tip { opacity: 1; transform: translate(-50%, 0) scale(.85); }
 @media (hover: none) {
   .social-pill { width: auto; height: auto; }
   .social-fan { position: static; display: flex; gap: 10px; width: auto; height: auto; margin: 0; }

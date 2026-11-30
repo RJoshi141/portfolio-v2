@@ -293,9 +293,8 @@ export const Footer = ({ tight }) => (
     <div className="social-pill">
       <div className="social-fan">
         {socials.filter((s) => s.label !== "Email").map((s) => (
-          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} data-cursor={s.label} data-brand={s.label} className="social-tile no-red">
+          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} data-brand={s.label} className="social-tile no-red">
             <SocialIcon kind={s.label} />
-            <span className="social-tip" aria-hidden>{s.label}</span>
           </a>
         ))}
       </div>
