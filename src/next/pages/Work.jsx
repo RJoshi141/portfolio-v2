@@ -168,7 +168,7 @@ const CardArt = ({ p }) => {
   return <div className="absolute inset-[14%] flex items-center justify-center [&_img]:object-contain [&_video]:object-contain"><CardVisual p={p} /></div>;
 };
 const GridCard = ({ p, i }) => (
-  <a {...open(p)} data-cursor="View project" data-item className="group block">
+  <a {...open(p)} data-cursor="View project" data-item data-slug={p.slug} className="group block">
     <Grain tone={FULLBLEED.includes(p.slug) ? undefined : (CARD_BG[p.slug] || appClip(p)?.tone) || p.grain || CARD_TONE[p.slug] || "neutral"} className={`relative overflow-hidden transition-opacity duration-300 group-hover:opacity-70 ${SHAPE[p.slug] || "aspect-square"}`}>
       <div className="absolute inset-0">
         <CardArt p={p} />
@@ -183,7 +183,7 @@ const GridCard = ({ p, i }) => (
 );
 
 const ListRow = ({ p }) => (
-  <a {...open(p)} data-cursor="View" data-item className="group grid md:grid-cols-[0.75fr_1.25fr] gap-6 md:gap-4 py-5 md:py-6 border-b border-[var(--fg)]">
+  <a {...open(p)} data-cursor="View" data-item data-slug={p.slug} className="group grid md:grid-cols-[0.75fr_1.25fr] gap-6 md:gap-4 py-5 md:py-6 border-b border-[var(--fg)]">
     <div className="mono uppercase text-xs md:text-sm leading-[1.5] flex flex-col justify-between gap-10 min-h-[8rem]">
       <div className="flex justify-between gap-6">
         <p>{p.name}<br /><span className="text-[var(--muted)]">{p.tags.join(" & ")}</span></p>

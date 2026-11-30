@@ -1,7 +1,7 @@
 // The site: smooth velocity scroll (Lenis + GSAP), pages that slide in from the right,
-// ink headings, a custom cursor and a loader. Served at /portfolio-v2/; the version before
+// ink headings, a custom cursor and Pip's loading screen. Served at /portfolio-v2/; the version before
 // it lives on at /portfolio-v2/previous/.
-import { useEffect, useLayoutEffect, useRef, useState, createContext, useContext } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, createContext, useContext, lazy, Suspense } from "react";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, SplitText, makeInk } from "./motion";
 import { findProject, featured, selected } from "../revamp/data/projects";
@@ -13,6 +13,9 @@ import Resume from "./pages/Resume";
 import Contact from "./pages/Contact";
 import "../styles/themeToggle.css";
 import Case from "./pages/Case";
+// the little glass bot along the bottom edge; lazy, so three.js loads after the page
+const Bot = lazy(() => import("./bot/Bot"));
+import PipLoader from "./bot/PipLoader";
 
 const parse = () => {
   const [, page = "", slug = ""] = window.location.hash.replace(/^#/, "").split("/");
@@ -21,26 +24,6 @@ const parse = () => {
 };
 export const LenisCtx = createContext(null);
 export const useLenis = () => useContext(LenisCtx);
-
-// ---------------------------------------------------------------- loader: 0 → 100, then the curtain lifts
-const Loader = ({ onDone }) => {
-  const root = useRef(null);
-  const num = useRef(null);
-  useLayoutEffect(() => {
-    const o = { v: 0 };
-    const tl = gsap.timeline({ onComplete: onDone });
-    tl.to(o, { v: 100, duration: 1.6, ease: "power2.inOut", onUpdate: () => (num.current.textContent = Math.round(o.v)) })
-      .to(num.current, { yPercent: -110, duration: 0.7, ease: "expo.in" }, "+=0.1")
-      .to(root.current, { yPercent: -100, duration: 1, ease: "expo.inOut" }, "-=0.2");
-    return () => tl.kill();
-  }, [onDone]);
-  return (
-    <div ref={root} className="fixed inset-0 z-[200] bg-[var(--fg)] text-[var(--bg)] flex items-end justify-between p-5 md:p-10">
-      <p className="mono text-xs uppercase tracking-[0.2em]">Ritika Joshi · Portfolio</p>
-      <div className="overflow-hidden"><p className="text-[22vw] md:text-[14vw] leading-[0.8] tracking-[-0.06em] tabular-nums"><span ref={num}>0</span><span className="text-[0.4em] align-top">%</span></p></div>
-    </div>
-  );
-};
 
 // ---------------------------------------------------------------- custom cursor
 // a dot that trails the pointer and opens into a label over anything with data-cursor
@@ -298,8 +281,11 @@ if (typeof window !== "undefined") {
 }
 
 export default function NextApp() {
-  // no loading screen: the site opens straight onto the page
+  // the page renders underneath straight away; Pip's loading screen sits on top until it's ready,
+  // then flies down to the corner and the 3D Pip takes over
   const loaded = true;
+  const [booted, setBooted] = useState(false);
+  const boot = useCallback(() => setBooted(true), []);
   // light by default like most of the references; remembers the visitor's pick
   const [theme, setTheme] = useState("light"); // light only, no dark mode
   const [lenis, setLenis] = useState(null);
@@ -377,6 +363,8 @@ export default function NextApp() {
   return (
     <LenisCtx.Provider value={lenis}>
       <Cursor />
+      {!booted && <PipLoader onDone={boot} />}
+      {booted && <Suspense fallback={null}><Bot /></Suspense>}
       <Nav route={current} theme={theme} setTheme={setTheme} />
       {loaded && pages.map(({ id, route, entering }) => {
         const Page = pageFor(route);

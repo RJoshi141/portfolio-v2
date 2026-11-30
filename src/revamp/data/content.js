@@ -124,6 +124,9 @@ export const writing = [
   },
 ];
 
+// recruiters only: a short intro call, booked without the back-and-forth (Contact page + Pip)
+export const CALENDLY = "https://calendly.com/ritikajoshi141/quick-chat";
+
 export const socials = [
   { label: "GitHub", href: "https://github.com/RJoshi141" },
   { label: "LinkedIn", href: "https://www.linkedin.com/in/ritika-joshi-9395591a7/" },

@@ -59,6 +59,8 @@ Every grey media panel opens in a lightbox that grows out of its spot on the pag
 
 **3D lanyard:** a physics-simulated ID card on the About page, built with React Three Fiber and Rapier. You can grab it and swing it around. It loads lazily and hides itself if the browser can't do WebGL.
 
+**Pip, the glass bot:** a tiny 3D bot (React Three Fiber) floats along the bottom of every page, looks at your cursor and answers questions about me, my projects and how to reach me. Its knowledge comes from the same data files as the case studies, so it never goes stale. It answers locally by default; set `VITE_BOT_URL` to the Cloudflare Worker in `bot-worker/` to have Claude write the answers instead.
+
 **Floating nav:** a capsule menu that stays pinned to the right edge of the content as you scroll.
 
 **Lightbox:** a shared-element zoom built with Framer Motion. The panel scales from its exact spot on the page and flies back on close.
