@@ -3,8 +3,8 @@
 // pop to full size one by one, clockwise from 12 o'clock, each with a springy boing. Pip watches the
 // newest one pop: its head turns and tips to follow (up at the top, right on the right, chin down at
 // the bottom), eyes sliding a little further.
-// When the last dot pops, a wave runs round the ring (each dot bounces in turn) and Pip squints happily
-// at you; then the dots burst outward like confetti and fade while Pip twirls and flies down to the
+// When the last dot pops, a wave runs round the ring (each dot bounces in turn and flips to one of the
+// dock's colours: red, purple, green, blue) and Pip squints happily at you; then the dots burst outward like confetti and fade while Pip twirls and flies down to the
 // bottom corner, where the page-edge Pip takes over, and the screen fades away.
 // Pip is the same model as the one at the bottom of the page (it lives in the BotScene chunk, so
 // loading it here also warms up that one). The wait ends when the fonts and the page are in and Pip
@@ -19,6 +19,7 @@ const MAX = 3600; // ms from the start, at most
 const SIZE = 72; // the little canvas Pip floats in
 const STAGE = 132; // the ring's box, in px
 const N = 16, R = 56, DOT = 7; // how many dots, the ring's radius and each dot's size, in px
+const HUES = ["#F2917A", "#AE8BEF", "#6FCB98", "#72B3EE"]; // softened dock icon colours: work, about, resume, contact
 
 // each dot's direction from the centre, clockwise from 12 o'clock (screen: y down)
 const DIRS = Array.from({ length: N }, (_, i) => {
@@ -72,6 +73,7 @@ export default function PipLoader({ onDone }) {
       // pop the rest, then a wave runs round the ring and Pip squints happily at you
       tl.to(prog, { p: 1, duration: 0.3, ease: "none", onUpdate: draw })
         .call(() => { pip.look = null; pip.happy = true; }, null, "+=0.25");
+      tl.to(dots, { backgroundColor: (i) => HUES[i % HUES.length], duration: 0.15, stagger: reduced ? 0 : 0.03 }, "<");
       if (!reduced) tl.to(dots, { scale: 1.6, duration: 0.13, ease: "power2.out", yoyo: true, repeat: 1, stagger: 0.03 }, "<");
       if (reduced || !gl || !shownAt.current) { tl.to(root.current, { autoAlpha: 0, duration: 0.4 }, "+=0.2"); return; }
       // where the page-edge Pip starts: near the right edge, just above the bottom

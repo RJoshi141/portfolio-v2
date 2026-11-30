@@ -22,20 +22,20 @@ import galBadminton from "../../assets/gallery/badminton.jpg";
 import galGreek from "../../assets/gallery/greek-life.jpg";
 const GALLERY = [
   [
-    { src: galMe, caption: "Me", label: "Hi" },
+    { src: galMe, caption: "Me", label: "Hi", pos: "50% 40%" },
     { src: galZip, caption: "Ziplining with the team", label: "Joydrop" },
-    { src: galGame, caption: "Game night" },
-    { src: galBridge, caption: "Say hi to Karl", label: "SF" },
+    { src: galGame, caption: "Game night", pos: "50% 30%" },
+    { src: galBridge, caption: "Say hi to Karl", label: "SF", pos: "35% 55%" },
   ],
   [
     { src: galCamera, caption: "Amateur photographer", label: "Hobbies" },
-        { src: galRun, caption: "Firs 5K in the park" },
+        { src: galRun, caption: "Firs 5K in the park", pos: "50% 35%" },
 
     { src: galBook, caption: "Book club at the park" },
-    { src: galZumba, caption: "Community Zumba" },
+    { src: galZumba, caption: "Community Zumba", pos: "50% 38%" },
   ],
   [
-    { src: galSpeech, caption: "Public speaking", label: "University of Cincinnati" },
+    { src: galSpeech, caption: "Public speaking", label: "University of Cincinnati", pos: "50% 22%" },
     { src: galGov, caption: "Student gov election" },
     { src: galBadminton, caption: "Badminton nights", label: "Singapore" },
     { src: galGreek, caption: "Phi Rho House", label: "Greek life" },
@@ -51,7 +51,7 @@ const TILT = [-6, 4, -2, 7, -4, 3];
 const hand = { fontFamily: '"Caveat", "Bradley Hand", cursive' };
 const Polaroid = ({ g, style, className = "" }) => (
   <figure className={`absolute left-1/2 top-0 w-[78%] bg-[#fdfcf9] p-[6%] pb-[4%] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${className}`} style={style}>
-    <img src={g.src} alt={g.caption} loading="lazy" className="w-full aspect-square object-cover" />
+    <img src={g.src} alt={g.caption} loading="lazy" className="w-full aspect-square object-cover" style={g.pos ? { objectPosition: g.pos } : undefined} />
     <figcaption className="mt-[6%] text-center text-[0.95rem] md:text-[1.05rem] leading-[1.05] text-[#4a4a46] line-clamp-2 min-h-[2.1em]" style={hand}>{g.caption === "Me" ? "Me :)" : g.caption}</figcaption>
   </figure>
 );

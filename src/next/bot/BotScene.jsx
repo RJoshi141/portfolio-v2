@@ -85,7 +85,7 @@ const useProps = () => useMemo(() => {
   const ink = new THREE.MeshPhysicalMaterial({ color: "#141413", roughness: 0.3, clearcoat: 1 });
   return {
     rimL: catEye(-1, 1, 0.05), rimR: catEye(1, 1, 0.05),
-    lensL: catEye(-1, 0.78, 0.03), lensR: catEye(1, 0.78, 0.03),
+    lensL: catEye(-1, 0.82, 0.03), lensR: catEye(1, 0.82, 0.03),
     frame: new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.3, clearcoat: 1 }),
     tint: new THREE.MeshPhysicalMaterial({ color: "#E0307F", roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.9 }),
     glint: new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.75 }),
@@ -300,6 +300,7 @@ function Bot({ bot }) {
     if (asleep) { sy = 0.12; sx = 1.15; } // shut, like two little lines
     if (dizzy) { sy = 0.8; sx = 0.85; }
     if (qk === "stretch") { sy = Math.min(sy, 1 - 0.85 * reach); sx = 1 + 0.15 * reach; } // eyes squeezed shut, mid-stretch
+    if (qk === "sun") sy = Math.min(sy, 1 - q.e); // eyes shut behind the shades, so nothing peeks out
     eyeL.current.scale.y = damp(eyeL.current.scale.y, sy, asleep ? 4 : 18, dt);
     eyeL.current.scale.x = damp(eyeL.current.scale.x, sx, 8, dt);
     eyeR.current.scale.copy(eyeL.current.scale);
@@ -363,7 +364,7 @@ function Bot({ bot }) {
         onHead={
           // cat-eye sunglasses over the visor: white frames with upswept outer corners, solid pink lenses,
           // a white glint
-          <group ref={shades} position={[0, -0.02, 0.64]} scale={0.0001}>
+          <group ref={shades} position={[0, 0.01, 0.72]} scale={0.0001}>
             {[-1, 1].map((d) => (
               <group key={d} position={[d * 0.27, 0, 0]}>
                 <mesh geometry={d < 0 ? Q.rimL : Q.rimR} material={Q.frame} />
