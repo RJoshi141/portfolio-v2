@@ -898,7 +898,7 @@ export const projects = [
     tagline: "Directions that know the hills",
     featured: true,
     tags: ["Web", "TypeScript", "MapLibre"],
-    // work card: dragging A and B in Peach, framed like a printed map
+    // work card: dragging A and B in Peach, cropped tall and panning with the ring
     cardDemo: { kind: "video", mp4: evenCardMp4, poster: evenCardPoster },
     frame: evenCardPoster,
     tint: "#15120F",
