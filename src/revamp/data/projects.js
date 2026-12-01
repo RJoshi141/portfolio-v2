@@ -65,14 +65,6 @@ import evenCardPoster from "../../assets/case-studies/even/web-card-poster.jpg";
 import evenHeroMp4 from "../../assets/case-studies/even/web-hero.mp4"; // a full pass through the web app, recorded on a Mac
 import evenHeroPoster from "../../assets/case-studies/even/web-hero-poster.jpg";
 import evenBts from "../../assets/case-studies/even/bts-web-and-ios.jpg"; // the web app and the iOS simulator side by side
-import evenDragMp4 from "../../assets/case-studies/even/web-drag.mp4";
-import evenDragPoster from "../../assets/case-studies/even/web-drag-poster.jpg";
-import evenDialMp4 from "../../assets/case-studies/even/web-dial.mp4";
-import evenDialPoster from "../../assets/case-studies/even/web-dial-poster.jpg";
-import evenInspectMp4 from "../../assets/case-studies/even/web-inspect.mp4";
-import evenInspectPoster from "../../assets/case-studies/even/web-inspect-poster.jpg";
-import evenDetailsMp4 from "../../assets/case-studies/even/web-details.mp4";
-import evenDetailsPoster from "../../assets/case-studies/even/web-details-poster.jpg";
 import evenWebOnboardingMp4 from "../../assets/case-studies/even/web-onboarding.mp4";
 import evenToolsMp4 from "../../assets/case-studies/even/web-tools.mp4"; // the legend, map styles and help card on the rail
 import evenToolsPoster from "../../assets/case-studies/even/web-tools-poster.jpg";
@@ -907,7 +899,7 @@ export const projects = [
     tagline: "Directions that know the hills",
     featured: true,
     tags: ["Web", "TypeScript", "MapLibre"],
-    // work card: the reach dial turning, cropped tall from the web app
+    // work card: Reach in Citrus, then a route to a station, cropped tall from the web app
     cardDemo: { kind: "video", mp4: evenCardMp4, poster: evenCardPoster },
     frame: evenCardPoster,
     tint: "#15120F",
@@ -932,12 +924,6 @@ export const projects = [
           "Tell it how you get around and where you're going. Even finds the gentlest step-free way, draws a ring around just that trip, and writes the answer on the rim: how long, whether it fits you, and what to watch for.",
           "Switch to Reach and the ring becomes a dial. Turn it, and the city inks in everywhere you can get to in that many minutes.",
         ],
-        web: [
-          { mp4: evenDragMp4, poster: evenDragPoster, caption: "Drag A or B and the route redraws as you move. The back arrow puts it where it was." },
-          { mp4: evenDialMp4, poster: evenDialPoster, caption: "Reach: turn the number on the rim. Paths ink in as they come into range, and stations stamp black." },
-          { mp4: evenInspectMp4, poster: evenInspectPoster, caption: "Tap any sidewalk to see its incline, length and surface, then start or end a route right there." },
-          { mp4: evenDetailsMp4, poster: evenDetailsPoster, caption: "Drag along the hills chart and the spot lights up on the map. Click a step to fly to it." },
-        ],
       },
       {
         eyebrow: "Problem", nav: "Problem",
@@ -960,38 +946,12 @@ export const projects = [
         ],
       },
       {
-        eyebrow: "Design decision", nav: "Design decisions",
-        heading: "Your limit is a wall, not a penalty",
-        decision: {
-          options: [{ label: "Penalize steep blocks" }, { label: "Block anything over your limit" }],
-          chose: 1,
-          why: "A penalty can still be paid. A wall means the route never asks you to climb what you can't, and if nothing fits the whole way, Even takes you as close as it can and says how far is left.",
-        },
-        steps: [
-          {
-            label: "Over your limits is impassable",
-            text: "Uphill and downhill are checked separately, in the direction you're travelling. -1 means the edge doesn't exist.",
-            code: `// forward travel climbs at +grade; reverse travel climbs at -grade
-const climb = forward ? g.grade[e] : -g.grade[e]
-if (blocked || climb > up || -climb > down) return -1
-return weight(g, e)`,
-          },
-          {
-            label: "Everything else costs extra",
-            text: "Hills, unsurveyed curbs and worn ramps make an edge feel longer than it is, so a 15 m crossing with a bad ramp is worth a 45 m detour.",
-            code: `WEIGHT = length_m * (1 + abs(grade) / 10)
-    * (curb == 'unknown' ? 1.5 : 1)
-    * (steep_ramp || poor_ramp ? 4 : 1)`,
-          },
-        ],
-      },
-      {
         eyebrow: "Design", nav: "The plan",
         heading: "Read it like a station sign",
         body: "The panel reads top to bottom like a sentence and a sign: From, To, As, then the answer. The answer borrows from subway wayfinding: an arrow that points the way, a big departure-board time, and round line bullets for climb, drop and steps. Hover any bullet and it explains itself.",
         media: [
           { src: evenWebRoute, caption: "Route: the trip card, the sign, and the ring with its verdict, time and hills on the rim." },
-          { src: evenWebReach, caption: "Reach: how much of the city is in range in 13 minutes. Hovering a station lights it up on the map." },
+          { src: evenWebReach, caption: "Reach: 60% of the paths around you are in range in 9 minutes, and two stations with them." },
         ],
       },
       {
@@ -1015,27 +975,6 @@ return weight(g, e)`,
           { src: evenThemeAuburn, title: "Auburn", caption: "Coral and deep brown, with the water dotted in blue." },
           { src: evenThemeCitrus, title: "Citrus", caption: "Lemon and amber, the lightest of the four." },
           { src: evenThemeMidnight, title: "Midnight", caption: "Dark ground, soft blues, golds and violets, and the ring and signs flipped to light ink." },
-        ],
-      },
-      {
-        eyebrow: "Engineering", nav: "Data",
-        heading: "Building the map from open data",
-        body: "No single dataset knows where you can roll, so a Python pipeline stitches four into one graph.",
-        steps: [
-          { label: "Sidewalks", text: "OpenStreetMap sidewalks, crossings, steps and elevators, loaded into PostGIS." },
-          {
-            label: "Slope",
-            text: "USGS elevation at about 10 m per pixel, so paths are cut into 15 m runs with a signed grade.",
-            code: `# the DEM is ~10 m per pixel, so grades over shorter runs are mostly noise
-MIN_CHUNK_M = 15.0`,
-          },
-          {
-            label: "Curb ramps",
-            text: "DataSF puts every ramp at the intersection center. Matching each ramp's corner label to the crossing that points that way took coverage from 27% to 77%.",
-            code: `INTERSECTION_RADIUS_M = 35  # crosswalk ends sit 10-30 m from the center on wide streets
-MAX_CORNER_ANGLE = 67.5     # end's bearing must roughly point at the labeled corner`,
-          },
-          { label: "The graph", text: "Split at every junction for pgRouting, with a check so routes never start on an island." },
         ],
       },
       {
