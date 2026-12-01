@@ -714,7 +714,7 @@ const Carousel = ({ items }) => {
         {items.map((it, k) => (
           <div key={k} className="absolute inset-0 flex items-center justify-center transition-opacity duration-700 ease-out" style={{ opacity: k === i ? 1 : 0 }}>
             {/* src: a screenshot that already has its phone drawn in */}
-            {it.src ? <img src={it.src} alt="" draggable={false} className="h-[80%] w-auto -mt-[3%]" /> : <Device kind={it.kind || "phone"} frame={it.frame} poster={it.poster} mp4={it.mp4} className="h-[80%] -mt-[3%]" />}
+            {it.src ? <img src={it.src} alt="" draggable={false} className={`h-[80%] w-auto -mt-[3%] max-w-[90%] object-contain ${/\.(jpe?g|png|webp)$/i.test(it.src) ? "rounded-[10px] shadow-[0_12px_32px_-12px_rgba(0,0,0,0.35)]" : ""}`} /> : <Device kind={it.kind || "phone"} frame={it.frame} poster={it.poster} mp4={it.mp4} className="h-[80%] -mt-[3%]" />}
           </div>
         ))}
         <div className="absolute bottom-[4%] left-0 right-0 flex justify-center gap-2.5">

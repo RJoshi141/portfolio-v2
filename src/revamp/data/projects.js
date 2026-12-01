@@ -74,6 +74,14 @@ import evenInspectPoster from "../../assets/case-studies/even/web-inspect-poster
 import evenDetailsMp4 from "../../assets/case-studies/even/web-details.mp4";
 import evenDetailsPoster from "../../assets/case-studies/even/web-details-poster.jpg";
 import evenWebOnboardingMp4 from "../../assets/case-studies/even/web-onboarding.mp4";
+import evenToolsMp4 from "../../assets/case-studies/even/web-tools.mp4"; // the legend, map styles and help card on the rail
+import evenToolsPoster from "../../assets/case-studies/even/web-tools-poster.jpg";
+import evenTourMp4 from "../../assets/case-studies/even/web-tour.mp4"; // Midnight, then the guided tour
+import evenTourPoster from "../../assets/case-studies/even/web-tour-poster.jpg";
+import evenThemePeach from "../../assets/case-studies/even/theme-peach.jpg";
+import evenThemeAuburn from "../../assets/case-studies/even/theme-auburn.jpg";
+import evenThemeCitrus from "../../assets/case-studies/even/theme-citrus.jpg";
+import evenThemeMidnight from "../../assets/case-studies/even/theme-midnight.jpg";
 import evenWebRoute from "../../assets/case-studies/even/web-route.jpg";
 import evenWebReach from "../../assets/case-studies/even/web-reach.jpg";
 import evenSketchPlates from "../../assets/case-studies/even/sketches/01-two-plates.svg";
@@ -903,7 +911,7 @@ export const projects = [
     cardDemo: { kind: "video", mp4: evenCardMp4, poster: evenCardPoster },
     frame: evenCardPoster,
     tint: "#15120F",
-    // the web app on a MacBook: a route, the reach dial, then a long route across the Mission
+    // the web app on a MacBook: a route redrawn in each palette, then Reach and the step-by-step
     laptopDemo: { frame: macbookFrame, mp4: evenHeroMp4, poster: evenHeroPoster },
     github: "https://github.com/RJoshi141/even",
     site: "https://rjoshi141.github.io/even/",
@@ -915,7 +923,7 @@ export const projects = [
     year: "2026",
     stack: ["React", "TypeScript", "MapLibre GL", "Vite", "Python", "PostGIS", "pgRouting", "SwiftUI"],
     layout: "story",
-    accent: "#FF6A13",
+    accent: "#E9724C",
     sections: [
       {
         eyebrow: "Solution", nav: "Solution",
@@ -987,6 +995,29 @@ return weight(g, e)`,
         ],
       },
       {
+        eyebrow: "Design", nav: "Map tools",
+        heading: "Every tool on one rail",
+        body: "The legend, the slope layer, fit to screen, the map style and help all sit in one rail on the map's edge. Each opens a card beside it, one at a time, so the map never disappears behind a menu. Help holds the guided tour and the intro, so neither takes up room in the plan.",
+        web: [
+          { mp4: evenToolsMp4, poster: evenToolsPoster, caption: "The legend, the map styles and the help card all open beside the rail." },
+          { mp4: evenTourMp4, poster: evenTourPoster, caption: "Midnight, then the tour: a spotlight walks through the plan, the ring, the pins and the tools." },
+        ],
+      },
+      {
+        eyebrow: "Design", nav: "Map styles",
+        heading: "Four ways to print the city",
+        body: [
+          "The first map was one flat orange. It read as a poster but hid the blocks, so I took palettes from prettymaps and gave every building its own colour from a small set.",
+          "Outside the ring the city is washed back toward paper; inside it prints at full strength, so the trip is still the loudest thing on the page. Midnight flips the inks for a dark map with softer, muted colours.",
+        ],
+        carousel: [
+          { src: evenThemePeach, title: "Peach", caption: "The default: warm reds and ambers on a pale green ground." },
+          { src: evenThemeAuburn, title: "Auburn", caption: "Coral and deep brown, with the water dotted in blue." },
+          { src: evenThemeCitrus, title: "Citrus", caption: "Lemon and amber, the lightest of the four." },
+          { src: evenThemeMidnight, title: "Midnight", caption: "Dark ground, soft blues, golds and violets, and the ring and signs flipped to light ink." },
+        ],
+      },
+      {
         eyebrow: "Engineering", nav: "Data",
         heading: "Building the map from open data",
         body: "No single dataset knows where you can roll, so a Python pipeline stitches four into one graph.",
@@ -1021,16 +1052,18 @@ MAX_CORNER_ANGLE = 67.5     # end's bearing must roughly point at the labeled co
         eyebrow: "Onboarding", nav: "Onboarding",
         heading: "Five short pages, then the map",
         body: "What Even is, what it checks, how you get around, the two ways to plan, and where to start. Each one is a single decision, and you can skip straight to the map.",
-        video: { src: evenWebOnboardingMp4, caption: "The intro on the web: picking a stroller sets the limits shown on the card." },
+        video: { src: evenWebOnboardingMp4, caption: "The intro on the web: picking how you get around sets your limits, then it drops you on the map." },
       },
       {
         eyebrow: "Visual design", nav: "Visual design",
-        heading: "Two inks and one blue",
-        body: "The map is printed in fluorescent orange and paper, like a risograph. The plan around it is ink black. Blue is the only accent, so wherever it shows up, that's the thing to act on.",
+        heading: "A printed map and one blue",
+        body: "The map is printed like a poster, in Peach by default. The plan around it is ink black. Blue is the only accent, so wherever it shows up, that's the thing to act on.",
         brand: {
           colors: [
-            { name: "Riso orange", hex: "#FF6A13" },
-            { name: "Paper", hex: "#FCFBF8" },
+            { name: "Peach red", hex: "#C5283D" },
+            { name: "Peach orange", hex: "#E9724C" },
+            { name: "Peach amber", hex: "#FFC857" },
+            { name: "Ground", hex: "#F2F4CB" },
             { name: "Ink", hex: "#15120F" },
             { name: "Blue", hex: "#1D4ED8" },
             { name: "Easy", hex: "#15803D" },
@@ -1055,8 +1088,8 @@ MAX_CORNER_ANGLE = 67.5     # end's bearing must roughly point at the labeled co
       {
         eyebrow: "Behind the scenes", nav: "Behind the scenes",
         heading: "Building both at once",
-        body: "The web app and the iOS app share the same graph and the same routing rules, so I kept them open side by side and checked every change in both: the same trip in the browser and in the simulator should give the same ring, the same time and the same verdict.",
-        image: { src: evenBts, caption: "The web app in the browser and the iOS app in the simulator, mid-build." },
+        body: "The web app and the iOS app share the same graph and the same routing rules, so I kept them open side by side and checked every change in both: the same trip in the browser and in the simulator should give the same ring, the same time and the same verdict. prettymaps stayed open next to them while I tuned the palettes.",
+        image: { src: evenBts, caption: "The web app, the iOS app in the simulator, and prettymaps for reference, mid-build." },
       },
       {
         eyebrow: "Impact", nav: "Impact",
