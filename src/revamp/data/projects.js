@@ -81,13 +81,13 @@ import evenSketchSize from "../../assets/case-studies/even/sketches/02-sizing-th
 import evenSketchRim from "../../assets/case-studies/even/sketches/03-words-on-the-rim.svg";
 import evenSketchModes from "../../assets/case-studies/even/sketches/04-route-vs-reach.svg";
 import evenSketchDial from "../../assets/case-studies/even/sketches/05-the-dial.svg";
-import evenIosOnboardingMp4 from "../../assets/case-studies/even/ios-onboarding.mp4";
-import evenIosOnboardingPoster from "../../assets/case-studies/even/ios-onboarding-poster.jpg";
-import evenIosReachMp4 from "../../assets/case-studies/even/ios-reach-to-route.mp4";
-import evenIosReachPoster from "../../assets/case-studies/even/ios-reach-to-route-poster.jpg";
+import evenIosDialMp4 from "../../assets/case-studies/even/ios-dial.mp4"; // Reach in Peach, turning the dial
+import evenIosDialPoster from "../../assets/case-studies/even/ios-dial-poster.jpg";
+import evenIosPresetMp4 from "../../assets/case-studies/even/ios-preset.mp4"; // changing how you get around on a route
+import evenIosPresetPoster from "../../assets/case-studies/even/ios-preset-poster.jpg";
 import evenIosRoute from "../../assets/case-studies/even/ios-route.jpg";
-import evenIosDetails from "../../assets/case-studies/even/ios-details.jpg";
-import evenIosSettings from "../../assets/case-studies/even/ios-route-settings.jpg";
+import evenIosPlan from "../../assets/case-studies/even/ios-plan.jpg";
+import evenIosReach from "../../assets/case-studies/even/ios-reach.jpg";
 import evenBgBay from "../../assets/case-studies/even/bg-bay.jpg"; // looking down to the bay and Alcatraz
 import evenBgHill from "../../assets/case-studies/even/bg-hill.jpg"; // a street climbing toward Russian Hill
 import evenBgStreet from "../../assets/case-studies/even/bg-street.jpg"; // a steep block of bay windows
@@ -1015,13 +1015,13 @@ export const projects = [
         heading: "The same map on iPhone",
         body: "A native SwiftUI app with the same engine ported to Swift, so it plans offline. The map is MapLibre on two plates, the paper one masked to the ring, and the plan folds down so the map gets the room.",
         flows: [
-          { label: "Onboarding", text: "The same five pages, sized for a thumb, with the mobility icons moving the way each person moves.", frame: iphoneFrame, mp4: evenIosOnboardingMp4, poster: evenIosOnboardingPoster, tone: `center / cover no-repeat url(${evenBgBay})` },
-          { label: "Reach to route", text: "Turn the dial, change how you get around, open the stations in reach, and route to one.", frame: iphoneFrame, mp4: evenIosReachMp4, poster: evenIosReachPoster, tone: `center / cover no-repeat url(${evenBgHill})` },
+          { label: "The dial", text: "Reach on iPhone: drag the number around the ring and the paths and stations in range fill in as it grows.", frame: iphoneFrame, mp4: evenIosDialMp4, poster: evenIosDialPoster, tone: `center / cover no-repeat url(${evenBgBay})` },
+          { label: "How you get around", text: "Open the plan and pick a different way to get around. The route, the time and the verdict on the rim update in place.", frame: iphoneFrame, mp4: evenIosPresetMp4, poster: evenIosPresetPoster, tone: `center / cover no-repeat url(${evenBgHill})` },
         ],
         phones: [
-          { frame: iphoneFrame, poster: evenIosRoute, tone: `center / cover no-repeat url(${evenBgStreet})`, caption: "A route, with the plan folded to one line." },
-          { frame: iphoneFrame, poster: evenIosSettings, tone: `center / cover no-repeat url(${evenBgHill})`, caption: "The plan opened up: from, to, and four ways to get around in one row." },
-          { frame: iphoneFrame, poster: evenIosDetails, tone: `center / cover no-repeat url(${evenBgBay})`, caption: "The details sheet: hills, what to watch for, and every step." },
+          { frame: iphoneFrame, poster: evenIosRoute, tone: `center / cover no-repeat url(${evenBgStreet})`, caption: "A route in Citrus, with the plan folded to one line and the map tools on the edge." },
+          { frame: iphoneFrame, poster: evenIosPlan, tone: `center / cover no-repeat url(${evenBgHill})`, caption: "The plan opened up: from, to, and four ways to get around in one row." },
+          { frame: iphoneFrame, poster: evenIosReach, tone: `center / cover no-repeat url(${evenBgBay})`, caption: "Reach in Peach: 58% of paths and one station within 8 minutes." },
         ],
       },
       {
