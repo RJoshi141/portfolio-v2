@@ -65,7 +65,6 @@ import evenCardPoster from "../../assets/case-studies/even/web-card-poster.jpg";
 import evenHeroMp4 from "../../assets/case-studies/even/web-hero.mp4"; // a full pass through the web app, recorded on a Mac
 import evenHeroPoster from "../../assets/case-studies/even/web-hero-poster.jpg";
 import evenBts from "../../assets/case-studies/even/bts-web-and-ios.jpg"; // the web app and the iOS simulator side by side
-import evenWebOnboardingMp4 from "../../assets/case-studies/even/web-onboarding.mp4";
 import evenToolsMp4 from "../../assets/case-studies/even/web-tools.mp4"; // the legend, map styles and help card on the rail
 import evenToolsPoster from "../../assets/case-studies/even/web-tools-poster.jpg";
 import evenTourMp4 from "../../assets/case-studies/even/web-tour.mp4"; // Midnight, then the guided tour
@@ -988,12 +987,6 @@ export const projects = [
         ],
       },
       {
-        eyebrow: "Onboarding", nav: "Onboarding",
-        heading: "Five short pages, then the map",
-        body: "What Even is, what it checks, how you get around, the two ways to plan, and where to start. Each one is a single decision, and you can skip straight to the map.",
-        video: { src: evenWebOnboardingMp4, caption: "The intro on the web: picking how you get around sets your limits, then it drops you on the map." },
-      },
-      {
         eyebrow: "Visual design", nav: "Visual design",
         heading: "A printed map and one blue",
         body: "The map is printed like a poster, in Peach by default. The plan around it is ink black. Blue is the only accent, so wherever it shows up, that's the thing to act on.",
@@ -1021,7 +1014,7 @@ export const projects = [
         phones: [
           { frame: iphoneFrame, poster: evenIosRoute, tone: `center / cover no-repeat url(${evenBgStreet})`, caption: "A route in Citrus, with the plan folded to one line and the map tools on the edge." },
           { frame: iphoneFrame, poster: evenIosPlan, tone: `center / cover no-repeat url(${evenBgHill})`, caption: "The plan opened up: from, to, and four ways to get around in one row." },
-          { frame: iphoneFrame, poster: evenIosReach, tone: `center / cover no-repeat url(${evenBgBay})`, caption: "Reach in Peach: 58% of paths and one station within 8 minutes." },
+          { frame: iphoneFrame, poster: evenIosReach, tone: `center / cover no-repeat url(${evenBgBay})`, caption: "Reach in Midnight, with the legend open beside the map tools." },
         ],
       },
       {
