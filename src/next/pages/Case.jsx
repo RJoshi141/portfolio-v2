@@ -581,8 +581,8 @@ const StoryItems = ({ items, s, p }) => {
       </figure>
     );
   }
-  // three or more: one per row, caption beside; two can share a row
-  if (phones && items.length >= 3) return <Rows>{items.map((m, i) => <Row key={i} tone={m.tone || tone} phone={m} text={m.caption} />)}</Rows>;
+  // three or more: one per row, caption beside; two can share a row unless the section asks to stack
+  if (phones && (items.length >= 3 || s.stack)) return <Rows>{items.map((m, i) => <Row key={i} tone={m.tone || tone} phone={m} text={m.caption} />)}</Rows>;
   if (phones) {
     return (
       <div className="mt-10 md:mt-12 grid grid-cols-2 gap-4 md:gap-5">

@@ -85,7 +85,6 @@ import evenIosDialPoster from "../../assets/case-studies/even/ios-dial-poster.jp
 import evenIosPresetMp4 from "../../assets/case-studies/even/ios-preset.mp4"; // changing how you get around on a route
 import evenIosPresetPoster from "../../assets/case-studies/even/ios-preset-poster.jpg";
 import evenIosRoute from "../../assets/case-studies/even/ios-route.jpg";
-import evenIosPlan from "../../assets/case-studies/even/ios-plan.jpg";
 import evenIosReach from "../../assets/case-studies/even/ios-reach.jpg";
 import evenBgBay from "../../assets/case-studies/even/bg-bay.jpg"; // looking down to the bay and Alcatraz
 import evenBgHill from "../../assets/case-studies/even/bg-hill.jpg"; // a street climbing toward Russian Hill
@@ -1006,6 +1005,7 @@ export const projects = [
       {
         eyebrow: "iOS", nav: "iPhone",
         heading: "The same map on iPhone",
+        stack: true, // the phones go one per row, like the flows above
         body: "A native SwiftUI app with the same engine ported to Swift, so it plans offline. The map is MapLibre on two plates, the paper one masked to the ring, and the plan folds down so the map gets the room.",
         flows: [
           { label: "The dial", text: "Reach on iPhone: drag the number around the ring and the paths and stations in range fill in as it grows.", frame: iphoneFrame, mp4: evenIosDialMp4, poster: evenIosDialPoster, tone: `center / cover no-repeat url(${evenBgBay})` },
@@ -1013,7 +1013,6 @@ export const projects = [
         ],
         phones: [
           { frame: iphoneFrame, poster: evenIosRoute, tone: `center / cover no-repeat url(${evenBgStreet})`, caption: "A route in Citrus, with the plan folded to one line and the map tools on the edge." },
-          { frame: iphoneFrame, poster: evenIosPlan, tone: `center / cover no-repeat url(${evenBgHill})`, caption: "The plan opened up: from, to, and four ways to get around in one row." },
           { frame: iphoneFrame, poster: evenIosReach, tone: `center / cover no-repeat url(${evenBgBay})`, caption: "Reach in Midnight, with the legend open beside the map tools." },
         ],
       },
