@@ -930,7 +930,7 @@ export const projects = [
         body: "Map apps send everyone the same way. In San Francisco that can mean a 15% hill, a corner with no curb ramp, or stairs in the middle of the route, and one of those is enough to end the trip for someone in a wheelchair, on a cane or pushing a stroller.",
       },
       {
-        eyebrow: "Exploration", nav: "The ring",
+        eyebrow: "Exploration", nav: "Exploration",
         heading: "One circle instead of a legend",
         body: [
           "A normal basemap makes every street shout at once, so the route gets lost. I sketched the map as a two-ink risograph instead: the city in one flat orange, and a paper circle that only shows your trip.",
@@ -945,7 +945,7 @@ export const projects = [
         ],
       },
       {
-        eyebrow: "Design", nav: "The plan",
+        eyebrow: "Design", nav: "Design",
         heading: "Read it like a station sign",
         body: "The panel reads top to bottom like a sentence and a sign: From, To, As, then the answer. The answer borrows from subway wayfinding: an arrow that points the way, a big departure-board time, and round line bullets for climb, drop and steps. Hover any bullet and it explains itself.",
         media: [
@@ -954,36 +954,12 @@ export const projects = [
         ],
       },
       {
-        eyebrow: "Design", nav: "Map tools",
+        eyebrow: "Design",
         heading: "Every tool on one rail",
         body: "The legend, the slope layer, fit to screen, the map style and help all sit in one rail on the map's edge. Each opens a card beside it, one at a time, so the map never disappears behind a menu. Help holds the guided tour and the intro, so neither takes up room in the plan.",
         web: [
           { mp4: evenToolsMp4, poster: evenToolsPoster, caption: "The legend, the map styles and the help card all open beside the rail." },
           { mp4: evenTourMp4, poster: evenTourPoster, caption: "Midnight, then the tour: a spotlight walks through the plan, the ring, the pins and the tools." },
-        ],
-      },
-      {
-        eyebrow: "Design", nav: "Map styles",
-        heading: "Four ways to print the city",
-        body: [
-          "The first map was one flat orange. It read as a poster but hid the blocks, so I took palettes from prettymaps and gave every building its own colour from a small set.",
-          "Outside the ring the city is washed back toward paper; inside it prints at full strength, so the trip is still the loudest thing on the page. Midnight flips the inks for a dark map with softer, muted colours.",
-        ],
-        carousel: [
-          { src: evenThemePeach, title: "Peach", caption: "The default: warm reds and ambers on a pale green ground." },
-          { src: evenThemeAuburn, title: "Auburn", caption: "Coral and deep brown, with the water dotted in blue." },
-          { src: evenThemeCitrus, title: "Citrus", caption: "Lemon and amber, the lightest of the four." },
-          { src: evenThemeMidnight, title: "Midnight", caption: "Dark ground, soft blues, golds and violets, and the ring and signs flipped to light ink." },
-        ],
-      },
-      {
-        eyebrow: "Engineering", nav: "In the browser",
-        heading: "No server: routing runs in the browser",
-        body: "The first version asked a FastAPI server for every route. For the web app I exported the graph once and ported the router to TypeScript, so it's a static site that answers as fast as you can drag a pin.",
-        steps: [
-          { label: "A 1.8 MB graph", text: "19,352 junctions and 24,274 sidewalk edges, stored as flat columns with delta-encoded coordinates instead of GeoJSON." },
-          { label: "The same rules", text: "Dijkstra with the same cost function as the server, plus turn-by-turn steps, tap to inspect, and reach as a time-limited search." },
-          { label: "Checked against the API", text: "A test plans 240 trips both ways. 237 come back identical to the server; the other 3 tie on cost and pick a different equal path." },
         ],
       },
       {
@@ -1004,7 +980,31 @@ export const projects = [
         },
       },
       {
-        eyebrow: "iOS", nav: "On iPhone",
+        eyebrow: "Visual design",
+        heading: "Four ways to print the city",
+        body: [
+          "The first map was one flat orange. It read as a poster but hid the blocks, so I took palettes from prettymaps and gave every building its own colour from a small set.",
+          "Outside the ring the city is washed back toward paper; inside it prints at full strength, so the trip is still the loudest thing on the page. Midnight flips the inks for a dark map with softer, muted colours.",
+        ],
+        carousel: [
+          { src: evenThemePeach, title: "Peach", caption: "The default: warm reds and ambers on a pale green ground." },
+          { src: evenThemeAuburn, title: "Auburn", caption: "Coral and deep brown, with the water dotted in blue." },
+          { src: evenThemeCitrus, title: "Citrus", caption: "Lemon and amber, the lightest of the four." },
+          { src: evenThemeMidnight, title: "Midnight", caption: "Dark ground, soft blues, golds and violets, and the ring and signs flipped to light ink." },
+        ],
+      },
+      {
+        eyebrow: "Engineering", nav: "Engineering",
+        heading: "No server: routing runs in the browser",
+        body: "The first version asked a FastAPI server for every route. For the web app I exported the graph once and ported the router to TypeScript, so it's a static site that answers as fast as you can drag a pin.",
+        steps: [
+          { label: "A 1.8 MB graph", text: "19,352 junctions and 24,274 sidewalk edges, stored as flat columns with delta-encoded coordinates instead of GeoJSON." },
+          { label: "The same rules", text: "Dijkstra with the same cost function as the server, plus turn-by-turn steps, tap to inspect, and reach as a time-limited search." },
+          { label: "Checked against the API", text: "A test plans 240 trips both ways. 237 come back identical to the server; the other 3 tie on cost and pick a different equal path." },
+        ],
+      },
+      {
+        eyebrow: "iOS", nav: "iPhone",
         heading: "The same map on iPhone",
         body: "A native SwiftUI app with the same engine ported to Swift, so it plans offline. The map is MapLibre on two plates, the paper one masked to the ring, and the plan folds down so the map gets the room.",
         flows: [
@@ -1018,7 +1018,7 @@ export const projects = [
         ],
       },
       {
-        eyebrow: "Behind the scenes", nav: "Behind the scenes",
+        eyebrow: "iOS",
         heading: "Building both at once",
         body: "The web app and the iOS app share the same graph and the same routing rules, so I kept them open side by side and checked every change in both: the same trip in the browser and in the simulator should give the same ring, the same time and the same verdict. prettymaps stayed open next to them while I tuned the palettes.",
         image: { src: evenBts, caption: "The web app, the iOS app in the simulator, and prettymaps for reference, mid-build." },
@@ -1036,7 +1036,7 @@ export const projects = [
         eyebrow: "What's next",
         heading: "Still to come",
         list: ["More of San Francisco than downtown, SoMa and the Mission.", "BART elevator outages that reroute you.", "Live curb reports from people who use the routes."],
-      },
+      }
     ],
     tools: [
       { name: "React", logo: "react" },
