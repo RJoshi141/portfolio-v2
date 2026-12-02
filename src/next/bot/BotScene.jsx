@@ -4,8 +4,8 @@
 // yawns and dozes off (eyes shut, sinking a little, slow breathing, Zzz), and it twirls when clicked.
 // Every so often, when it's resting between strolls, it breaks into a little dance (or on request).
 // Now and then, when it's resting and nobody's reaching for it, it does a little idle quirk with a
-// prop floating in front of it: a big stretch, sunbathing on its side in sunglasses, reading a book
-// (pages turning), or coding on a tiny laptop. Reach for it and it puts the prop away.
+// prop floating in front of it: a big stretch, reading a book (pages turning), or coding on a tiny
+// laptop. Reach for it and it puts the prop away.
 // Scroll too fast and it gets dizzy (wobbly head, eyes going round, stars), then shakes it off.
 // Late at night (the visitor's time) it strolls slower and dozes off sooner.
 // It never floats under the nav dock while the dock is showing: to get past it, it pops out on one
@@ -28,7 +28,7 @@ const TWIRL = 0.9; // seconds for one spin
 const DANCE = 3.6; // seconds of dancing
 const BPM = 1.8; // bounces per second
 const nextDance = (t) => t + 90 + Math.random() * 90; // every couple of minutes at most, never on a timer you can predict
-const QUIRKS = { stretch: 16, sun: 16, read: 16, code: 16 }; // each idle quirk and how long it lasts, in seconds
+const QUIRKS = { stretch: 16, read: 16, code: 16 }; // each idle quirk and how long it lasts, in seconds
 const nextQuirk = (t) => t + 14 + Math.random() * 16;
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
@@ -66,30 +66,10 @@ const useParts = () => useMemo(() => {
   };
 }, []);
 
-// a cat-eye lens outline, flat-ish top sweeping up into a wing at the outer corner (d = -1 left, 1 right)
-const catEye = (d, k, depth) => {
-  const P = [[-0.2, 0.08], [0.12, 0.11], [0.26, 0.15], [0.3, 0.22], [0.27, 0.04], [0.2, -0.07], [0.1, -0.16], [-0.04, -0.17], [-0.16, -0.13], [-0.22, -0.03]]
-    .map(([x, y]) => [x * d * k, y * k]);
-  const sh = new THREE.Shape();
-  sh.moveTo(...P[0]); sh.lineTo(...P[1]);
-  sh.quadraticCurveTo(...P[2], ...P[3]); sh.quadraticCurveTo(...P[4], ...P[5]);
-  sh.quadraticCurveTo(...P[6], ...P[7]); sh.quadraticCurveTo(...P[8], ...P[9]);
-  sh.quadraticCurveTo(-0.23 * d * k, 0.05 * k, ...P[0]);
-  const g = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3, curveSegments: 10 });
-  g.translate(0, 0, -depth / 2);
-  return g;
-};
-
-// the idle quirks' props: sunglasses, an open book, a tiny laptop
+// the idle quirks' props: an open book, a tiny laptop
 const useProps = () => useMemo(() => {
   const ink = new THREE.MeshPhysicalMaterial({ color: "#141413", roughness: 0.3, clearcoat: 1 });
   return {
-    rimL: catEye(-1, 1, 0.05), rimR: catEye(1, 1, 0.05),
-    lensL: catEye(-1, 0.82, 0.03), lensR: catEye(1, 0.82, 0.03),
-    frame: new THREE.MeshPhysicalMaterial({ color: "#ffffff", roughness: 0.3, clearcoat: 1 }),
-    tint: new THREE.MeshPhysicalMaterial({ color: "#E0307F", roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 0.9 }),
-    glint: new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.75 }),
-    shades: new THREE.MeshPhysicalMaterial({ color: "#0b0b0b", roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0.05, envMapIntensity: 1.6 }),
     cover: ink,
     paper: new THREE.MeshStandardMaterial({ color: "#fbfaf6", roughness: 0.9 }),
     line: new THREE.MeshBasicMaterial({ color: "#b9b6ae" }),
@@ -105,7 +85,7 @@ const damp = THREE.MathUtils.damp;
 function Bot({ bot }) {
   const P = useParts();
   const Q = useProps();
-  const shades = useRef(), book = useRef(), page = useRef(), laptop = useRef();
+  const book = useRef(), page = useRef(), laptop = useRef();
   const root = useRef(), lean = useRef(), spin = useRef(), head = useRef(), eyes = useRef(), eyeL = useRef(), eyeR = useRef(), ring = useRef(), blushL = useRef(), blushR = useRef();
   const { size } = useThree();
   const m = useRef({ yaw: 0, pitch: 0, roll: 0, ex: 0, ey: 0, blinkAt: 2, blink: 0, pause: 1.5, hop: 0, squash: 1, mode: "awake", modeT: 0, sink: 0, phase: 0, spin: -1, wide: 0, shake: 0, wasDizzy: false, warp: -1, warpTo: 0, warped: false, dance: -1, danceAt: 60 + Math.random() * 40, quirk: null, qT: 0, qDur: 0, qHop: false, quirkAt: 10 + Math.random() * 8, lastQuirk: "" });
@@ -167,7 +147,7 @@ function Bot({ bot }) {
     // ---- idle quirks: when it's resting and left alone, now and then it does a little something
     const nearP = bot.pointer.active && Math.abs(bot.pointer.x - bot.x) < 170 && bot.pointer.y < 260;
     const calm = k.mode === "awake" && !bot.open && !bot.thinking && !bot.hover && !dancing && !dizzy && k.spin < 0 && k.warp < 0 && !bot.reduced;
-    const forced = bot.quirkNow; // set from the console (window.__pip.quirkNow = "sun") to try one
+    const forced = bot.quirkNow; // set from the console (window.__pip.quirkNow = "read") to try one
     if (forced) bot.quirkNow = null;
     if (!k.quirk && ((calm && !nearP && resting && t > k.quirkAt) || QUIRKS[forced])) {
       const kinds = Object.keys(QUIRKS).filter((n) => n !== k.lastQuirk);
@@ -187,7 +167,6 @@ function Bot({ bot }) {
     const reach = sT >= 0 && sT < rep * 3 - 0.6 ? Math.sin(Math.PI * clamp((sT % rep) / (rep - 1), 0, 1)) : 0;
     if (qk === "stretch" && q.t > k.qDur - 1.1 && !k.qHop) { k.qHop = true; k.hop = 1; }
     if (qk === "code" && q.u > 0.78 && !k.qHop) { k.qHop = true; k.hop = 1; } // it compiled
-    const lie = qk === "sun" ? q.e : 0; // lying down on its side to sunbathe
 
     // ---- where to go
     const near = bot.pointer.active && Math.abs(bot.pointer.x - bot.x) < 170 && bot.pointer.y < 260;
@@ -249,12 +228,12 @@ function Bot({ bot }) {
     const bob = bot.reduced ? 0 : Math.sin(k.phase) * (asleep ? 1.6 : 2.6);
     k.sink = damp(k.sink, asleep ? 1 : 0, 2.2, dt);
     const typing = qk === "code" ? Math.abs(Math.sin(q.t * 18)) * 0.7 * q.e : 0; // tap tap tap
-    const y = -size.height / 2 + GROUND + 0.27 * S + bob + hop + dHop - k.sink * 5 + reach * 4 + lie * 9 + typing;
+    const y = -size.height / 2 + GROUND + 0.27 * S + bob + hop + dHop - k.sink * 5 + reach * 4 + typing;
     root.current.position.set(bot.x + dX, y, 0);
     root.current.scale.setScalar(Math.max(0.001, pop));
-    lean.current.rotation.z = dancing ? dz : dizzy ? Math.sin(t * 7) * 0.16 : lie ? lie * 1.5 : damp(lean.current.rotation.z, clamp(-bot.vx * 0.006, -0.28, 0.28), 6, dt);
+    lean.current.rotation.z = dancing ? dz : dizzy ? Math.sin(t * 7) * 0.16 : damp(lean.current.rotation.z, clamp(-bot.vx * 0.006, -0.28, 0.28), 6, dt);
     k.squash = dancing ? 1 + dSq : damp(k.squash, bot.hover ? 1.06 : 1, 10, dt);
-    const breathe = asleep || lie ? 1 + Math.sin(k.phase) * 0.025 : 1;
+    const breathe = asleep ? 1 + Math.sin(k.phase) * 0.025 : 1;
     lean.current.scale.set((2 - k.squash) * (1 - reach * 0.1), k.squash * breathe * (1 + reach * 0.2), 1).multiplyScalar(S);
 
     // ---- head: look at the cursor, else where it's going; up at the chat when it's open
@@ -264,7 +243,6 @@ function Bot({ bot }) {
     else if (dizzy) { yaw = Math.sin(t * 9) * 0.3; pitch = 0.05; roll = Math.cos(t * 9) * 0.22; } // head going round
     else if (dancing) { yaw = dYaw; pitch = -0.08; roll = dRoll; } // head bopping along
     else if (qk === "stretch") { yaw = 0; pitch = -0.42 * reach; } // head back, mid-stretch
-    else if (qk === "sun") { yaw = 0; pitch = -0.1; roll = 0.06; } // face up to the sun
     else if (qk === "read") { yaw = Math.sin(q.t * 0.7) * 0.08; pitch = 0.34 * q.e; } // nose in the book
     else if (qk === "code") { yaw = 0; pitch = 0.28 * q.e; } // eyes on the screen
     else if (bot.open) { yaw = 0.18; pitch = -0.3; }
@@ -300,7 +278,6 @@ function Bot({ bot }) {
     if (asleep) { sy = 0.12; sx = 1.15; } // shut, like two little lines
     if (dizzy) { sy = 0.8; sx = 0.85; }
     if (qk === "stretch") { sy = Math.min(sy, 1 - 0.85 * reach); sx = 1 + 0.15 * reach; } // eyes squeezed shut, mid-stretch
-    if (qk === "sun") sy = Math.min(sy, 1 - q.e); // eyes shut behind the shades, so nothing peeks out
     eyeL.current.scale.y = damp(eyeL.current.scale.y, sy, asleep ? 4 : 18, dt);
     eyeL.current.scale.x = damp(eyeL.current.scale.x, sx, 8, dt);
     eyeR.current.scale.copy(eyeL.current.scale);
@@ -311,11 +288,10 @@ function Bot({ bot }) {
     const bs = damp(blushL.current.scale.x, blush ? 1.6 : 1, 6, dt);
     blushL.current.scale.setScalar(bs); blushR.current.scale.setScalar(bs);
 
-    ring.current.material.opacity = damp(ring.current.material.opacity, asleep ? 0.22 : (0.55 + Math.sin(t * 2.3 + 1) * 0.25) * (1 - lie), 4, dt);
+    ring.current.material.opacity = damp(ring.current.material.opacity, asleep ? 0.22 : (0.55 + Math.sin(t * 2.3 + 1) * 0.25), 4, dt);
 
     // ---- the props: each pops in and out with its quirk; the book's page turns every couple of seconds
     const pop3 = (el, on) => el.current.scale.setScalar(Math.max(0.0001, on));
-    pop3(shades, qk === "sun" ? q.e : 0);
     pop3(book, qk === "read" ? q.e : 0);
     pop3(laptop, qk === "code" ? q.e : 0);
     if (qk === "read") {
@@ -346,11 +322,6 @@ function Bot({ bot }) {
       const on = dancing ? "1" : "0";
       if (bot.notesEl.dataset.on !== on) bot.notesEl.dataset.on = on;
     }
-    if (bot.raysEl) { // soft sun rays slanting in from the upper right while it sunbathes
-      bot.raysEl.style.transform = `translate3d(${px}px, 0, 0)`;
-      const on = qk === "sun" && q.e > 0.3 ? "1" : "0";
-      if (bot.raysEl.dataset.on !== on) bot.raysEl.dataset.on = on;
-    }
     if (bot.shadowEl) {
       const lift = (bob + hop + dHop + 3) / 16;
       bot.shadowEl.style.transform = `translate3d(${px + dX - 18}px, 0, 0) scale(${1 - lift * 0.35})`;
@@ -360,21 +331,7 @@ function Bot({ bot }) {
 
   return (
     <group ref={root}>
-      <PipBody P={P} r={{ lean, spin, head, eyes, eyeL, eyeR, ring, blushL, blushR }}
-        onHead={
-          // cat-eye sunglasses over the visor: white frames with upswept outer corners, solid pink lenses,
-          // a white glint
-          <group ref={shades} position={[0, 0.01, 0.72]} scale={0.0001}>
-            {[-1, 1].map((d) => (
-              <group key={d} position={[d * 0.27, 0, 0]}>
-                <mesh geometry={d < 0 ? Q.rimL : Q.rimR} material={Q.frame} />
-                <mesh geometry={d < 0 ? Q.lensL : Q.lensR} material={Q.tint} position={[0, 0, 0.03]} />
-                <mesh material={Q.glint} position={[-0.07, 0.03, 0.075]} rotation={[0, 0, -0.6]}><planeGeometry args={[0.13, 0.03]} /></mesh>
-              </group>
-            ))}
-            <mesh material={Q.frame} position={[0, 0.05, 0.01]}><boxGeometry args={[0.1, 0.04, 0.04]} /></mesh>
-          </group>
-        }>
+      <PipBody P={P} r={{ lean, spin, head, eyes, eyeL, eyeR, ring, blushL, blushR }}>
         {/* an open book, tipped up so you can see the pages; one page turns over now and then */}
         <group ref={book} position={[0, 0.2, 0.72]} rotation={[0.95, 0, 0]} scale={0.0001}>
           <mesh material={Q.cover} position={[-0.26, -0.02, 0]} rotation={[0, 0, 0.1]}><boxGeometry args={[0.52, 0.04, 0.66]} /></mesh>
@@ -403,7 +360,7 @@ function Bot({ bot }) {
 }
 
 // Pip's body, shared by the page-edge bot and the loading screen. The parent owns the refs and moves them.
-export function PipBody({ P, r, children, onHead }) {
+export function PipBody({ P, r, children }) {
   return (
       <group ref={r.lean}>
        <group ref={r.spin}>
@@ -423,7 +380,6 @@ export function PipBody({ P, r, children, onHead }) {
           </group>
           <mesh ref={r.blushL} position={[-0.45, -0.2, 0.585]} material={P.blushMat}><circleGeometry args={[0.07, 20]} /></mesh>
           <mesh ref={r.blushR} position={[0.45, -0.2, 0.585]} material={P.blushMat}><circleGeometry args={[0.07, 20]} /></mesh>
-          {onHead}
           {/* antennas, like the icon's raised arms */}
           {[-0.7, 0.7].map((x) => (
             <group key={x} position={[x, 0.45, 0]}>

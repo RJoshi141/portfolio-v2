@@ -252,7 +252,6 @@ function BotDock() {
       {gl && <div ref={(el) => (bot.shadowEl = el)} className="bot-shadow" aria-hidden />}
       {gl && <div ref={(el) => (bot.zzzEl = el)} className="bot-zzz" data-on="0" aria-hidden><span>z</span><span>z</span><span>Z</span></div>}
       {gl && <div ref={(el) => (bot.starsEl = el)} className="bot-stars" data-on="0" aria-hidden><span>✦</span><span>✦</span><span>✦</span></div>}
-      {gl && <div ref={(el) => (bot.raysEl = el)} className="bot-rays" data-on="0" aria-hidden><i /><i /><i /><i /></div>}
       {gl && <div ref={(el) => (bot.notesEl = el)} className="bot-notes" data-on="0" aria-hidden><span>♪</span><span>♫</span><span>♪</span></div>}
       <div ref={(el) => (bot.bubbleEl = el)} className="bot-bubble-track" aria-hidden={!bubble}>
         <p className={`bot-bubble ${bubble ? "is-on" : ""}`}>{bubble}</p>
