@@ -34,7 +34,7 @@ import aboutGlass from "../assets/nav/about-glass.svg";
 import contactGlass from "../assets/nav/contact-glass.svg";
 import contactGlassDark from "../assets/nav/contact-glass-dark.svg";
 import workGlassDark from "../assets/nav/work-glass-dark.svg";
-import aboutGlassDark from "../assets/nav/about-glass-dark.svg";
+import mePhoto from "../assets/gallery/me.jpg";
 import resumeGlassDark from "../assets/nav/resume-glass-dark.svg";
 import settingsGlassDark from "../assets/nav/settings-glass-dark.svg";
 const NAV_ICON = { work: workGlass, about: aboutGlass, resume: resumeGlass, contact: contactGlass };
@@ -70,7 +70,8 @@ const SpeakerIcon = ({ off }) => (
 const GLASS_ICON = (src) => <img src={src} alt="" width="22" height="22" draggable={false} />;
 const PAGE_ICON = {
   work: GLASS_ICON(workGlassDark),
-  about: GLASS_ICON(aboutGlassDark),
+  // About is me: my photo in a small circle, first in the nav
+  about: <img src={mePhoto} alt="" width="30" height="30" draggable={false} className="nav-me" />,
   resume: GLASS_ICON(resumeGlassDark),
   contact: GLASS_ICON(contactGlassDark),
 };
@@ -160,7 +161,7 @@ const Dock = ({ route }) => {
 const WORK_COUNT = featured.length + selected.length;
 // two short columns of links, after titarvl.framer.website
 const COLS = [
-  [["Work", "#/work", "work"], ["About", "#/about", "about"]],
+  [["About", "#/about", "about"], ["Work", "#/work", "work"]],
   [["Resume", "#/resume", "resume"], ["Contact", "#/contact", "contact"]],
 ];
 // Hovering a link pours a pill of ink under it. Moving to the next link, the pill springs across

@@ -166,7 +166,6 @@ export default function Resume() {
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pb-12 md:pb-14">
           <div>
             <h1 className="res-title">Resume</h1>
-            <p className="mt-1.5 text-[var(--muted)]">Software engineer in San Francisco.</p>
           </div>
           <DownloadResume />
         </header>

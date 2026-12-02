@@ -225,7 +225,6 @@ export default function Work() {
       {/* after rachelchen.tech: one line about me in a big serif, where I am now and where I've been,
           then the work */}
       <div className="max-w-[56rem] mx-auto">
-      <h1 className="font-medium text-[2.3rem] md:text-[3.9rem] leading-[1.1] tracking-[-0.03em]" style={{ color: "#111" }}>Ritika Joshi is an engineer with a designer's eye.</h1>
       <div className="mt-10 md:mt-14 grid grid-cols-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,28rem)] gap-x-12 gap-y-6 text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
         <div>
           <p className="text-[var(--muted)]">Currently</p>
