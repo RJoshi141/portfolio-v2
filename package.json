@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "start": "vite",
+    "github": "node scripts/github-graph.mjs",
+    "prebuild": "npm run github",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",

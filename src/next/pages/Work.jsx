@@ -9,6 +9,7 @@ import { featured, selected } from "../../revamp/data/projects";
 import { CardVisual, Clip, Device, Grain, Roll, go, getSettled, usePageMotion } from "../shared";
 import { gsap } from "../motion";
 import { Footer } from "../NextApp";
+import GithubGraph from "../GithubGraph";
 import duoCardMp4 from "../../assets/case-studies/duo/duo-card.mp4";
 import duoCardPoster from "../../assets/case-studies/duo/duo-card-poster.jpg";
 import bHome from "../../assets/case-studies/bound/bound-card.jpg";
@@ -255,6 +256,11 @@ export default function Work() {
             </div>
           ))}
         </div>
+      </div>
+      {/* the last year on GitHub, in greys: the everyday building behind the projects, closing the page */}
+      <div className="mt-20 md:mt-28 text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
+        <p className="text-[var(--muted)] mb-3">On GitHub</p>
+        <GithubGraph />
       </div>
       </div>
       <Footer />

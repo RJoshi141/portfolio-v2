@@ -497,3 +497,15 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 .chess-box .res-format { background: #fff; box-shadow: 0 0 0 0.5px rgba(0,0,0,.06); }
 .chess-box button.res-format:hover { background: #fafaf8; }
 @media (prefers-reduced-motion: reduce) { .chess-piece { transition: none; } .chess-sq.is-hint .chess-piece { animation: none; filter: drop-shadow(0 0 5px rgba(255,180,60,.9)); } }
+
+/* the GitHub graph on Work: greys instead of greens, the columns inking in left to right */
+.gh-month { font-size: 9px; fill: #8a8984; font-family: inherit; }
+.gh rect { transition: opacity .15s ease; }
+.gh svg:hover rect:not(.is-on) { opacity: .7; }
+.gh-scroll { overflow-x: auto; scrollbar-width: none; }
+.gh-scroll::-webkit-scrollbar { display: none; }
+.gh-col { opacity: 0; }
+.gh.is-in .gh-col { opacity: 1; animation: gh-in .5s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--c) * 14ms); }
+@keyframes gh-in { from { opacity: 0; transform: translateY(3px); } }
+.gh-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; }
+@media (prefers-reduced-motion: reduce) { .gh-col, .gh.is-in .gh-col { opacity: 1; animation: none; } }
