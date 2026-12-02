@@ -373,14 +373,9 @@ a.nav-btn:hover, button.nav-btn:hover, .nav-btn.is-on { color: #5f5e5a; }
 .copy-pop:empty { padding: 0; }
 @media (prefers-reduced-motion: reduce) { .contact-panel { animation: none; } .cmail-arrow { transition: none; } }
 
-/* ---------------------------------------------------------------- loader: the site's off-white, with the 3D Pip bopping */
-.pip-loader { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; background: var(--bg); }
-.pl-pip { position: relative; opacity: 0; transform: translateY(6px) scale(.92); transition: opacity .45s ease, transform .6s cubic-bezier(.34,1.56,.64,1); will-change: transform; }
-.pl-pip.is-shown { opacity: 1; transform: none; }
-/* a soft shadow under Pip, like the one it casts at the bottom of the page */
-.pl-pip::after { content: ""; position: absolute; left: 50%; bottom: 2px; width: 40px; height: 8px; margin-left: -20px; border-radius: 50%; background: radial-gradient(closest-side, rgba(120,40,80,.28), transparent); z-index: -1; }
-/* the ring of dots around Pip: plain black circles that pop in one by one */
-.pl-dot { position: absolute; border-radius: 50%; background: #141413; will-change: transform; }
+/* ---------------------------------------------------------------- loader: my signature being signed, with a small count, on the page colour */
+.pencil-loader { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; background: var(--bg); }
+.geo-count { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .7rem; letter-spacing: .12em; color: #8a8984; font-variant-numeric: tabular-nums; }
 
 /* footer: GitHub, LinkedIn and Medium as their real app icons, piled up in a small messy stack
    (after adasilv2.framer.website's resume pill). Hover or focus it and they spill out into a

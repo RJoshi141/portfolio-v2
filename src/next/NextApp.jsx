@@ -15,7 +15,7 @@ import "../styles/themeToggle.css";
 import Case from "./pages/Case";
 // the little glass bot along the bottom edge; lazy, so three.js loads after the page
 const Bot = lazy(() => import("./bot/Bot"));
-import PipLoader from "./bot/PipLoader";
+import SignatureLoader from "./SignatureLoader"; // my signature, signed as the site loads
 import { play, setSound, soundOn, onSound } from "./sound";
 import Booking from "./Booking";
 
@@ -411,7 +411,7 @@ export default function NextApp() {
 
   return (
     <LenisCtx.Provider value={lenis}>
-      {!booted && <PipLoader onDone={boot} />}
+      {!booted && <SignatureLoader onDone={boot} />}
       {booted && <Suspense fallback={null}><Bot /></Suspense>}
       <Booking />
       <Nav route={current} theme={theme} setTheme={setTheme} />
