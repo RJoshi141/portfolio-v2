@@ -168,7 +168,7 @@ const CardArt = ({ p }) => {
   return <div className="absolute inset-[14%] flex items-center justify-center [&_img]:object-contain [&_video]:object-contain"><CardVisual p={p} /></div>;
 };
 const GridCard = ({ p, i }) => (
-  <a {...open(p)} data-cursor="View project" data-item data-slug={p.slug} className="group block">
+  <a {...open(p)} data-item data-slug={p.slug} className="group block">
     <Grain tone={FULLBLEED.includes(p.slug) ? undefined : (CARD_BG[p.slug] || appClip(p)?.tone) || p.grain || CARD_TONE[p.slug] || "neutral"} className={`relative overflow-hidden transition-opacity duration-300 group-hover:opacity-70 ${SHAPE[p.slug] || "aspect-square"}`}>
       <div className="absolute inset-0">
         <CardArt p={p} />
@@ -183,7 +183,7 @@ const GridCard = ({ p, i }) => (
 );
 
 const ListRow = ({ p }) => (
-  <a {...open(p)} data-cursor="View" data-item data-slug={p.slug} className="group grid md:grid-cols-[0.75fr_1.25fr] gap-6 md:gap-4 py-5 md:py-6 border-b border-[var(--fg)]">
+  <a {...open(p)} data-item data-slug={p.slug} className="group grid md:grid-cols-[0.75fr_1.25fr] gap-6 md:gap-4 py-5 md:py-6 border-b border-[var(--fg)]">
     <div className="mono uppercase text-xs md:text-sm leading-[1.5] flex flex-col justify-between gap-10 min-h-[8rem]">
       <div className="flex justify-between gap-6">
         <p>{p.name}<br /><span className="text-[var(--muted)]">{p.tags.join(" & ")}</span></p>
@@ -224,7 +224,8 @@ export default function Work() {
     <main ref={root} className="px-5 md:px-10 pt-28 md:pt-[calc(30vh-1.3rem)]">
       {/* after rachelchen.tech: one line about me in a big serif, where I am now and where I've been,
           then the work */}
-      <h1 className="font-medium max-w-[60rem] text-[2.3rem] md:text-[3.9rem] leading-[1.1] tracking-[-0.03em]" style={{ color: "#111" }}>Ritika Joshi is an engineer with a designer's eye.</h1>
+      <div className="max-w-[56rem] mx-auto">
+      <h1 className="font-medium text-[2.3rem] md:text-[3.9rem] leading-[1.1] tracking-[-0.03em]" style={{ color: "#111" }}>Ritika Joshi is an engineer with a designer's eye.</h1>
       <div className="mt-10 md:mt-14 grid grid-cols-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,28rem)] gap-x-12 gap-y-6 text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
         <div>
           <p className="text-[var(--muted)]">Currently</p>
@@ -248,13 +249,14 @@ export default function Work() {
       <div ref={items} className="mt-14 md:mt-20">
         {/* two columns that stack independently, so tall and wide cards stagger (after rachelchen.tech) */}
         <div className="sm:hidden space-y-10">{ordered.map((p, i) => <GridCard key={p.slug} p={p} i={i} />)}</div>
-        <div className="hidden sm:grid grid-cols-2 gap-x-4 md:gap-x-5 items-start md:max-w-[56rem]">
+        <div className="hidden sm:grid grid-cols-2 gap-x-4 md:gap-x-5 items-start">
           {[0, 1].map((col) => (
             <div key={col} className="space-y-10 md:space-y-12">
               {ordered.map((p, i) => ((LEFT.includes(p.slug) ? 0 : 1) === col ? <GridCard key={p.slug} p={p} i={i} /> : null))}
             </div>
           ))}
         </div>
+      </div>
       </div>
       <Footer />
     </main>

@@ -2,11 +2,12 @@
 // a number and a title that morphs in, a one-liner beside "Role / Platform / Stack / Code" meta,
 // a modest centered hero, then chapters on a two-column grid (label and heading left, copy
 // and media right), recordings in a device with clickable chapters, the numbers, and next up.
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, Star } from "lucide-react";
 import { featured, selected, findProject } from "../../revamp/data/projects";
 import { Clip, Device, DragStrip, CardVisual, Grain, Roll, Walkthrough, go, isVideo, pad, usePageMotion } from "../shared";
 import { Footer, useLenis } from "../NextApp";
+import { play } from "../sound";
 import { EmpathyMap, ComponentBoard, BoundPieces, TILES } from "../../revamp/components/CaseExtras";
 // pieces reused from the previous site: Utter's watch-to-phone demo, Zoomies' sprite sheets and art shelf
 import { WatchDemo, Sprites, AssetShelf } from "../../revamp/pages/CaseStudy";
@@ -675,7 +676,7 @@ const Compare = ({ c }) => {
     <figure className="mt-10 md:mt-12">
       <div
         ref={box}
-        data-cursor="Drag"
+       
         role="slider" aria-label="Before and after" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(x)} tabIndex={0}
         onPointerDown={(e) => { drag.current = true; e.currentTarget.setPointerCapture(e.pointerId); at(e); }}
         onPointerMove={(e) => drag.current && at(e)}
@@ -920,22 +921,14 @@ const Legend = ({ sections, accent }) => {
     // jump straight there, no scrolling animation
     lenis ? lenis.scrollTo(el, { offset: -110, immediate: true }) : el.scrollIntoView();
   };
-  // styled like the dock on the main pages: a thin outlined tray, the current section on a white tile
-  const navRef = useRef(null);
-  const [pill, setPill] = useState(null);
-  useLayoutEffect(() => {
-    const btn = navRef.current?.querySelector(`[data-i="${on}"]`);
-    if (btn) setPill({ top: btn.offsetTop, height: btn.offsetHeight });
-  }, [on, sections]);
-  // left edge lines up with the back button above it (header padding 1.5rem, pulled in by 0.375rem)
+  // plain text down the left: the current section in black, the rest in grey
   return (
-    <nav ref={navRef} className="fade-in fixed left-[1.125rem] top-[calc(30vh-0.75rem)] z-[90] w-[10rem] p-1.5 rounded-[22px] glass-tray">
-      {pill && <span key={on} aria-hidden className="pill-in absolute left-1.5 right-1.5 rounded-[12px] bg-white/80 backdrop-blur-md shadow-[0_1px_3px_rgba(0,0,0,0.06)]" style={{ top: pill.top, height: pill.height }} />}
+    <nav className="fade-in fixed left-6 top-[calc(30vh-0.75rem)] z-[90] w-[9.5rem] flex flex-col gap-0.5">
       {entries.map((e) => {
         const active = e.i === on;
         return (
-          <button key={e.i} data-i={e.i} type="button" onClick={() => jump(e.i)}
-            className={`no-red relative z-10 block w-full text-left rounded-[12px] px-3 py-1.5 text-[0.86rem] leading-snug ${active ? "text-[#111] hover:!text-[#111]" : "text-[var(--muted)] hover:!text-[var(--muted)]"}`}>
+          <button key={e.i} type="button" onClick={() => { play("type", false, 0.35); jump(e.i); }} aria-current={active ? "true" : undefined}
+            className={`no-red text-left py-1 text-[0.86rem] leading-snug transition-colors duration-200 ${active ? "text-[#111] hover:!text-[#111]" : "text-[var(--muted)] hover:!text-[#111]"}`}>
             {e.label}
           </button>
         );

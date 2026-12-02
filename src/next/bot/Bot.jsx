@@ -4,6 +4,7 @@
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ask, STARTERS, greeting, woken, firstHello, whisper, dizzyLine, partOfDay } from "./brain";
 import { go } from "../shared";
+import { isBooking, openBooking } from "../openBooking";
 import { BotFace } from "./BotFace";
 
 const BotScene = lazy(() => import("./BotScene"));
@@ -17,7 +18,7 @@ const markSeen = () => { try { sessionStorage.setItem("bot-hi", "1"); } catch { 
 
 const Action = ({ a, onNav }) => (
   <a href={a.href} target={a.external ? "_blank" : undefined} rel={a.external ? "noopener noreferrer" : undefined}
-    onClick={a.external ? undefined : (e) => { go(a.href)(e); onNav(); }}
+    onClick={isBooking(a.href) ? openBooking : a.external ? undefined : (e) => { go(a.href)(e); onNav(); }}
     className="bot-action">{a.label}</a>
 );
 
@@ -259,7 +260,7 @@ function BotDock() {
       <button
         ref={(el) => { hit.current = el; bot.hitEl = gl ? el : null; }}
         type="button"
-        data-cursor="Chat"
+       
         aria-label={open ? "Close chat with Pip" : "Chat with Pip, Ritika's helper"}
         aria-expanded={open}
         onClick={() => {

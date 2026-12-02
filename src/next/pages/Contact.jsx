@@ -1,33 +1,40 @@
-// Contact: built so reaching out takes no thought. Three soft tiles, one per reason someone writes, each with one of the dock's colour icons.
-// "Just saying hi" is picked from the start, so there's a text box ready before anyone decides
-// anything. Picking another tile reshapes the section below to fit it:
-//   hiring -> a short call (Calendly) and the resume   build -> a short project form   hi -> a quick note
-// Each form offers one-tap starter lines, so nobody stares at an empty box.
-// The pick lives in the URL (#/contact/hiring), so a link can send recruiters straight to it.
-// Underneath, the usual ways to reach me; clicking the email copies it, with a little confetti.
-// Notes send to VITE_FORM_ENDPOINT (Formspree / Web3Forms) when it's set; otherwise they open the
-// visitor's mail app with everything filled in.
-import { useRef, useState } from "react";
+// Contact: an email draft, ready to send. Three drafts, one per reason someone writes, paged with the
+// arrows up top (01 / 03): a role on your team, something to build, or just saying hi. Each is a real
+// email laid out like a mail app (To, From, Subject, the message), already written so nobody faces an
+// empty box; edit any of it and send. Edits stay put while you page between drafts.
+// Sending: posts to VITE_FORM_ENDPOINT (Formspree / Web3Forms) when it's set; otherwise the visitor's
+// mail app opens with the draft filled in. The copy button copies the draft instead.
+// Every draft also offers a quick call, top right (Calendly, in the booking card).
+// The draft lives in the URL (#/contact/hiring), so a link can send recruiters straight to it.
+import { useEffect, useRef, useState } from "react";
 import sendGlass from "../../assets/nav/send-glass.svg";
-import shapesGlass from "../../assets/nav/shapes-glass.svg";
-import suitcaseGlass from "../../assets/nav/suitcase-glass.svg";
-import msgsGlass from "../../assets/nav/msgs-glass.svg";
-import { go, usePageMotion } from "../shared";
+import { usePageMotion } from "../shared";
 import { Footer } from "../NextApp";
 import { CALENDLY, socials } from "../../revamp/data/content";
-import chatGlass from "../../assets/nav/chat-glass.svg";
+import { openBooking } from "../openBooking";
 
 const EMAIL = (socials.find((s) => s.label === "Email")?.href || "").replace("mailto:", "");
-const LINKEDIN = socials.find((s) => s.label === "LinkedIn")?.href;
-const GITHUB = socials.find((s) => s.label === "GitHub")?.href;
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT;
 
-// the three ways in; tint is a pale wash of each icon's colour, which fills the picked tile
-const PATHS = [
-  { id: "hiring", title: "I'm hiring", sub: "Book a quick chat", icon: suitcaseGlass, tint: "#E4F7EC", ink: "#2E9E62" },
-  { id: "build", title: "Let's build something", sub: "Tell me about your idea", icon: shapesGlass, tint: "#FFEDE5", ink: "#E0603E" },
-  { id: "hi", title: "Just saying hi", sub: "Leave a quick note", icon: msgsGlass, tint: "#E6F1FF", ink: "#3D8FDB" },
+// the three drafts
+const DRAFTS = [
+  {
+    id: "hiring", title: "A role on your team", topic: "A role",
+    subject: "Let's talk about a role on our team",
+    body: "Hi Ritika,\n\nI came across your portfolio and would love to talk about a product engineering role on our team.\n\nThe way you take products from idea to shipped caught my attention. I'd be happy to share more about the role and hear what you're looking for next.\n\nWould you be open to a conversation?\n\nThanks,\n",
+  },
+  {
+    id: "build", title: "Something to build together", topic: "A project",
+    subject: "An idea I'd love your help with",
+    body: "Hi Ritika,\n\nI'm working on something and think you'd be a great fit to help build it.\n\nThe idea: \nWhere I could use help: \nTimeline: \n\nWould you be up for a chat?\n\nThanks,\n",
+  },
+  {
+    id: "hi", title: "Just saying hi", topic: "Just saying hi",
+    subject: "Hello from your portfolio",
+    body: "Hi Ritika,\n\nI just wanted to say \n\nCheers,\n",
+  },
 ];
+const pad = (n) => String(n).padStart(2, "0");
 
 // ---------------------------------------------------------------- confetti
 // a small burst of dots in the dock's colours, flying out from the click and falling away
@@ -52,181 +59,127 @@ const burst = (x, y) => {
   }
 };
 
-// the email: click to copy, a "Copied!" pop and confetti
-const CopyEmail = ({ className = "" }) => {
-  const [copied, setCopied] = useState(false);
-  const t = useRef(0);
-  const copy = async (e) => {
-    const r = e.currentTarget.getBoundingClientRect();
-    try { await navigator.clipboard.writeText(EMAIL); } catch { window.location.href = `mailto:${EMAIL}`; return; }
-    burst(r.left + r.width / 2, r.top + r.height / 2);
-    setCopied(true); clearTimeout(t.current); t.current = setTimeout(() => setCopied(false), 1800);
-  };
-  return (
-    <button type="button" onClick={copy} data-cursor="Copy" className={`copy-email no-red ${className}`} aria-label={`Copy ${EMAIL}`}>
-      <span className="hover:underline underline-offset-4">{EMAIL}</span>
-      <span className={`copy-pop ${copied ? "is-on" : ""}`} aria-live="polite">{copied ? "Copied!" : ""}</span>
-    </button>
-  );
-};
+// ---------------------------------------------------------------- the draft
+const Chevron = ({ left }) => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+    <path d={left ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} />
+  </svg>
+);
+const CopyIcon = () => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" aria-hidden>
+    <rect x="8" y="8" width="12" height="12" rx="1.5" /><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" />
+  </svg>
+);
 
-// ---------------------------------------------------------------- the note form (build / hi)
-const field = "mt-1.5 w-full bg-transparent border-b border-[var(--line)] focus:border-[var(--fg)] outline-none py-2 text-[0.95rem] placeholder:text-[var(--muted)]/60 transition-colors";
-const small = "text-[0.8rem] text-[var(--muted)]";
-
-const Note = ({ topic, prompt, placeholder, starters = [] }) => {
-  const [f, setF] = useState({ name: "", email: "", company: "", message: "" });
-  const box = useRef(null), btn = useRef(null);
-  // a starter line drops into the message, ready to finish in your own words
-  const start = (line) => {
-    setF((v) => ({ ...v, message: v.message.trim() ? `${v.message.trim()} ${line}` : line }));
-    setErr("");
-    requestAnimationFrame(() => { const t = box.current; if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); } });
-  };
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+const Compose = ({ at, setAt }) => {
+  const d = DRAFTS[at];
+  // every draft keeps its own edits while you page between them
+  const [drafts, setDrafts] = useState(() => Object.fromEntries(DRAFTS.map((x) => [x.id, { from: "", subject: x.subject, body: x.body }])));
+  const f = drafts[d.id];
+  const set = (k) => (e) => { const v = e.target.value; setDrafts((all) => ({ ...all, [d.id]: { ...all[d.id], [k]: v } })); setErr(""); };
+  const [status, setStatus] = useState({}); // per draft: sending | sent
   const [err, setErr] = useState("");
-  const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setErr(""); };
+  const [copied, setCopied] = useState(false);
+  const btn = useRef(null), copyT = useRef(0);
+  const page = (step) => { setErr(""); setAt((at + step + DRAFTS.length) % DRAFTS.length); };
+
+  // left / right arrows page the drafts, unless you're typing
+  useEffect(() => {
+    const key = (e) => {
+      if (e.target.closest?.("input,textarea,[contenteditable]") || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "ArrowLeft") page(-1);
+      if (e.key === "ArrowRight") page(1);
+    };
+    window.addEventListener("keydown", key);
+    return () => window.removeEventListener("keydown", key);
+  });
+
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(`To: ${EMAIL}\nSubject: ${f.subject}\n\n${f.body}`); } catch { return; }
+    setCopied(true); clearTimeout(copyT.current); copyT.current = setTimeout(() => setCopied(false), 1600);
+  };
 
   const send = async (e) => {
     e.preventDefault();
-    if (!f.message.trim()) return setErr("Write a message first.");
-    if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) return setErr("That email doesn't look right.");
-    const subject = `${topic}${f.name ? ` from ${f.name}` : ""}`;
+    if (!f.body.trim()) return setErr("Write a message first.");
     if (!ENDPOINT) {
-      const body = [f.message, "", f.name && `Name: ${f.name}`, f.email && `Email: ${f.email}`, f.company && `Company: ${f.company}`].filter(Boolean).join("\n");
-      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(f.subject)}&body=${encodeURIComponent(f.body)}`;
       return;
     }
-    setStatus("sending");
+    setStatus((s) => ({ ...s, [d.id]: "sending" }));
     try {
-      const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ ...f, topic, subject }) });
+      const res = await fetch(ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({ from: f.from, email: /\S+@\S+\.\S+/.test(f.from) ? f.from : undefined, subject: f.subject, message: f.body, topic: d.topic }) });
       if (!res.ok) throw new Error();
       const r = btn.current?.getBoundingClientRect();
       if (r) burst(r.left + r.width / 2, r.top + r.height / 2);
-      setStatus("sent");
-      setF({ name: "", email: "", company: "", message: "" });
+      setStatus((s) => ({ ...s, [d.id]: "sent" }));
     } catch {
-      setStatus("error");
+      setStatus((s) => ({ ...s, [d.id]: undefined }));
       setErr("Couldn't send. Email me directly instead.");
     }
   };
+  const sent = status[d.id] === "sent";
 
-  if (status === "sent") return <p className="contact-lead">Sent! Thank you so much. I'll write back within a couple of days.</p>;
   return (
-    <form onSubmit={send} className="grid sm:grid-cols-2 gap-x-6 gap-y-6">
-      <label className="block">
-        <span className={small}>Name</span>
-        <input className={field} value={f.name} onChange={set("name")} placeholder="Jane Smith" autoComplete="name" />
-      </label>
-      <label className="block">
-        <span className={small}>Email</span>
-        <input className={field} type="email" value={f.email} onChange={set("email")} placeholder="you@email.com" autoComplete="email" />
-      </label>
-      <label className="sm:col-span-2 block">
-        <span className={small}>{prompt}</span>
-        <textarea ref={box} className={`${field} min-h-[6rem] resize-y`} value={f.message} onChange={set("message")} placeholder={placeholder} />
-      </label>
-      {starters.length > 0 && !f.message && (
-        <div className="sm:col-span-2 -mt-3 flex flex-wrap gap-2" aria-label="Start with">
-          {starters.map((line) => <button key={line} type="button" onClick={() => start(line)} className="starter no-red">{line}</button>)}
+    <form onSubmit={send} className="cmail" aria-label={d.title}>
+      <div className="flex items-center justify-between gap-4">
+        <div className="cmail-pager">
+          <button type="button" onClick={() => page(-1)} aria-label="Previous draft" className="cmail-arrow no-red"><Chevron left /></button>
+          <span className="cmail-count" aria-live="polite">{pad(at + 1)} <span className="text-[var(--muted)]">/ {pad(DRAFTS.length)}</span></span>
+          <button type="button" onClick={() => page(1)} aria-label="Next draft" className="cmail-arrow no-red"><Chevron /></button>
         </div>
-      )}
-      <div className="sm:col-span-2 flex flex-wrap items-center gap-4">
-        <button ref={btn} type="submit" disabled={status === "sending"} className="contact-btn no-red">
-          <img src={sendGlass} alt="" className="w-5 h-5" draggable={false} />
-          {status === "sending" ? "Sending…" : "Send to Ritika"}
-        </button>
-        <p className={small}>Only the message is needed.</p>
-        {err && <p className="text-[0.85rem] text-red-500">{err}</p>}
+        {/* rather talk? a quick call, on every draft */}
+        <a href={CALENDLY} target="_blank" rel="noopener noreferrer" onClick={openBooking} className="cmail-book no-red"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>Book a call</a>
+      </div>
+
+      {/* re-keyed per draft so each one eases in fresh */}
+      <div key={d.id} className="contact-panel">
+        <h1 className="cmail-title">{d.title}</h1>
+        <p className="cmail-sub">Edit this draft, then send it.</p>
+
+        {sent ? (
+          <p className="cmail-sent">Sent! Thank you so much. I'll write back within a couple of days.</p>
+        ) : (
+          <>
+            <div className="cmail-rows">
+              <div className="cmail-row"><span className="cmail-label">To</span><span className="truncate">{EMAIL}</span></div>
+              <label className="cmail-row"><span className="cmail-label">From</span><input className="cmail-input" value={f.from} onChange={set("from")} placeholder="Your name or email (optional)" autoComplete="email" /></label>
+              <label className="cmail-row"><span className="cmail-label">Subject</span><input className="cmail-input" value={f.subject} onChange={set("subject")} /></label>
+            </div>
+            <textarea data-lenis-prevent className="cmail-body" value={f.body} onChange={set("body")} aria-label="Message" spellCheck />
+
+            <div className="cmail-foot">
+              <p className="cmail-note">{ENDPOINT ? "Goes straight to my inbox. I reply within a couple of days." : "Your email app opens with this draft. Choose your sending account there."}</p>
+              <div className="flex items-center gap-2 shrink-0">
+                <button type="button" onClick={copy} className="cmail-copy no-red" aria-label="Copy this draft">
+                  <CopyIcon /><span className={`copy-pop cmail-copied ${copied ? "is-on" : ""}`} aria-live="polite">{copied ? "Copied!" : ""}</span>
+                </button>
+                <button ref={btn} type="submit" disabled={status[d.id] === "sending"} className="contact-btn no-red">
+                  <img src={sendGlass} alt="" className="w-5 h-5" draggable={false} />
+                  {status[d.id] === "sending" ? "Sending…" : "Send to Ritika"}
+                </button>
+              </div>
+            </div>
+            {err && <p className="mt-3 text-[0.85rem] text-red-500">{err}</p>}
+          </>
+        )}
       </div>
     </form>
   );
 };
 
-// ---------------------------------------------------------------- what each pick shows
-const Panel = ({ id }) => {
-  if (id === "hiring") return (
-    <>
-      <p className="contact-lead">Lovely! The quickest way is a short call. Pick a time that suits you and I'll be there.</p>
-      <div className="mt-5 flex flex-wrap items-center gap-3">
-        <a href={CALENDLY} target="_blank" rel="noopener noreferrer" data-cursor="Book" className="contact-btn no-red">
-          <img src={chatGlass} alt="" className="w-5 h-5" draggable={false} />Book a quick chat
-        </a>
-        <a href="#/resume" onClick={go("#/resume")} className="contact-btn contact-btn-quiet no-red">Read my resume</a>
-      </div>
-      <p className={`mt-4 ${small}`}>Rather email? <CopyEmail className="text-[var(--fg)]" /></p>
-    </>
-  );
-  if (id === "build") return (
-    <>
-      <p className="contact-lead">Ooh, tell me everything. What are you making, and where could I help?</p>
-      <div className="mt-6"><Note topic="A project" prompt="Your idea" placeholder="A few lines about the project, the timeline, the team…" starters={["I have an app idea and need a builder.", "We need a product engineer for a project.", "Could you help with both design and code?"]} /></div>
-    </>
-  );
-  if (id === "hi") return (
-    <>
-      <p className="contact-lead">Questions, feedback, or just a kind word, it all makes my day. Say anything!</p>
-      <div className="mt-6"><Note topic="Just saying hi" prompt="Your note" placeholder="Type here…" starters={["Loved your work!", "I have a question about one of your projects.", "Coffee in SF sometime?"]} /></div>
-    </>
-  );
-  return null;
-};
-
 export default function Contact({ slug }) {
   const root = useRef(null);
   usePageMotion(root);
-  // "Just saying hi" is ready from the start: a text box before anyone has to decide anything
-  const [pick, setPick] = useState(PATHS.some((p) => p.id === slug) ? slug : "hi");
-
-  const choose = (id) => {
-    if (id === pick) return;
-    setPick(id);
-    // keep the pick in the URL without triggering a page change
-    history.replaceState(null, "", `#/contact/${id}`);
-  };
+  const start = DRAFTS.findIndex((d) => d.id === slug);
+  const [at, setAtRaw] = useState(start < 0 ? 0 : start);
+  // keep the draft in the URL without triggering a page change
+  const setAt = (i) => { setAtRaw(i); history.replaceState(null, "", `#/contact/${DRAFTS[i].id}`); };
 
   return (
-    <main ref={root} className="soft-ink px-5 md:px-10 pt-28 md:pt-[calc(30vh-0.15rem)]">
-      <div className="max-w-[36rem]">
-        <h1 className="text-[1.5rem] md:text-[1.75rem] leading-[1.25] tracking-[-0.02em] font-medium text-[var(--fg)]">I'd love to hear from you.</h1>
-        <p className="mt-2 text-[0.85rem] md:text-[0.9rem] text-[var(--muted)]">What brings you here?</p>
-
-        <div role="radiogroup" aria-label="What brings you here?" className="mt-6 grid sm:grid-cols-3 gap-3">
-          {PATHS.map((p) => {
-            const on = pick === p.id;
-            return (
-              <button key={p.id} type="button" role="radio" aria-checked={on} onClick={() => choose(p.id)}
-                className={`path-tile no-red ${on ? "is-on" : ""}`} style={{ "--ink": p.ink, "--tint": p.tint }}>
-                <span className="path-icon"><img src={p.icon} alt="" className="w-[62%] h-[62%]" draggable={false} /></span>
-                <span className="min-w-0 text-left leading-tight">
-                  <span className="block text-[0.9rem] md:text-[0.95rem] font-medium text-[var(--fg)]">{p.title}</span>
-                  <span className="block mt-1 text-[0.76rem] md:text-[0.8rem] text-[var(--muted)]">{p.sub}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* the section below the tiles: re-keyed on every pick so it eases in fresh */}
-        <section key={pick || "none"} className="contact-panel mt-9 min-h-[4rem]" aria-live="polite">
-          <Panel id={pick} />
-        </section>
-
-        <div className="mt-14 pt-6 border-t border-[var(--line)]">
-          <p className={small}>Or reach me directly</p>
-          <ul className="mt-3 space-y-2 text-[0.85rem] md:text-[0.9rem]">
-            <li className="grid grid-cols-[6rem_minmax(0,1fr)] items-center">
-              <span className="text-[var(--muted)]">Email</span>
-              <span><CopyEmail /></span>
-            </li>
-            {[["LinkedIn", "ritika-joshi", LINKEDIN], ["GitHub", "RJoshi141", GITHUB]].map(([k, v, h]) => (
-              <li key={k} className="grid grid-cols-[6rem_minmax(0,1fr)]">
-                <span className="text-[var(--muted)]">{k}</span>
-                <a href={h} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4">{v}</a>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <main ref={root} className="soft-ink px-5 md:px-10 pt-28 md:pt-[30vh]">
+      <div className="max-w-[36rem] mx-auto">
+        <Compose at={at} setAt={setAt} />
       </div>
       <Footer />
     </main>

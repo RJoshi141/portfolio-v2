@@ -1,5 +1,5 @@
 // The site: smooth velocity scroll (Lenis + GSAP), pages that slide in from the right,
-// ink headings, a custom cursor and Pip's loading screen. Served at /portfolio-v2/; the version before
+// ink headings and Pip's loading screen. Served at /portfolio-v2/; the version before
 // it lives on at /portfolio-v2/previous/.
 import { useCallback, useEffect, useRef, useState, createContext, useContext, lazy, Suspense } from "react";
 import Lenis from "lenis";
@@ -16,6 +16,8 @@ import Case from "./pages/Case";
 // the little glass bot along the bottom edge; lazy, so three.js loads after the page
 const Bot = lazy(() => import("./bot/Bot"));
 import PipLoader from "./bot/PipLoader";
+import { play, setSound, soundOn, onSound } from "./sound";
+import Booking from "./Booking";
 
 const parse = () => {
   const [, page = "", slug = ""] = window.location.hash.replace(/^#/, "").split("/");
@@ -25,55 +27,16 @@ const parse = () => {
 export const LenisCtx = createContext(null);
 export const useLenis = () => useContext(LenisCtx);
 
-// ---------------------------------------------------------------- custom cursor
-// a dot that trails the pointer and opens into a label over anything with data-cursor
-const Cursor = () => {
-  const dot = useRef(null);
-  const [label, setLabel] = useState("");
-  // "link": a smaller dot over anything clickable; "text": a thin red caret over words
-  const [mode, setMode] = useState("");
-  useEffect(() => {
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-    document.documentElement.classList.add("has-cursor");
-    const TEXT = "h1,h2,h3,h4,p,li,dd,dt,figcaption,blockquote,label";
-    // follows the pointer exactly, no easing lag
-    // move the dot on every raw pointer event, straight on the element; only touch React state when
-    // the label or mode actually changes (re-rendering on every move is what made it feel slow)
-    let lastLabel = "", lastMode = "", lastTarget = null;
-    const move = (e) => {
-      dot.current.style.transform = `translate3d(${e.clientX}px, ${e.clientY}px, 0)`;
-      if (e.target === lastTarget) return;
-      lastTarget = e.target;
-      const t = e.target.closest?.("[data-cursor]");
-      const label = t ? t.dataset.cursor : "";
-      const link = e.target.closest?.("a,button,select,[role=button]");
-      const mode = link ? "link" : e.target.closest?.(TEXT) && !e.target.closest("img,video,canvas") ? "text" : "";
-      if (label !== lastLabel) { lastLabel = label; setLabel(label); }
-      if (mode !== lastMode) { lastMode = mode; setMode(mode); }
-    };
-    const ev = "onpointerrawupdate" in window ? "pointerrawupdate" : "pointermove";
-    window.addEventListener(ev, move, { passive: true });
-    return () => { window.removeEventListener(ev, move); document.documentElement.classList.remove("has-cursor"); };
-  }, []);
-  // over links: the dot opens into a thin black ring with a small red dot in the middle
-  // anything with a label (View project, Save, Drag) gets the same ring; the words aren't shown
-  const ringOn = mode === "link" || !!label;
-  const size = ringOn ? { width: 38, height: 38, borderRadius: 99 } : mode === "text" ? { width: 2, height: 20, borderRadius: 1 } : { width: 12, height: 12, borderRadius: 99 };
-  return (
-    <div ref={dot} className="pointer-events-none fixed left-0 top-0 z-[300] hidden md:block will-change-transform">
-      {/* the cursor: a black dot that opens into a ring over links and narrows into a caret over text */}
-      <div className="absolute -translate-x-1/2 -translate-y-1/2 transition-[width,height,border-radius,background-color] duration-200 ease-out" style={{ background: ringOn ? "rgba(17,17,17,0.05)" : "#111", border: ringOn ? "0.75px solid #111" : "0px solid #111", ...size }} />
-      <div className={`absolute -translate-x-1/2 -translate-y-1/2 w-[4px] h-[4px] rounded-full bg-[#111] transition-opacity duration-200 ${ringOn ? "opacity-100" : "opacity-0"}`} />
-    </div>
-  );
-};
-
 // ---------------------------------------------------------------- nav
 import resumeGlass from "../assets/nav/resume-glass.svg";
-import backGlass from "../assets/nav/back-glass.svg";
 import workGlass from "../assets/nav/work-glass.svg";
 import aboutGlass from "../assets/nav/about-glass.svg";
 import contactGlass from "../assets/nav/contact-glass.svg";
+import contactGlassDark from "../assets/nav/contact-glass-dark.svg";
+import workGlassDark from "../assets/nav/work-glass-dark.svg";
+import aboutGlassDark from "../assets/nav/about-glass-dark.svg";
+import resumeGlassDark from "../assets/nav/resume-glass-dark.svg";
+import settingsGlassDark from "../assets/nav/settings-glass-dark.svg";
 const NAV_ICON = { work: workGlass, about: aboutGlass, resume: resumeGlass, contact: contactGlass };
 // the dock's own two-tone glass icons: a white-to-deep back shape and a pale tinted front, one hue per page
 import workColor from "../assets/nav/work-color.svg";
@@ -90,11 +53,69 @@ const DOCK_TONE = {
   contact: { ink: "#3D8FDB" },
 };
 
-// Desktop nav as a small dock (after a macOS-style dock): white tiles with colour icons in a frosted tray.
-// The tile under the pointer grows, tips and bounces, its neighbours a little, and a label in its colour pops up above it.
+// The nav: a soft grey pill at the bottom with the four pages as dark glass icons and a
+// settings button at the end. The page under the pointer gets its name above it; the page you're on
+// sits on a soft white circle. Settings opens a
+// small card above the pill: Theme (light only for now) and Sound (click sounds on or off).
+const SunIcon = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" /></svg>);
+const ScreenIcon = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4M8 20h8" /></svg>);
+const MoonIcon = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" /></svg>);
+const SpeakerIcon = ({ off }) => (
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M4 9.5h3l4-3.5v12l-4-3.5H4z" />
+    {off ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />}
+  </svg>
+);
+// the pages as dark glass icons: a dark shape behind a frosted light one, with a white shine on top
+const GLASS_ICON = (src) => <img src={src} alt="" width="22" height="22" draggable={false} />;
+const PAGE_ICON = {
+  work: GLASS_ICON(workGlassDark),
+  about: GLASS_ICON(aboutGlassDark),
+  resume: GLASS_ICON(resumeGlassDark),
+  contact: GLASS_ICON(contactGlassDark),
+};
+
+const Settings = ({ open, setOpen }) => {
+  const [sound, set] = useState(soundOn);
+  useEffect(() => onSound(set), []);
+  const card = useRef(null);
+  // closes on Esc or a click anywhere outside it
+  useEffect(() => {
+    if (!open) return;
+    const key = (e) => e.key === "Escape" && setOpen(false);
+    const down = (e) => { if (!e.target.closest?.(".nav-pop, .nav-settings")) setOpen(false); };
+    window.addEventListener("keydown", key); window.addEventListener("pointerdown", down);
+    return () => { window.removeEventListener("keydown", key); window.removeEventListener("pointerdown", down); };
+  }, [open, setOpen]);
+  const opt = (on, label, icon, onClick, disabled) => (
+    <button type="button" role="radio" aria-checked={on} aria-label={label} title={disabled ? `${label}: coming soon` : label} disabled={disabled}
+      onClick={onClick} className={`seg-opt no-red ${on ? "is-on" : ""}`}>{icon}</button>
+  );
+  return (
+    <div ref={card} role="dialog" aria-label="Settings" className={`nav-pop ${open ? "is-open" : ""}`} inert={!open}>
+      <div className="nav-pop-row">
+        <span>Theme</span>
+        <div role="radiogroup" aria-label="Theme" className="seg">
+          {opt(true, "Light", <SunIcon />)}
+          {opt(false, "System", <ScreenIcon />, undefined, true)}
+          {opt(false, "Dark", <MoonIcon />, undefined, true)}
+        </div>
+      </div>
+      <div className="nav-pop-row">
+        <span>Sound</span>
+        <div role="radiogroup" aria-label="Sound" className="seg">
+          {opt(sound, "Sound on", <SpeakerIcon />, () => { if (sound) return; setSound(true); play("toggle-on", false, 0.4); })}
+          {opt(!sound, "Sound off", <SpeakerIcon off />, () => { if (!sound) return; play("toggle-off", true, 0.4); setSound(false); })}
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const Dock = ({ route }) => {
   const [hover, setHover] = useState(-1);
   const [hidden, setHidden] = useState(false);
+  const [open, setOpen] = useState(false);
   const items = COLS.flat();
   // slides away while scrolling down, springs back up (with a small overshoot) on the way up
   useEffect(() => {
@@ -103,39 +124,35 @@ const Dock = ({ route }) => {
       const y = window.scrollY, d = y - last;
       last = y;
       if (Math.abs(d) < 3) return;
-      setHidden(d > 0 && y > 80);
+      const hide = d > 0 && y > 80;
+      setHidden(hide);
+      if (hide) setOpen(false);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <nav aria-label="Site" className="fixed bottom-8 md:bottom-14 left-1/2 z-[100]"
+    <nav aria-label="Site" className="fixed bottom-8 md:bottom-12 left-1/2 z-[100]"
       style={{ transform: `translate(-50%, ${hidden ? "calc(100% + 7rem)" : "0"})`, transition: hidden ? "transform .35s cubic-bezier(.5,0,.75,0)" : "transform .6s cubic-bezier(.34,1.56,.64,1)" }}>
-      {/* tiles change real size (not just scale), so the whole bar grows with them */}
-      {/* the tray keeps a fixed height, so a growing tile pops up out of it (only the width grows) */}
-      <ul onMouseLeave={() => setHover(-1)} className="dock-tray flex items-end gap-2.5 h-[60px] rounded-[24px] px-2.5 pb-[9px] transition-all duration-200">
+      <Settings open={open} setOpen={setOpen} />
+      <ul onMouseLeave={() => setHover(-1)} className="nav-pill">
         {items.map(([l, h, page], i) => {
           const on = route.page === page;
-          const d = hover < 0 ? 9 : Math.abs(hover - i);
-          const size = d === 0 ? 54 : d === 1 ? 46 : 40;
-          const tone = DOCK_TONE[page];
-          const tilt = d === 0 ? (i % 2 ? 6 : -6) : 0; // the hovered tile tips a little, alternating sides
           return (
             <li key={l} className="relative" onMouseEnter={() => setHover(i)}>
-              {/* label above the hovered tile */}
-              <span className={`pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-3 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[0.85rem] font-medium text-white transition-all duration-300 ${hover === i ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-1.5 scale-90"}`}
-                style={{ background: tone.ink, transitionTimingFunction: "cubic-bezier(.34,1.56,.64,1)" }}>{DOCK_LABEL[page] || l}</span>
-              <a href={h} onClick={go(h)} aria-label={l}
-                className="dock-tile flex items-center justify-center rounded-[14px]"
-                style={{ width: size, height: size,
-                  transform: `translateY(${d === 0 ? -8 : d === 1 ? -3 : 0}px) rotate(${tilt}deg)` }}>
-                <img src={DOCK_ICON[page]} alt="" className="dock-icon w-[64%] h-[64%]" draggable={false} />
+              {/* label above the hovered button */}
+              <span className={`pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-3 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[0.85rem] font-medium text-white transition-all duration-300 ${hover === i && !open ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-1.5 scale-90"}`}
+                style={{ background: "#141413", transitionTimingFunction: "cubic-bezier(.34,1.56,.64,1)" }}>{DOCK_LABEL[page] || l}</span>
+              <a href={h} onClick={(e) => { play("tap", false, 0.45); go(h)(e); }} aria-label={l} aria-current={on ? "page" : undefined} className={`nav-btn no-red ${on ? "is-on" : ""}`}>
+                {PAGE_ICON[page]}
               </a>
-              {/* the page you're on: a small red dot under its tile */}
-              <span className={`absolute left-1/2 -translate-x-1/2 -bottom-[7px] w-[5px] h-[5px] rounded-full transition-all duration-300 ${on ? "opacity-100 scale-100" : "opacity-0 scale-0"}`} style={{ background: tone.ink }} />
             </li>
           );
         })}
+        <li className="nav-sep" aria-hidden />
+        <li>
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Settings" aria-expanded={open} className={`nav-btn nav-settings no-red ${open ? "is-on" : ""}`}>{GLASS_ICON(settingsGlassDark)}</button>
+        </li>
       </ul>
     </nav>
   );
@@ -215,13 +232,13 @@ const Nav = ({ route, theme, setTheme }) => {
     <header ref={bar} className="hidden md:flex fixed top-0 inset-x-0 z-[100] px-6 py-5 md:py-6 items-start justify-between gap-6 text-[var(--muted)]">
       {/* plain name, or on a case study a way back: ← Work / Bound */}
       {route.page === "work" && route.slug && findProject(route.slug) ? (
-        <p key="crumb" className="fade-in glass-tray -ml-1.5 -mt-1 flex items-center gap-2 rounded-full pl-1.5 pr-3.5 py-1.5 text-[0.92rem] whitespace-nowrap">
-          {/* the way back, in the same frosted glass as the case study menu, with the glass back arrow */}
-          <a href="#/work" onClick={go("#/work")} className="no-red flex items-center gap-1.5">
-            <img src={backGlass} alt="" className="w-6 h-6" draggable={false} />
+        <p key="crumb" className="fade-in -mt-[11px] flex items-center gap-3 text-[0.92rem] whitespace-nowrap">
+          {/* the way back: a plain grey pill, like the resume's format button. Its left edge and the
+              middle of its line sit exactly where the name sits on the other pages */}
+          <a href="#/work" onClick={(e) => { play("tap", false, 0.35); go("#/work")(e); }} className="res-format crumb-back no-red">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 6l-6 6 6 6" /></svg>
             Work
           </a>
-          <span className="opacity-50">/</span>
           <span className="text-[var(--fg)]">{findProject(route.slug).name}</span>
         </p>
       ) : (
@@ -393,9 +410,9 @@ export default function NextApp() {
 
   return (
     <LenisCtx.Provider value={lenis}>
-      <Cursor />
       {!booted && <PipLoader onDone={boot} />}
       {booted && <Suspense fallback={null}><Bot /></Suspense>}
+      <Booking />
       <Nav route={current} theme={theme} setTheme={setTheme} />
       {loaded && pages.map(({ id, route, entering }) => {
         const Page = pageFor(route);
@@ -409,7 +426,8 @@ export default function NextApp() {
           >
             {/* drafting lines behind every page except works, resume and contact */}
             {!((route.page === "work" && (!route.slug || findProject(route.slug)?.layout === "story")) || ["contact", "resume", "about"].includes(route.page)) && <GridLines />}
-            <div className="relative z-10 md:pl-[14rem]"><Page slug={route.slug} /></div>
+            {/* every page sits centered; case studies keep equal room on both sides so their fixed legend never overlaps */}
+            <div className={`relative z-10 ${route.page === "work" && route.slug ? "md:px-[11rem]" : ""}`}><Page slug={route.slug} /></div>
           </div>
         );
       })}

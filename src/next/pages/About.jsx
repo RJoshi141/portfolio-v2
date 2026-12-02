@@ -1,9 +1,11 @@
 // About: the swinging badge between my first and last name up top, then a centered bio,
 // experience rows and writing.
-import { useRef } from "react";
+import { lazy, Suspense, useRef } from "react";
 import { writing } from "../../revamp/data/content";
 import { Roll, go, usePageMotion } from "../shared";
 import { Footer } from "../NextApp";
+// the daily chess puzzle loads on its own (it brings chess.js along)
+const ChessPuzzle = lazy(() => import("../ChessPuzzle"));
 import { gsap } from "../motion";
 
 
@@ -84,7 +86,7 @@ const WritingList = () => (
   <ul className="grid grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-10 items-start">
     {writing.map((w, i) => (
       <li key={w.link}>
-        <a href={w.link} target="_blank" rel="noopener noreferrer" data-cursor="View article" className="group block">
+        <a href={w.link} target="_blank" rel="noopener noreferrer" className="group block">
           <div className="overflow-hidden border border-[var(--line)]">
             <img src={w.image} alt="" loading="lazy" className={`w-full ${SHAPES[i % SHAPES.length]} object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]`} />
           </div>
@@ -102,6 +104,7 @@ export default function About() {
   return (
     <main ref={root} className="soft-ink px-5 md:px-10 pt-24 md:pt-28">
       <h1 className="sr-only">About Ritika Joshi</h1>
+      <div className="md:max-w-[46rem] mx-auto">
 
       {/* after rachelchen.tech/about: a few quiet paragraphs, then a plain list of where I've been.
           */}
@@ -128,6 +131,13 @@ export default function About() {
         <h2 className="font-normal text-[0.85rem] md:text-[0.9rem] text-[var(--muted)] mb-4">Writing</h2>
         <WritingList />
       </section>
+
+      {/* to end on: a small daily chess puzzle to play */}
+      <section className="mt-32 md:mt-24">
+        <h2 className="font-normal text-[0.85rem] md:text-[0.9rem] text-[var(--muted)] mb-5">A daily puzzle</h2>
+        <Suspense fallback={<div className="w-[min(100%,24rem)] aspect-square rounded-[6px] bg-[#efece4]" />}><ChessPuzzle /></Suspense>
+      </section>
+      </div>
       <Footer />
     </main>
   );

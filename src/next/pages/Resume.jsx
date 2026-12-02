@@ -1,7 +1,7 @@
 // Resume, after adasilv2.framer.website/resume: a label column on the left (Education, Experience,
 // Toolbox), entries on the right. Each role is a logo tile, "Role @ Company", then dates | place,
 // with a + that opens the details. Experience comes from the same data as About.
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePageMotion } from "../shared";
 import { Footer } from "../NextApp";
 import { experience } from "../../revamp/data/content";
@@ -42,9 +42,61 @@ import swift from "../../assets/tools/latest/swift.svg";
 import expo from "../../assets/tools/latest/expo.svg";
 import xcode from "../../assets/tools/color/xcode.png";
 
-const PDF = `${import.meta.env.BASE_URL}Resume.pdf`;
+// the resume in four formats, picked from the menu next to the Download button
+const FORMATS = [
+  { id: "pdf", label: "PDF", note: "Best for reading and printing", file: "Resume.pdf" },
+  { id: "docx", label: "Word", note: "Editable .docx", file: "Resume.docx" },
+  { id: "txt", label: "Text", note: "Plain .txt, for forms and ATS", file: "Resume.txt" },
+  { id: "html", label: "Webpage", note: "HTML, zipped", file: "Resume.zip" },
+].map((f) => ({ ...f, href: `${import.meta.env.BASE_URL}${f.file}`, name: `Ritika-Joshi-Resume.${f.file.split(".").pop()}` }));
 const LOGO = { Joydrop: joydrop, "Bright Mind Enrichment": bme, Toyota: toyota, "BECO Ventures": beco, "P&G": pg, Kroger: kroger };
 const TOOLS = [["Figma", figma], ["TypeScript", typescript], ["React", react], ["Next.js", nextjs], ["NestJS", nestjs], ["Expo", expo], ["Swift", swift], ["Xcode", xcode], ["Python", python], ["FastAPI", fastapi], ["PostgreSQL", postgresql], ["Supabase", supabase], ["Firebase", firebase]];
+
+const Chevron = ({ open }) => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden
+    className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}><path d="M6 9l6 6 6-6" /></svg>
+);
+const DownloadIcon = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg>
+);
+const Check = () => (
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
+);
+
+// the header's download controls: a grey pill to choose the format (opens a small menu), and a black
+// Download button that saves the resume in that format
+const DownloadResume = () => {
+  const [fmt, setFmt] = useState(FORMATS[0]);
+  const [open, setOpen] = useState(false);
+  const wrap = useRef(null);
+  useEffect(() => {
+    if (!open) return;
+    const key = (e) => e.key === "Escape" && setOpen(false);
+    const down = (e) => { if (!wrap.current?.contains(e.target)) setOpen(false); };
+    window.addEventListener("keydown", key); window.addEventListener("pointerdown", down);
+    return () => { window.removeEventListener("keydown", key); window.removeEventListener("pointerdown", down); };
+  }, [open]);
+  return (
+    <div className="flex items-center gap-2.5">
+      <div ref={wrap} className="relative">
+        <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open} aria-label={`Format: ${fmt.label}`} className="res-format no-red">
+          {fmt.label} <Chevron open={open} />
+        </button>
+        <ul role="listbox" aria-label="Format" className={`res-menu ${open ? "is-open" : ""}`}>
+          {FORMATS.map((f) => (
+            <li key={f.id}>
+              <button type="button" role="option" aria-selected={f.id === fmt.id} onClick={() => { setFmt(f); setOpen(false); }} className="res-opt no-red" tabIndex={open ? 0 : -1}>
+                <span className="min-w-0"><span className="block text-[#141413]">{f.label}</span><span className="block text-[0.76rem] text-[var(--muted)]">{f.note}</span></span>
+                {f.id === fmt.id && <Check />}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <a href={fmt.href} download={fmt.name} className="res-download no-red"><DownloadIcon /> Download</a>
+    </div>
+  );
+};
 
 // one row of the page: the section name on the left, its content on the right
 const Row = ({ label, children }) => (
@@ -109,15 +161,15 @@ export default function Resume() {
   usePageMotion(root);
   return (
     <main ref={root} className="soft-ink px-5 md:px-10 pt-28 md:pt-[30vh]">
-      <div className="max-w-[46rem] text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
-        <h1 className="sr-only">Resume</h1>
-
-        <Row label="Resume">
-          <div className="md:pl-[4.75rem] md:text-[0.95rem]">
-          <p className="text-[var(--muted)]">Software engineer in San Francisco.</p>
-          <a href={PDF} download="Ritika-Joshi-Resume.pdf" data-cursor="Save" className="inline-block mt-1.5 underline decoration-[var(--line)] underline-offset-4 hover:decoration-current">Download the PDF</a>
+      <div className="max-w-[46rem] mx-auto text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
+        {/* the title on the left, the format menu and Download on the right */}
+        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pb-12 md:pb-14">
+          <div>
+            <h1 className="res-title">Resume</h1>
+            <p className="mt-1.5 text-[var(--muted)]">Software engineer in San Francisco.</p>
           </div>
-        </Row>
+          <DownloadResume />
+        </header>
 
         <Row label="Education">
           <div className="md:pl-[4.75rem] md:text-[0.95rem]">
