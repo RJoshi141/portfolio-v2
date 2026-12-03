@@ -4,7 +4,7 @@
 //   tap        also the case study's back button (← Work), as quiet as the legend
 //   (the toggles play quieter too; the settings button itself is silent)
 //   toggle-on / toggle-off   the Sound switch itself
-//   swipe      a chess piece moving in the daily puzzle, played quiet
+//   swipe      the puck off a striker in the air hockey game, played quiet
 // Each plays through Web Audio from a decoded buffer, so it starts instantly and can overlap.
 import tapUrl from "../assets/sounds/tap.wav";
 import typeUrl from "../assets/sounds/type.wav";

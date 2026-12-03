@@ -230,7 +230,7 @@ const Nav = ({ route, theme, setTheme }) => {
         gets a short line in front, like the case study legend */}
     {/* inside a story case study the section legend takes this spot instead */}
     <Dock route={route} />
-    <header ref={bar} className="hidden md:flex fixed top-0 inset-x-0 z-[100] px-6 py-5 md:py-6 items-start justify-between gap-6 text-[var(--muted)]">
+    <header ref={bar} className="hidden md:flex fixed top-0 inset-x-0 z-[100] pointer-events-none [&>*]:pointer-events-auto px-6 py-5 md:py-6 items-start justify-between gap-6 text-[var(--muted)]">
       {/* plain name, or on a case study a way back: ← Work / Bound */}
       {route.page === "work" && route.slug && findProject(route.slug) ? (
         <p key="crumb" className="fade-in -mt-[11px] flex items-center gap-3 text-[0.92rem] whitespace-nowrap">

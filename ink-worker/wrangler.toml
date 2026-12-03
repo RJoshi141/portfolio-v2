@@ -1,0 +1,12 @@
+name = "portfolio-ink-wall"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+# the pictures live in Workers KV; create it once with
+#   npx wrangler kv namespace create INK
+# and paste the id it prints below
+kv_namespaces = [{ binding = "INK", id = "PASTE_THE_KV_ID_HERE" }]
+
+[vars]
+ALLOWED_ORIGINS = "https://rjoshi141.github.io,http://localhost:5173"
+PER_DAY = "8"

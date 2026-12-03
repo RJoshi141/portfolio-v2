@@ -1,11 +1,37 @@
 // About: the swinging badge between my first and last name up top, then a centered bio,
 // experience rows and writing.
-import { lazy, Suspense, useRef } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { writing } from "../../revamp/data/content";
 import { Roll, go, usePageMotion } from "../shared";
 import { Footer } from "../NextApp";
-// the daily chess puzzle loads on its own (it brings chess.js along)
-const ChessPuzzle = lazy(() => import("../ChessPuzzle"));
+// the games load on their own, once you reach them
+const AirHockey = lazy(() => import("../AirHockey"));
+const InkDrops = lazy(() => import("../InkDrops"));
+import { play } from "../sound";
+
+// two small things to end on, a lively one and a calm one, picked with a toggle that remembers
+const GAMES = [{ id: "hockey", label: "Air hockey", title: "A quick game" }, { id: "ink", label: "Ink drops", title: "A little calm" }];
+const Games = () => {
+  const [game, setGame] = useState(() => { try { return localStorage.getItem("next-game") === "ink" ? "ink" : "hockey"; } catch { return "hockey"; } });
+  const pick = (id) => {
+    if (id === game) return;
+    setGame(id); play("toggle-on", false, 0.4);
+    try { localStorage.setItem("next-game", id); } catch { /* private mode: just don't remember */ }
+  };
+  return (
+    <>
+      <div className="flex items-center justify-between gap-4 mb-5">
+        <h2 className="font-normal text-[0.85rem] md:text-[0.9rem] text-[var(--muted)]">{GAMES.find((g) => g.id === game).title}</h2>
+        <div className="seg seg-text" role="tablist" aria-label="Pick a game">
+          {GAMES.map((g) => (
+            <button key={g.id} type="button" role="tab" aria-selected={game === g.id} onClick={() => pick(g.id)} className={`seg-opt no-red${game === g.id ? " is-on" : ""}`}>{g.label}</button>
+          ))}
+        </div>
+      </div>
+      <Suspense fallback={<div className="game-box h-[36rem]" />}>{game === "hockey" ? <AirHockey /> : <InkDrops />}</Suspense>
+    </>
+  );
+};
 import { gsap } from "../motion";
 
 
@@ -132,10 +158,9 @@ export default function About() {
         <WritingList />
       </section>
 
-      {/* to end on: a small daily chess puzzle to play */}
+      {/* to end on: air hockey against Pip, or ink drops in a bowl of water */}
       <section className="mt-32 md:mt-24">
-        <h2 className="font-normal text-[0.85rem] md:text-[0.9rem] text-[var(--muted)] mb-5">A daily puzzle</h2>
-        <Suspense fallback={<div className="w-[min(100%,24rem)] aspect-square rounded-[6px] bg-[#efece4]" />}><ChessPuzzle /></Suspense>
+        <Games />
       </section>
       </div>
       <Footer />
