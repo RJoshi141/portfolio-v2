@@ -13,6 +13,7 @@ export const experience = [
     whereIcon: "sf", // Golden Gate icon next to the location
     link: "https://app.joydrop.me/",
     caseStudy: "#/work/joydrop",
+    line: "Built the product from 0 to 1 as founding engineer across web and iOS, owning everything from Communities and push notifications to releases and performance.", // the one line the Resume page shows
     bullets: [
       "Delivered the 0→1 build as founding engineer, owning the full stack end to end and shipping the product across web and iOS.",
       "Built the Communities feature end to end, letting users create public and private groups, send invites, and self-manage join requests.",
@@ -28,6 +29,7 @@ export const experience = [
     where: "San Francisco, CA",
     whereIcon: "sf",
     link: "https://brightmindenrichment.org/",
+    line: "Rebuilt the donation flow and sped up the site with leaner React components and backend work, which lifted donations and engagement.", // the one line the Resume page shows
     bullets: [
       "Built and maintained donation pages with smoother, secure payment flows, lifting conversions by 20%.",
       "Cut load times by 30% with optimized React components and REST API integrations.",
@@ -42,6 +44,7 @@ export const experience = [
     where: "Georgetown, KY",
     whereIcon: "kentucky",
     link: "https://pressroom.toyota.com/facility/toyota-motor-manufacturing-kentucky/",
+    line: "A summer at the Kentucky plant, replacing manual supplier change tracking with SQL pipelines and live Power BI dashboards used across five production teams.", // the one line the Resume page shows
     bullets: [
       "Designed and deployed SQL pipelines for Supplier Change Requests, reducing manual errors by 20%.",
       "Automated workflows with Azure and Kaizen methods, improving scalability and collaboration by 30%.",
@@ -56,6 +59,7 @@ export const experience = [
     where: "Singapore",
     whereIcon: "singapore",
     link: "https://beco-ventures.com/",
+    line: "Four months in Singapore, building a cloud pipeline and React dashboards for real-time monitoring of thousands of greenhouse sensor readings.", // the one line the Resume page shows
     bullets: [
       "Built a cloud data pipeline for real-time monitoring of 10K+ greenhouse sensor readings.",
       "Built interactive dashboards with React, Python, SQL, and MongoDB, making users 40% more efficient.",
@@ -70,6 +74,7 @@ export const experience = [
     where: "Cincinnati, OH",
     whereIcon: "cincinnati",
     link: "https://us.pg.com/",
+    line: "At P&G's headquarters in Cincinnati, automating global warehouse reporting and building shared Power BI dashboards that helped teams across time zones decide faster.", // the one line the Resume page shows
     bullets: [
       "Automated analytics with Excel VBA and REST APIs, cutting processing time by 40% for global warehouse operations.",
       "Built Power BI dashboards that sped up decisions by 25% across 3+ time zones.",
@@ -84,6 +89,7 @@ export const experience = [
     where: "Cincinnati, OH",
     whereIcon: "cincinnati",
     link: "https://apps.apple.com/us/app/kroger/id403901186",
+    line: "My first internship, at Kroger's Virtual Innovation Studio during COVID, using usage data to improve navigation, accessibility and engagement on the Kroger iOS app.", // the one line the Resume page shows
     bullets: [
       "Enhanced Kroger Plus iOS features based on usage data, raising engagement 15% and retention 10%.",
       "Analyzed customer behavior to deliver personalized promotions, boosting interaction by 20%.",

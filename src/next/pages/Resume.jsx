@@ -142,9 +142,8 @@ const Role = ({ e }) => {
         <div ref={box} className="overflow-hidden"
           style={{ height: h, transition: open ? "height .4s cubic-bezier(.2,.7,.3,1)" : "height .3s cubic-bezier(.55,0,.7,.4)" }}
           onTransitionEnd={(ev) => { if (open && ev.target === box.current) setH("auto"); }}>
-          <ul className="pl-[4.75rem] space-y-1.5 text-[var(--muted)]">
-            {e.bullets.map((b, i) => <li key={b} className={i === 0 ? "pt-3" : ""}>{b}</li>)}
-          </ul>
+          {/* one plain line about the role (the full bullets stay in the data, for Pip) */}
+          <p className="pl-[4.75rem] pt-3 text-[var(--muted)] leading-[1.55]">{e.line}</p>
         </div>
         {PHOTOS[e.company] && (
           <div key={bounces} className={`mt-5 pl-[4.75rem] pb-1 flex flex-wrap gap-2.5 transition-opacity duration-300 ${open ? "" : "group-hover/role:opacity-70"} ${bounces && !open ? "photo-bounce" : ""}`}>

@@ -305,7 +305,7 @@ export default function InkDrops() {
     splash(N * 0.4, N * 0.42, 7, 0.9, absorb("#141413"), 0.06);
     splash(N * 0.6, N * 0.58, 7, 0.9, absorb("#E784B0"), 0.06);
 
-    let raf, prev = performance.now(), t = 0;
+    let raf, prev = performance.now(), t = 0, lastDrip = 0;
     const tick = (now) => {
       raf = requestAnimationFrame(tick);
       const dt = Math.min(0.033, (now - prev) / 1000); prev = now; t += dt;
@@ -325,7 +325,11 @@ export default function InkDrops() {
         const k = (P.down ? 0.22 : 0.14) / (N * Math.max(dt, 0.008));
         const fx = Math.max(-1.2, Math.min(1.2, (P.x - P.px) * k)), fy = Math.max(-1.2, Math.min(1.2, (P.y - P.py) * k));
         push(P.x, P.y, fx, fy, P.down ? 4 : 6);
-        if (P.down) splash(P.x, P.y, 3.2, 0.35, ink.current, 0);
+        if (P.down) {
+          splash(P.x, P.y, 3.2, 0.35, ink.current, 0);
+          // pouring: a soft drip every so often
+          if (now - lastDrip > 260 + Math.random() * 220) { lastDrip = now; play("drop", false, 0.14, 1.05 + Math.random() * 0.3); }
+        }
         P.px = P.x; P.py = P.y; P.moved = false;
       } else if (P.down) splash(P.x, P.y, 3, 0.04, ink.current, 0); // held still: it keeps seeping
 
@@ -366,7 +370,7 @@ export default function InkDrops() {
     P.x = P.px = q.x; P.y = P.py = q.y; P.down = true; P.over = true;
     // each drop blooms out with a slight, random twist, so no two look the same
     sim.current.splash(q.x, q.y, 5.5, 1.35, ink.current, 0.09, (Math.random() - 0.5) * 0.16);
-    play("tap", false, 0.18);
+    play("drop", false, 0.35, 0.9 + Math.random() * 0.25);
   };
   const onUp = () => { ptr.current.down = false; };
   const onLeave = () => { ptr.current.over = false; ptr.current.down = false; };

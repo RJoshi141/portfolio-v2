@@ -90,7 +90,8 @@ export default function AirHockey() {
       if (sp > MAX) { p.vx *= MAX / sp; p.vy *= MAX / sp; }
       const now = performance.now();
       if (now - lastHit.current > 120) {
-        lastHit.current = now; play("swipe", false, vol);
+        // harder hits sound louder
+        lastHit.current = now; play("smack", false, vol * (0.45 + 0.55 * Math.min(1, Math.hypot(p.vx, p.vy) / MAX)), 0.95 + Math.random() * 0.1);
         ring(s.x + nx * SR, s.y + ny * SR, color);
       }
     };
@@ -99,7 +100,7 @@ export default function AirHockey() {
       const s = score.current, f = fx.current;
       if (mine) s.me++; else s.pip++;
       setView({ ...s });
-      play("tap", false, 0.4);
+      play("smack", false, 0.4, 0.8); // a goal: the same smack, deeper
       const x = clamp(st.current.puck.x, 0.5 - GOAL / 2, 0.5 + GOAL / 2);
       ring(x, mine ? 0 : H, mine ? INK : PINK, true);
       f.bump[mine ? "me" : "pip"] = 1;
@@ -147,7 +148,7 @@ export default function AirHockey() {
       const inMouth = Math.abs(p.x - 0.5) < GOAL / 2 - PR * 0.3;
       if (p.y < PR && !inMouth) { p.y = PR; p.vy = Math.abs(p.vy) * 0.9; }
       if (p.y > H - PR && !inMouth) { p.y = H - PR; p.vy = -Math.abs(p.vy) * 0.9; }
-      hit(me, p, 0.3, INK); hit(pip, p, 0.2, PINK);
+      hit(me, p, 0.35, INK); hit(pip, p, 0.25, PINK);
       p.x = clamp(p.x, PR, 1 - PR);
       if (p.y < -PR) return goal(true);
       if (p.y > H + PR) return goal(false);
