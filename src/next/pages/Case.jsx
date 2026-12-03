@@ -38,9 +38,9 @@ import pixilart from "../../assets/tools/color/pixilart.svg";
 import supabase from "../../assets/tools/latest/supabase.svg";
 import resend from "../../assets/tools/latest/resend.svg";
 
-const LOGOS = { figma, typescript, react, nextjs, vercel, nestjs, firebase, expo, swift, python, fastapi, postgresql, docker, flask, html5, css3: css, javascript, xcode, openstreetmap, googlelens, pixilart, supabase, resend };
+export const LOGOS = { figma, typescript, react, nextjs, vercel, nestjs, firebase, expo, swift, python, fastapi, postgresql, docker, flask, html5, css3: css, javascript, xcode, openstreetmap, googlelens, pixilart, supabase, resend };
 // single-color black marks flip to white on the dark theme
-const INK = ["nextjs", "vercel", "expo", "flask", "resend"];
+export const INK = ["nextjs", "vercel", "expo", "flask", "resend"];
 
 const all = [...featured, ...selected];
 
@@ -462,7 +462,7 @@ const Tail = ({ me }) => (
 const Avatar = ({ name, size = "w-[1.15rem] h-[1.15rem] md:w-[1.4rem] md:h-[1.4rem]" }) => (
   <span className={`${size} shrink-0 rounded-full text-[0.45rem] md:text-[0.55rem] font-semibold text-white flex items-center justify-center`} style={{ background: AV[name] || "#bbb" }}>{name[0]}</span>
 );
-const GroupChat = ({ chat, frame }) => {
+export const GroupChat = ({ chat, frame }) => {
   const [n, setN] = useState(0);
   const [typing, setTyping] = useState(false);
   const box = useRef(null);

@@ -393,6 +393,14 @@ a.nav-btn:hover, button.nav-btn:hover, .nav-btn.is-on { color: #5f5e5a; }
 
 /* ---------------------------------------------------------------- loader: my signature being signed, with a small count, on the page colour */
 .pencil-loader { position: fixed; inset: 0; z-index: 250; display: grid; place-items: center; background: var(--bg); }
+/* name loader: black strips that lift off, with my initials opening into the full name */
+.name-loader { background: transparent; color: #f2f1ec; }
+.nl-strips { position: absolute; inset: 0; display: flex; }
+.nl-strips > span { flex: 1; height: 100%; margin-right: -1px; background: #0d0d0c; transform-origin: 50% 0%; }
+.nl-word { position: relative; margin: 0; display: flex; opacity: 0; white-space: pre;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-weight: 500; font-size: clamp(.85rem, 1.15vw, 1rem); letter-spacing: -.01em; }
+.nl-mask { display: inline-block; overflow: hidden; padding: .12em 0; }
+.nl-char { display: inline-block; }
 .geo-count { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .7rem; letter-spacing: .12em; color: #8a8984; font-variant-numeric: tabular-nums; }
 
 /* footer: GitHub, LinkedIn and Medium as their real app icons, piled up in a small messy stack
@@ -638,3 +646,236 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 [data-theme="dark"] .geo-count { color: #77766f; }
 [data-theme="dark"] .bot-msg-bot { background: rgba(255,255,255,.08); box-shadow: 0 0 0 0.5px rgba(255,255,255,.06); }
 [data-theme="dark"] .bot-action:hover { background: rgba(255,255,255,.14); }
+
+/* Work: the Wall of Portfolios badge, a little silver sticker that straightens and lifts on hover */
+.wop-badge { position: relative; display: block; width: 52px; transform: rotate(7deg); transform-origin: 50% 20%;
+  filter: drop-shadow(0 8px 12px rgba(20,20,19,.16)) drop-shadow(0 1px 2px rgba(20,20,19,.12));
+  transition: transform .45s cubic-bezier(.34,1.56,.64,1), filter .3s ease; }
+.wop-badge img { display: block; width: 100%; height: auto; }
+.wop-badge:hover, .wop-badge:focus-visible { transform: rotate(0deg) translateY(-3px) scale(1.06); filter: drop-shadow(0 14px 20px rgba(20,20,19,.22)) drop-shadow(0 2px 3px rgba(20,20,19,.12)); outline: none; }
+[data-theme="dark"] .wop-badge { filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); }
+@media (min-width: 768px) { .wop-badge { width: 60px; } }
+.wop-tip { pointer-events: none; position: absolute; right: -6px; top: calc(100% + 12px); white-space: nowrap; border-radius: 10px; padding: .4rem .75rem;
+  font-size: .8rem; font-weight: 500; line-height: 1.2; color: var(--bg); background: var(--ink);
+  opacity: 0; transform: translateY(-6px) scale(.92); transform-origin: 90% 0; transition: opacity .25s, transform .35s cubic-bezier(.34,1.56,.64,1); }
+.wop-badge:hover .wop-tip, .wop-badge:focus-visible .wop-tip { opacity: 1; transform: none; }
+@media (hover: none) { .wop-tip { display: none; } }
+@media (prefers-reduced-motion: reduce) { .wop-badge { transition: none; } }
+
+/* ================================================================ case study, the drop version (CaseDrop.jsx)
+   One continuous story: no index, wide bands, small mono labels, and everything arriving from above.
+   Type stays the site's own: Inter for the big words and statements, JetBrains Mono for labels. */
+.case-drop { --drop-ink: var(--ink); color: var(--fg); overflow-x: clip; }
+.case-drop .drop-title { font-weight: 600; font-size: clamp(4.5rem, 15vw, 13rem); line-height: .86; letter-spacing: -0.04em; text-transform: uppercase; color: var(--drop-ink); }
+.case-drop .drop-head { font-weight: 600; font-size: clamp(2rem, 5.4vw, 4.4rem); line-height: .98; letter-spacing: -0.045em; text-transform: uppercase; color: var(--drop-ink); max-width: 15ch; margin-left: auto; margin-right: auto; }
+.case-drop .drop-word { display: inline-block; white-space: nowrap; margin: 0 .14em; }
+/* each letter's mask is wider and taller than its box (then pulled back with negative margins), so the
+   tight letter-spacing doesn't slice off the edges of slanted letters like A, Y and R */
+.case-drop .drop-mask { display: inline-block; overflow: hidden; vertical-align: top; padding: .08em .2em; margin: -.08em -.2em; }
+.case-drop .drop-char { display: inline-block; will-change: transform; }
+.case-drop .drop-sub { margin: 1.6rem auto 0; max-width: 30rem; font-size: 1rem; line-height: 1.6; color: var(--muted); }
+.case-drop .drop-label { display: flex; align-items: center; justify-content: center; gap: .5rem; font: 400 .72rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+.case-drop .drop-mark { font: 400 .72rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .62em; text-transform: uppercase; color: var(--muted); }
+.case-drop .drop-meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem 1.5rem; max-width: 62rem; margin-left: auto; margin-right: auto; text-align: center; }
+@media (min-width: 768px) { .case-drop .drop-meta { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); } }
+.case-drop .drop-value { margin-top: .7rem; font-size: .95rem; line-height: 1.45; color: var(--drop-ink); }
+.case-drop .drop-link { display: inline-flex; gap: .5rem; font: 400 .8rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--drop-ink);
+  padding-bottom: 6px; border-bottom: 1px solid currentColor; transition: opacity .2s ease; }
+.case-drop .drop-link:hover { opacity: .6; }
+.case-drop .drop-text { max-width: 36rem; margin-left: auto; margin-right: auto; padding: 0 1.25rem; text-align: center; }
+/* tools: logos in a row; the name pops up above the one you point at, in the dock's label style */
+.case-drop .drop-tools { margin-top: 1.4rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.25rem 1.5rem; list-style: none; padding: 0; }
+.drop-tool { position: relative; width: 28px; height: 28px; display: grid; place-items: center; outline: none; transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+.drop-tool:hover, .drop-tool:focus-visible { transform: translateY(-3px) scale(1.08); }
+.drop-tool:focus-visible { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); border-radius: 6px; }
+.drop-tool-tip { pointer-events: none; position: absolute; left: 50%; bottom: calc(100% + 10px); white-space: nowrap; border-radius: 10px; padding: .35rem .7rem;
+  font-size: .8rem; font-weight: 500; line-height: 1.2; color: var(--bg); background: var(--ink);
+  opacity: 0; transform: translate(-50%, 6px) scale(.9); transition: opacity .25s, transform .3s cubic-bezier(.34,1.56,.64,1); }
+.drop-tool:hover .drop-tool-tip, .drop-tool:focus-visible .drop-tool-tip { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.case-drop .drop-text > p:not(.drop-label) { margin-top: 1.1rem; font-size: 1.05rem; line-height: 1.7; color: var(--fg); }
+.case-drop .drop-curtain { position: relative; overflow: hidden; background: var(--panel); }
+
+/* a story band: a wide picture to one side, the words beside it */
+.case-drop .drop-hero { width: min(100% , 64rem); aspect-ratio: 16 / 10; max-height: 72vh; }
+/* a story band: a square picture with its phone on one side, the words on the other; the square fits
+   the screen (never wider than the column, never taller than the window), so nothing is cut off */
+.case-drop .drop-band { --sq: min(88vw, 34rem); display: flex; flex-direction: column; gap: 2.5rem; align-items: center; justify-content: center; padding: 0 1.25rem; }
+@media (min-width: 768px) { .case-drop .drop-band { --sq: min(44vw, 82vh, 40rem); flex-direction: row; gap: clamp(2.5rem, 6vw, 6rem); padding: 0 clamp(1.5rem, 5vw, 5rem); }
+  .case-drop .drop-band.is-flip { flex-direction: row-reverse; } }
+.case-drop .drop-band-art { width: var(--sq); aspect-ratio: 1; flex-shrink: 0; display: grid; place-items: center; }
+.case-drop .drop-band-stage { position: relative; display: grid; place-items: center; }
+/* the phone fills most of the square's height, so it always shows whole */
+.case-drop .drop-band-phone { width: calc(var(--sq) * 0.84 * 0.485); }
+.case-drop .drop-band-landscape { width: calc(var(--sq) * 0.84); }
+.case-drop .drop-band-copy { max-width: 26rem; padding: 0 1.25rem; }
+.case-drop .drop-band-copy > p:not(.drop-mark) { margin-top: 1.1rem; font-size: 1rem; line-height: 1.7; color: var(--fg); }
+.case-drop .drop-h3 { margin-top: 1.4rem; font-weight: 600; font-size: clamp(1.6rem, 3vw, 2.4rem); line-height: 1.02; letter-spacing: -0.035em; text-transform: uppercase; color: var(--drop-ink); }
+.case-drop .drop-caption { font: 400 .72rem/1.6 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .02em; text-transform: uppercase; color: var(--muted); text-align: center; }
+
+/* the dark band with the design decision */
+.case-drop .drop-dark { background: #121211; color: #f3f2ee; padding: 9rem 0 8rem; }
+/* selected text stays readable on the dark band */
+.case-drop .drop-dark ::selection { background: rgba(255,255,255,.28); color: #fff; }
+.case-drop .drop-dark .drop-pill.is-on::selection { background: rgba(20,20,19,.18); color: #141413; }
+.case-drop .drop-statement { font-weight: 600; font-size: clamp(2rem, 5.2vw, 4.4rem); line-height: .98; letter-spacing: -0.045em; text-transform: uppercase; }
+.case-drop .drop-statement-ink { color: var(--drop-ink); }
+.case-drop .drop-pill { padding: .7rem 1.2rem; border-radius: 999px; font: 400 .74rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
+.case-drop .drop-pill.is-on { background: #f3f2ee; color: #141413; }
+.case-drop .drop-pill.is-off { color: rgba(255,255,255,.45); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); text-decoration: line-through; }
+.case-drop .drop-steps { display: grid; grid-template-columns: repeat(1, minmax(0, 1fr)); gap: 2.5rem; text-align: left; }
+@media (min-width: 768px) { .case-drop .drop-steps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; } }
+.case-drop .drop-steps li { border-top: 1px solid rgba(255,255,255,.16); padding-top: 1.2rem; }
+.case-drop .drop-num { font: 400 .72rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .3em; color: rgba(255,255,255,.5); }
+
+.case-drop .drop-list { max-width: 34rem; margin-left: auto; margin-right: auto; display: grid; gap: .9rem; }
+.case-drop .drop-list li { font-size: 1rem; line-height: 1.6; color: var(--fg); }
+.case-drop .drop-list li::before { content: "— "; color: var(--muted); }
+
+/* the palette as tall paint chips */
+/* visual design board: phone tile on the left spanning both rows, palette strips and two type
+   specimens on the right; one 6px gap throughout so it reads as a single board */
+.case-drop .drop-visual { max-width: 62rem; margin: 4rem auto 0; display: grid; gap: 6px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-areas: "phone phone" "sw sw" "t1 t2"; }
+@media (min-width: 768px) {
+  .case-drop .drop-visual { margin-top: 5.5rem; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr auto;
+    grid-template-areas: "phone sw sw" "phone t1 t2"; }
+}
+.case-drop .drop-visual-phone { grid-area: phone; border-radius: 4px; display: grid; place-items: center; padding: 3rem 1.5rem; }
+.case-drop .drop-swatches { grid-area: sw; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 6px; }
+.case-drop .drop-swatch { position: relative; min-height: clamp(12rem, 30vw, 14rem); border-radius: 4px; display: flex; align-items: flex-end; padding: 12px; text-align: left; }
+.case-drop .drop-swatch span { font: 400 .66rem/1.5 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; }
+@media (max-width: 767px) { .case-drop .drop-swatch { padding: 8px; } .case-drop .drop-swatch span { font-size: .56rem; } }
+.case-drop .drop-type { border-radius: 4px; background: #ECE9E0; color: #111111; text-align: left; padding: 14px 14px 16px; display: flex; flex-direction: column; gap: 1.1rem; min-height: 10rem; }
+.case-drop .drop-type-1 { grid-area: t1; }
+.case-drop .drop-type-2 { grid-area: t2; }
+.case-drop .drop-type-role, .case-drop .drop-type-note { font: 400 .66rem/1.5 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .04em; text-transform: uppercase; color: #6F6A5F; }
+.case-drop .drop-type-note { margin-top: auto; }
+.case-drop .drop-type-caps { margin: 0; font-family: Jost, Futura, Inter, sans-serif; font-weight: 400; text-transform: uppercase; letter-spacing: .3em; font-size: clamp(.8rem, 1.3vw, .95rem); }
+.case-drop .drop-type-head { margin: 0; font-family: Jost, Futura, Inter, sans-serif; font-weight: 400; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1; }
+.case-drop .drop-type-head em { font-family: "Pinyon Script", "Snell Roundhand", cursive; font-style: normal; color: #764823; font-size: 1.15em; }
+
+/* more works: framed prints in a row that pages sideways */
+.case-drop .drop-title-sm { font-size: clamp(1.9rem, 4.2vw, 3.4rem); }
+.case-drop .drop-more-view { overflow: hidden; margin-inline: clamp(1rem, 3.5vw, 3.5rem); } /* only the sides: the top margin comes from the mt- class */
+.case-drop .drop-more-track { --gap: clamp(1rem, 2.6vw, 2.75rem); display: flex; gap: var(--gap);
+  transform: translateX(calc(var(--start) * -1 * ((100% - (var(--per) - 1) * var(--gap)) / var(--per) + var(--gap))));
+  transition: transform .9s cubic-bezier(.11,.82,.39,.92); }
+.case-drop .drop-more-item { flex: 0 0 calc((100% - (var(--per) - 1) * var(--gap)) / var(--per)); }
+.case-drop .drop-print { display: block; }
+.case-drop .drop-print-art { position: relative; aspect-ratio: 16 / 10; overflow: hidden; display: grid; place-items: center;
+  filter: grayscale(1); transition: filter .6s ease, transform .8s cubic-bezier(.11,.82,.39,.92); }
+.case-drop .drop-print:hover .drop-print-art, .case-drop .drop-print:focus-visible .drop-print-art { filter: grayscale(0); }
+.case-drop .drop-print-name { margin-top: 1rem; display: flex; justify-content: space-between; gap: 1rem; font: 400 .72rem/1.4 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .03em; text-transform: uppercase; color: var(--drop-ink); text-align: left; }
+.case-drop .drop-more-nav { display: flex; align-items: center; justify-content: center; gap: 12px; color: var(--drop-ink); }
+/* the arrows: round grey buttons, like the ‹ Work button at the top */
+.case-drop .drop-more-arrow { width: 44px; padding: 0; justify-content: center; }
+.case-drop .drop-more-nav button:disabled { opacity: .25; cursor: default; }
+.case-drop .drop-more-label { font-size: .95rem; color: var(--drop-ink); transition: opacity .2s ease; }
+.case-drop .drop-more-label:hover { opacity: .6; }
+
+
+/* before the motion is wired, everything waits in its "before" state, so nothing flashes */
+.case-drop.is-armed [data-curtain] { clip-path: inset(0% 0% 100% 0%); }
+.case-drop.is-armed [data-fall], .case-drop.is-armed [data-lines] { opacity: 0; }
+.case-drop.is-armed [data-letters] { visibility: hidden; } /* not a transform: GSAP would read it as a pixel offset and keep it */
+
+/* Bound and the pieces its drop case study adds */
+.case-drop .drop-visual.has-two { max-width: 66rem; }
+@media (min-width: 768px) { .case-drop .drop-visual.has-two { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr); } }
+.case-drop .drop-visual-pair { display: flex; align-items: flex-start; }
+.case-drop .drop-visual-back { width: clamp(8.5rem, 13vw, 11.5rem); }
+.case-drop .drop-visual-front { width: clamp(8.5rem, 13vw, 11.5rem); margin-left: -2.6rem; margin-top: 3.5rem; }
+.case-drop .drop-visual.is-many .drop-swatch span { font-size: .56rem; letter-spacing: .02em; }
+@media (max-width: 767px) {
+  .case-drop .drop-visual.is-many .drop-swatches { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .case-drop .drop-visual.is-many .drop-swatch { min-height: 6.5rem; }
+}
+.case-drop .drop-type-bound { background: #FAF5EA; color: #221A14; }
+.case-drop .drop-type-fell { margin: 0; font-family: "IM Fell English SC", Georgia, serif; font-size: clamp(1.5rem, 2.6vw, 2rem); line-height: 1; }
+.case-drop .drop-type-mono { margin: 0; font-family: "DM Mono", ui-monospace, monospace; font-size: clamp(.95rem, 1.5vw, 1.15rem); }
+.case-drop .drop-picture { border-radius: 6px; }
+.case-drop .drop-picture.is-bare { background: transparent; border-radius: 0; }
+.case-drop .drop-light .drop-pill.is-on { background: var(--drop-ink); color: var(--bg); }
+.case-drop .drop-light .drop-pill.is-off { color: var(--muted); box-shadow: inset 0 0 0 1px var(--line); text-decoration: line-through; }
+@media (min-width: 768px) { .case-drop .drop-steps.is-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3rem 2.5rem; } }
+.case-drop .drop-band-chat { width: var(--sq); height: var(--sq); display: grid; place-items: center; }
+.case-drop .drop-band-list { margin-top: 1.4rem; display: grid; gap: .55rem; }
+.case-drop .drop-band-list li { font-size: .95rem; line-height: 1.6; color: var(--fg); }
+.case-drop .drop-band-list li::before { content: "— "; color: var(--muted); }
+.case-drop .drop-trio-title { font-weight: 500; font-size: .98rem; line-height: 1.35; color: var(--drop-ink); }
+.case-drop .drop-statement-sm { font-size: clamp(1.6rem, 3.6vw, 3rem); }
+
+/* Even: the inks as a strip row, and the numbers */
+.case-drop .drop-palette { max-width: 64rem; margin-left: auto; margin-right: auto; }
+.case-drop .drop-palette .drop-swatches { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
+.case-drop .drop-palette.is-many .drop-swatch span { font-size: .58rem; letter-spacing: .02em; }
+@media (max-width: 767px) {
+  .case-drop .drop-palette .drop-swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .case-drop .drop-palette .drop-swatch { min-height: 8rem; padding: 8px; }
+}
+.case-drop .drop-stats { max-width: 60rem; margin-left: auto; margin-right: auto; display: grid; gap: 3rem; }
+@media (min-width: 768px) { .case-drop .drop-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; } }
+.case-drop .drop-stat { font-weight: 600; font-size: clamp(3rem, 7vw, 5.5rem); line-height: .9; letter-spacing: -0.05em; color: var(--drop-ink); }
+
+/* a sideways carousel of wide prints (Even's palettes): snaps a print at a time, the count and the
+   arrows under it on the right; it starts in line with the page and runs off the right edge */
+.case-drop .drop-prints { margin-top: 4rem; text-align: left; }
+@media (min-width: 768px) { .case-drop .drop-prints { margin-top: 5rem; } }
+.case-drop .drop-prints-track { --edge: max(1.25rem, calc((100vw - 64rem) / 2)); display: flex; column-gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--edge); padding: 0 var(--edge) .5rem; margin: 0 calc(-1 * var(--px, 1.25rem)); scrollbar-width: none; overscroll-behavior-x: contain; }
+@media (min-width: 768px) { .case-drop .drop-prints-track { --px: 2.5rem; } }
+.case-drop .drop-prints-track::-webkit-scrollbar { display: none; }
+.case-drop .drop-prints-item { flex: 0 0 clamp(17rem, 52vw, 44rem); scroll-snap-align: start; }
+.case-drop .drop-prints-item .drop-caption { text-align: left; }
+.case-drop .drop-prints-bar { max-width: 64rem; margin: 2.5rem auto 0; display: flex; align-items: center; justify-content: space-between; }
+.case-drop .drop-prints-count { font: 400 .72rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .2em; color: var(--muted); }
+
+/* one MacBook taking turns between recordings, a two-way switch under it */
+.case-drop .drop-reel { max-width: 64rem; margin: 4rem auto 0; }
+@media (min-width: 768px) { .case-drop .drop-reel { margin-top: 5rem; } }
+.case-drop .drop-reel-stage { aspect-ratio: 16 / 10; display: grid; place-items: center; background: #dcdbd6; }
+[data-theme="dark"] .case-drop .drop-reel-stage { background: #2a2a27; }
+.case-drop .drop-reel-switch { margin: 2rem auto 0; display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); }
+.case-drop .drop-reel-tab { height: 36px; padding: 0 16px; border-radius: 999px; font: 400 .72rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); transition: background-color .25s, color .25s; }
+.case-drop .drop-reel-tab:hover { color: var(--drop-ink); }
+.case-drop .drop-reel-tab.is-on { background: var(--drop-ink); color: var(--bg); }
+
+/* Joydrop: the team line, before/after wipes, the redesign board, the pair of wipes, a bare web window */
+.case-drop .drop-team { font-size: .9rem; line-height: 1.6; color: var(--muted); }
+.case-drop .drop-team a { color: var(--drop-ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; transition: text-decoration-color .2s; }
+.case-drop .drop-team a:hover { text-decoration-color: currentColor; }
+.case-drop .drop-wipe { position: relative; border-radius: 6px; aspect-ratio: 4 / 5; background: var(--panel); }
+.case-drop .drop-wipe-tag { position: absolute; top: .8rem; z-index: 1; border-radius: 999px; padding: .4rem .75rem; font: 400 .66rem/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; background: #e2e2df; color: #111; }
+.case-drop .drop-wipe-tag.is-after { background: #111; color: #fff; }
+.case-drop .drop-wipe-handle { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 44px; height: 44px; border-radius: 999px; background: #fff; color: #111;
+  box-shadow: 0 2px 10px rgba(0,0,0,.14); display: grid; place-items: center; }
+.case-drop .drop-joyboard { max-width: 62rem; margin: 4rem auto 0; display: grid; gap: 6px; }
+@media (min-width: 768px) { .case-drop .drop-joyboard { margin-top: 5.5rem; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); } }
+.case-drop .drop-joyboard-wipe { background: #F5F0E8; }
+.case-drop .drop-joyboard-sw { grid-area: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
+.case-drop .drop-joyboard-sw .drop-swatch { min-height: 8rem; }
+.case-drop .drop-pair { max-width: 64rem; margin: 0 auto; display: grid; gap: 5rem; }
+@media (min-width: 768px) { .case-drop .drop-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } .case-drop .drop-pair > :nth-child(2) { margin-top: 8rem; } }
+.case-drop .drop-pair .drop-h3 { margin-top: 2rem; font-size: clamp(1.4rem, 2.4vw, 2rem); }
+.case-drop .drop-pair-text { margin-top: 1rem; max-width: 28rem; font-size: 1rem; line-height: 1.7; color: var(--fg); }
+.case-drop .drop-reel-window { border-radius: 10px; overflow: hidden; box-shadow: 0 30px 60px -20px rgba(0,0,0,.35); }
+
+/* Utter: the watch on its band, five steps across, and the wireframe sketches flipped to white on the dark band */
+.case-drop .drop-band-watch { width: calc(var(--sq) * .34); }
+@media (min-width: 768px) { .case-drop .drop-steps.is-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.75rem; } }
+.case-drop .drop-sketch { background: transparent; }
+.case-drop .drop-sketch img { filter: invert(1); mix-blend-mode: screen; }
+
+/* CellScope, Lumon and Zoomies: steps on the page, code beside its step, taller strips, the pixel shelves */
+.case-drop .drop-steps.is-light li { border-top-color: var(--line); }
+.case-drop .drop-steps.is-light .drop-num { color: var(--muted); }
+.case-drop .drop-code-steps { margin-top: 5rem; display: grid; gap: 4rem; text-align: left; }
+.case-drop .drop-code-step { display: grid; gap: 1.5rem; align-items: start; }
+@media (min-width: 768px) { .case-drop .drop-code-step { grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 2.5rem; } }
+.case-drop .drop-code { margin: 0; overflow-x: auto; border-radius: 6px; padding: 1.1rem 1.25rem; background: #1d1d1b; color: #e8e6df;
+  font: 400 .76rem/1.65 "JetBrains Mono", ui-monospace, monospace; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+.case-drop .drop-palette-tall .drop-swatch { min-height: clamp(14rem, 40vw, 24rem); }
+.case-drop .drop-shelf { max-width: 64rem; margin-left: auto; margin-right: auto; border-radius: 6px; background: #161615; }
+.case-drop .drop-sprites { margin-top: 1rem; }
+.case-drop .drop-type-sf { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif; font-weight: 600; font-size: clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing: -0.02em; }
+.case-drop .drop-type-sfmono { margin: 0; font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; font-size: clamp(1.1rem, 1.8vw, 1.4rem); }

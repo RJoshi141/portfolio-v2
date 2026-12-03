@@ -215,6 +215,7 @@ export const projects = [
     // TODO: add screenshots (image/images on any section) and fill the bracketed bits
     slug: "joydrop",
     name: "Joydrop",
+    drop: true, // the drop-style case study (CaseDrop.jsx), like Layer, Bound and Even
     featured: true,
     tags: ["iOS", "Web"],
     tint: "#1a1a1a",
@@ -260,7 +261,7 @@ export const projects = [
       },
       {
         eyebrow: "Engineering", nav: "Getting to iOS",
-        heading: "From a web app to real iPhones",
+        heading: "From a web app to iPhones",
         body: "Joydrop started on the web. I fixed 4+ iOS build blockers (Xcode signing, CocoaPods, compiler bugs) so QA could test on real devices, then set up EAS, CI/CD and TestFlight releases myself.",
       },
       {
@@ -405,6 +406,7 @@ export const projects = [
   {
     slug: "utter",
     name: "Utter",
+    drop: true, // the drop-style case study (CaseDrop.jsx)
     tagline: "Voice capture for your wrist",
     featured: true,
     tags: ["watchOS", "iOS", "Swift"],
@@ -532,6 +534,7 @@ export const projects = [
   {
     slug: "layer",
     name: "Layer",
+    drop: true, // told as one continuous scroll (CaseDrop.jsx) instead of the chaptered case study
     tagline: "Ingredient-smart skincare planner",
     featured: true,
     tags: ["iOS", "Swift", "On-device AI"],
@@ -673,6 +676,7 @@ export const projects = [
   {
     slug: "bound",
     name: "Bound",
+    drop: true, // the drop-style case study (CaseDrop.jsx), like Layer
     tagline: "A book club app with spoiler-safe notes",
     featured: true,
     tags: ["iOS", "SwiftUI", "Supabase"],
@@ -894,6 +898,7 @@ export const projects = [
   {
     slug: "even",
     name: "Even",
+    drop: true, // the drop-style case study (CaseDrop.jsx), like Layer and Bound
     tagline: "Directions that know the hills",
     featured: true,
     tags: ["Web", "TypeScript", "MapLibre"],
@@ -1054,6 +1059,7 @@ export const projects = [
   {
     slug: "cellscope",
     name: "CellScope",
+    drop: true, // the drop-style case study (CaseDrop.jsx)
     tagline: "Live battery telemetry over SMBus",
     featured: true,
     tags: ["Python", "Flask", "React"],
@@ -1292,6 +1298,7 @@ def read_battery(bus, addr=0x0B):
   {
     slug: "zoomies",
     name: "Zoomies",
+    drop: true, // the drop-style case study (CaseDrop.jsx)
     tagline: "Pixel-art endless runner",
     featured: true,
     tags: ["iOS", "SpriteKit", "Swift"],
@@ -1488,6 +1495,7 @@ let jumpGroup = SKAction.group([jumpAnimation, .sequence([moveUp, moveDown])])`,
   {
     slug: "lumon",
     name: "Lumon Interface",
+    drop: true, // the drop-style case study (CaseDrop.jsx)
     tagline: "Severance terminal recreation",
     tags: ["HTML", "CSS", "JavaScript"],
     frame: lumonFrame,

@@ -14,9 +14,10 @@ import Resume from "./pages/Resume";
 import Contact from "./pages/Contact";
 import "../styles/themeToggle.css";
 import Case from "./pages/Case";
+import CaseDrop from "./pages/CaseDrop";
 // the little glass bot along the bottom edge; lazy, so three.js loads after the page
 const Bot = lazy(() => import("./bot/Bot"));
-import SignatureLoader from "./SignatureLoader"; // my signature, signed as the site loads
+import NameLoader from "./NameLoader"; // initials opening into my name as the site loads (SignatureLoader.jsx is the older one)
 import { play, setSound, soundOn, onSound } from "./sound";
 import Booking from "./Booking";
 
@@ -244,7 +245,7 @@ const Nav = ({ route, theme, setTheme }) => {
           <span className="text-[var(--fg)]">{findProject(route.slug).name}</span>
         </p>
       ) : (
-        <a key="name" href="#/work" onClick={go("#/work")} className="fade-in block text-[0.92rem] hover:text-[var(--ink)] transition-colors whitespace-nowrap">Ritika Joshi</a>
+        <a key="name" href="#/work" onClick={go("#/work")} className="fade-in block text-[clamp(0.85rem,1.15vw,1rem)] font-medium tracking-[-0.01em] hover:text-[var(--ink)] transition-colors whitespace-nowrap">Ritika Joshi</a>
       )}
       <nav ref={navEl} onPointerLeave={out} className="relative flex items-start gap-6 md:gap-0 md:justify-end text-[0.85rem] leading-[1.5]">
         {/* the pill and its drop are SVG shapes with the goo filter applied inside the SVG: Safari
@@ -425,12 +426,12 @@ export default function NextApp() {
     return () => window.removeEventListener("hashchange", onHash);
   }, [lenis]);
 
-  const pageFor = ({ page, slug }) => (page === "work" && slug ? Case : page === "work" ? Work : page === "about" ? About : page === "resume" ? Resume : page === "contact" ? Contact : Work);
+  const pageFor = ({ page, slug }) => (page === "work" && slug ? (findProject(slug)?.drop ? CaseDrop : Case) : page === "work" ? Work : page === "about" ? About : page === "resume" ? Resume : page === "contact" ? Contact : Work);
   const current = pages[pages.length - 1].route;
 
   return (
     <LenisCtx.Provider value={lenis}>
-      {!booted && <SignatureLoader onDone={boot} />}
+      {!booted && <NameLoader onDone={boot} />}
       {booted && <Suspense fallback={null}><Bot /></Suspense>}
       <Booking />
       <Nav route={current} theme={theme} setTheme={setTheme} />
@@ -447,7 +448,7 @@ export default function NextApp() {
             {/* drafting lines behind every page except works, resume and contact */}
             {!((route.page === "work" && (!route.slug || findProject(route.slug)?.layout === "story")) || ["contact", "resume", "about"].includes(route.page)) && <GridLines />}
             {/* every page sits centered; case studies keep equal room on both sides so their fixed legend never overlaps */}
-            <div className={`relative z-10 ${route.page === "work" && route.slug ? "md:px-[11rem]" : ""}`}><Page slug={route.slug} /></div>
+            <div className={`relative z-10 ${route.page === "work" && route.slug && !findProject(route.slug)?.drop ? "md:px-[11rem]" : ""}`}><Page slug={route.slug} /></div>
           </div>
         );
       })}

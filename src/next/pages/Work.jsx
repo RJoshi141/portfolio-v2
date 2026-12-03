@@ -29,6 +29,7 @@ import logoToyota from "../../assets/toyota-logo.png";
 import logoBeco from "../../assets/beco-ventures.png";
 import logoPg from "../../assets/pg-logo.png";
 import logoKroger from "../../assets/kroger-logo.png";
+import wopBadge from "../../assets/wop-badge.svg";
 // where I've worked before, as logos (heights tuned so they read the same size)
 const PAST_LOGOS = [
   { name: "Bright Mind Enrichment", src: logoBme, h: 28, href: "https://brightmindenrichment.org/" },
@@ -138,7 +139,7 @@ const appClip = (p) => {
   if (sol.phoneDemo?.mp4) return { kind: "phone", ...sol.phoneDemo };
   return null;
 };
-const CardArt = ({ p }) => {
+export const CardArt = ({ p }) => {
   // full-bleed: the recording or photo is the whole card
   if (p.slug === "utter" && p.heroImage) return <img src={p.heroImage} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" />;
 
@@ -226,12 +227,12 @@ export default function Work() {
       {/* after rachelchen.tech: one line about me in a big serif, where I am now and where I've been,
           then the work */}
       <div className="max-w-[56rem] mx-auto">
-      <div className="mt-10 md:mt-14 grid grid-cols-1 sm:grid-cols-[minmax(0,15rem)_minmax(0,28rem)] gap-x-12 gap-y-6 text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
+      <div className="mt-10 md:mt-14 grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,15rem)_minmax(0,28rem)_1fr] gap-x-12 gap-y-6 text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
         <div>
           <p className="text-[var(--muted)]">Currently</p>
           <p className="mt-1.5">Founding product engineer @ Joydrop in San Francisco</p>
         </div>
-        <div>
+        <div className="col-span-2 sm:col-span-1">
           <p className="text-[var(--muted)]">Previously</p>
           {/* the companies as their logos, all set to the same height */}
           <ul className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -244,6 +245,15 @@ export default function Work() {
             ))}
           </ul>
         </div>
+        {/* the Wall of Portfolios badge, pinned at the end of the row like a sticker on a board:
+            tilted a little, it straightens and lifts when you point at it */}
+        <a href="https://www.wallofportfolios.in/portfolios/ritika-joshi/" target="_blank" rel="noopener noreferrer"
+          className="wop-badge row-start-1 col-start-2 sm:row-auto sm:col-auto justify-self-end self-start"
+          aria-label="Featured on Wall of Portfolios, 2026">
+          <img src={wopBadge} alt="Featured on Wall of Portfolios, 2026 badge" width="52" height="96" draggable={false} />
+          {/* a label under it on hover, in the dock's tooltip style */}
+          <span aria-hidden className="wop-tip">Featured on Wall of Portfolios</span>
+        </a>
       </div>
       {/* the work, as a grid only */}
       <div ref={items} className="mt-14 md:mt-20">
