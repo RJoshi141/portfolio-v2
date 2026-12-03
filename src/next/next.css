@@ -3,15 +3,33 @@
 @tailwind components;
 @tailwind utilities;
 
-/* light only: these are the defaults, so the page colour is right from the very first frame */
+/* the light theme is the default, so the page colour is right from the very first frame;
+   --ink is the strongest text (titles, hovered links), --gh-0..4 the GitHub graph's greys */
 :root, :root[data-theme="light"] {
   --bg: #fcfcfa;
   --fg: #141413;
+  --ink: #141413;
   --muted: #7a7975;
   --line: rgba(20, 20, 19, 0.12);
   --panel: #f1f0ec;
   --blob: #dedcd7;
+  --gh-0: #ecebe8; --gh-1: #cfcec9; --gh-2: #a3a29d; --gh-3: #62615c; --gh-4: #141413;
+  color-scheme: light;
 }
+/* the dark theme: a warm near-black, never pure black, with the same soft greys turned around */
+:root[data-theme="dark"] {
+  --bg: #121211;
+  --fg: #ecebe7;
+  --ink: #f3f2ee;
+  --muted: #8d8c87;
+  --line: rgba(255, 255, 255, 0.12);
+  --panel: #1b1b19;
+  --blob: #262624;
+  --gh-0: #1f1f1d; --gh-1: #3a3a37; --gh-2: #6b6a65; --gh-3: #a9a8a2; --gh-4: #f3f2ee;
+  color-scheme: dark;
+}
+/* switching themes cross-fades the whole page (where the browser supports view transitions) */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .35s; }
 
 /* the scrollbar is always there (and its space always kept), so pages never shift sideways when
    a short page has nothing to scroll or Lenis pauses scrolling during a page change */
@@ -130,7 +148,7 @@ html.navigated .fade-in { animation: fade-in 0.45s ease-out 0.15s both; }
 .badge-in { }  /* the badge fades itself in once its scene is ready (see Lanyard) */
 
 /* every text link turns full black on hover (from the soft grey most of them rest in) */
-@media (hover: hover) { a:hover, button:hover { color: #141413; } }
+@media (hover: hover) { a:hover, button:hover { color: var(--ink); } }
 
 /* only words can be selected: pictures, videos, phone frames and their panels never pick up the
    selection highlight when you drag across text next to them */
@@ -539,3 +557,84 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 .ink-wall ul.grid .ink-pin { width: 100%; height: auto; aspect-ratio: 1; }
 .ink-pin:hover { transform: translateY(-2px) scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .ink-blot, .ink-pin, .ink-flash { transition: none; } .ink-shot { animation: none; } }
+
+
+/* ================================================================ dark theme
+   Everything that has its own colour in the light theme, turned around for dark. Cards and menus
+   become a raised charcoal, grey chips a step lighter than the page, and the black buttons flip to
+   near-white so they still read as the main action. Physical things keep their material: the air
+   hockey table and the ink bowl stay white, photos and the polaroids stay as they are. */
+[data-theme="dark"] body::after { opacity: 0; }
+[data-theme="dark"] ::selection { background: rgba(255,255,255,.18); color: #fff; }
+[data-theme="dark"] .soft-ink { --fg: #c4c3be; }
+[data-theme="dark"] .grain { border-color: #2a2a28; }
+
+/* the nav pill */
+[data-theme="dark"] .nav-pill { background: linear-gradient(180deg, #2a2a28 0%, #20201e 100%); border-color: rgba(255,255,255,.08);
+  box-shadow: 0 0 0 0.5px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.05), 0 14px 30px -14px rgba(0,0,0,.7), 0 3px 8px -4px rgba(0,0,0,.4); }
+[data-theme="dark"] .nav-btn { color: #b3b2ad; }
+[data-theme="dark"] .nav-btn img:not(.nav-me) { filter: invert(1) brightness(.85); }
+[data-theme="dark"] .nav-btn:hover { background: rgba(255,255,255,.06); }
+[data-theme="dark"] .nav-btn.is-on, [data-theme="dark"] .nav-btn.is-on:hover { background: #3a3a37; box-shadow: inset 0 1px 2px rgba(0,0,0,.3); }
+[data-theme="dark"] a.nav-btn:hover, [data-theme="dark"] button.nav-btn:hover, [data-theme="dark"] .nav-btn.is-on { color: #d6d5d0; }
+[data-theme="dark"] .nav-sep { background: rgba(255,255,255,.12); box-shadow: none; }
+[data-theme="dark"] .nav-btn:focus-visible { outline-color: rgba(255,255,255,.4); }
+
+/* cards and menus: settings, the resume's format menu, the colour picker, the photo card */
+[data-theme="dark"] .nav-pop, [data-theme="dark"] .res-menu, [data-theme="dark"] .ink-pick, [data-theme="dark"] .ink-shot {
+  background: #1f1f1d; color: var(--ink); box-shadow: 0 0 0 0.5px rgba(255,255,255,.08), 0 22px 50px -18px rgba(0,0,0,.8); }
+[data-theme="dark"] .nav-pop-row { color: #b3b2ad; }
+[data-theme="dark"] .seg { background: #2c2c2a; }
+[data-theme="dark"] .seg-opt { color: #9c9b96; }
+[data-theme="dark"] .seg-opt:not(:disabled):hover { color: var(--ink); }
+[data-theme="dark"] .seg-opt.is-on, [data-theme="dark"] .seg-opt.is-on:hover { background: var(--ink); color: #141413; }
+[data-theme="dark"] .res-opt { color: var(--ink); }
+[data-theme="dark"] button.res-opt:hover, [data-theme="dark"] .res-opt:focus-visible { background: #2c2c2a; color: var(--ink); }
+
+/* buttons: grey chips go charcoal, the dark main buttons go near-white */
+[data-theme="dark"] .res-title { color: var(--ink); }
+[data-theme="dark"] .res-format { background: #262624; color: var(--ink); }
+[data-theme="dark"] button.res-format:hover { background: #30302e; color: var(--ink); }
+[data-theme="dark"] .res-download, [data-theme="dark"] .cmail-book { background: #e9e8e4; color: #141413; box-shadow: 0 8px 18px -10px rgba(0,0,0,.6); }
+[data-theme="dark"] .res-download:hover, [data-theme="dark"] a.res-download:hover, [data-theme="dark"] button.res-download:hover,
+[data-theme="dark"] .cmail-book:hover, [data-theme="dark"] a.cmail-book:hover { background: #fff; color: #141413; }
+[data-theme="dark"] .copy-pop { background: var(--ink); color: #141413; }
+
+/* Contact */
+[data-theme="dark"] .cmail-title { color: var(--ink); }
+[data-theme="dark"] .cmail-arrow:hover, [data-theme="dark"] .cmail-copy:hover { background: rgba(255,255,255,.07); }
+[data-theme="dark"] .contact-btn { color: var(--ink); background: #1f1f1d; box-shadow: 0 0 0 0.5px rgba(255,255,255,.1), 0 2px 6px -3px rgba(0,0,0,.5); }
+[data-theme="dark"] .contact-btn-quiet { background: transparent; }
+
+/* Work: the two wordmark logos in dark navy and blue (BECO, Kroger) go a soft light grey so they still
+   read; the round badges and Toyota's red keep their own colours */
+[data-theme="dark"] .past-logo[alt="BECO Ventures"], [data-theme="dark"] .past-logo[alt="Kroger"] { filter: brightness(0) invert(.85); }
+
+/* Pip's speech bubble and chat: frosted dark glass instead of frosted white */
+[data-theme="dark"] .bot-bubble { color: var(--ink); background: rgba(34,34,32,.78); border-color: rgba(255,255,255,.08); }
+[data-theme="dark"] .bot-panel { color: var(--ink); background: linear-gradient(180deg, rgba(30,30,28,.86) 0%, rgba(36,30,33,.82) 100%); border-color: rgba(255,255,255,.08);
+  box-shadow: 0 24px 60px -24px rgba(0,0,0,.8), 0 0 0 0.5px rgba(255,255,255,.06); }
+[data-theme="dark"] .bot-close { color: #9c9b96; background: rgba(255,255,255,.06); }
+[data-theme="dark"] .bot-close:hover { background: rgba(255,255,255,.12); color: var(--ink); }
+[data-theme="dark"] .bot-msg-me { background: var(--ink); color: #141413; }
+[data-theme="dark"] .bot-action { color: var(--ink); background: rgba(255,255,255,.07); }
+[data-theme="dark"] .bot-chip { background: var(--ink); color: #141413; }
+[data-theme="dark"] .bot-chip:hover { background: #fff; color: #141413; }
+[data-theme="dark"] .bot-form { background: rgba(255,255,255,.07); box-shadow: 0 0 0 0.5px rgba(255,255,255,.1); }
+[data-theme="dark"] .bot-input { color: var(--ink); }
+
+/* the games: the box goes charcoal; the table and the bowl stay white */
+[data-theme="dark"] .game-box { background: #1a1a18; }
+[data-theme="dark"] .game-box .res-format { background: #262624; box-shadow: 0 0 0 0.5px rgba(255,255,255,.06); }
+[data-theme="dark"] .game-box button.res-format:hover { background: #30302e; }
+[data-theme="dark"] .hockey-dot { box-shadow: inset 0 0 0 1px #4a4a46; }
+[data-theme="dark"] .ink-blot:focus-visible { outline-color: var(--ink); }
+[data-theme="dark"] .ink-pick-code { background: #2c2c2a; color: var(--ink); }
+[data-theme="dark"] .ink-pick-code:focus { box-shadow: 0 0 0 1.5px var(--ink); }
+[data-theme="dark"] .ink-pin { box-shadow: 0 0 0 2px #2c2c2a, 0 6px 14px -8px rgba(0,0,0,.6); }
+[data-theme="dark"] .gh-month { fill: #77766f; }
+
+/* loading screen */
+[data-theme="dark"] .geo-count { color: #77766f; }
+[data-theme="dark"] .bot-msg-bot { background: rgba(255,255,255,.08); box-shadow: 0 0 0 0.5px rgba(255,255,255,.06); }
+[data-theme="dark"] .bot-action:hover { background: rgba(255,255,255,.14); }

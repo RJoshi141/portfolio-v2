@@ -176,7 +176,7 @@ const GridCard = ({ p, i }) => (
       </div>
     </Grain>
     <div className="mt-3 flex items-baseline gap-2 text-[0.9rem]">
-      <p className="group-hover:text-[#141413] group-hover:font-medium transition-colors">{p.name}</p>
+      <p className="group-hover:text-[var(--ink)] group-hover:font-medium transition-colors">{p.name}</p>
       <span className="text-[var(--line)]">/</span>
       <p className="text-[var(--muted)] truncate">{kind(p)}</p>
     </div>
@@ -238,7 +238,7 @@ export default function Work() {
             {PAST_LOGOS.map((c) => (
               <li key={c.name}>
                 <a href={c.href} target="_blank" rel="noopener noreferrer" aria-label={c.name} className="block transition-opacity hover:opacity-70">
-                  <img src={c.src} alt={c.name} className="w-auto object-contain" style={{ height: c.h }} />
+                  <img src={c.src} alt={c.name} className="past-logo w-auto object-contain" style={{ height: c.h }} />
                 </a>
               </li>
             ))}

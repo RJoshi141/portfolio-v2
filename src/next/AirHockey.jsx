@@ -309,10 +309,10 @@ export default function AirHockey() {
       />
       <div className="mt-6 w-full max-w-[18rem]">
         <div className="flex items-center justify-between text-[0.8rem] text-[var(--muted)]">
-          <span className="flex items-center gap-2.5">You <Dots n={view.me} color={INK} label="You" /></span>
+          <span className="flex items-center gap-2.5">You <Dots n={view.me} color="var(--ink)" label="You" /></span>
           <span className="flex items-center gap-2.5"><Dots n={view.pip} color={PINK} label="Pip" /> Pip</span>
         </div>
-        <p className="mt-4 text-[1rem] leading-snug text-[#141413] min-h-[2.6em]" aria-live="polite">{msg}</p>
+        <p className="mt-4 text-[1rem] leading-snug text-[var(--ink)] min-h-[2.6em]" aria-live="polite">{msg}</p>
         <div className="mt-3 flex justify-center">
           {over
             ? <button type="button" onClick={restart} className="res-download no-red">Play again</button>

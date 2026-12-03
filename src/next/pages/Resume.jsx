@@ -86,7 +86,7 @@ const DownloadResume = () => {
           {FORMATS.map((f) => (
             <li key={f.id}>
               <button type="button" role="option" aria-selected={f.id === fmt.id} onClick={() => { setFmt(f); setOpen(false); }} className="res-opt no-red" tabIndex={open ? 0 : -1}>
-                <span className="min-w-0"><span className="block text-[#141413]">{f.label}</span><span className="block text-[0.76rem] text-[var(--muted)]">{f.note}</span></span>
+                <span className="min-w-0"><span className="block text-[var(--ink)]">{f.label}</span><span className="block text-[0.76rem] text-[var(--muted)]">{f.note}</span></span>
                 {f.id === fmt.id && <Check />}
               </button>
             </li>
@@ -131,7 +131,7 @@ const Role = ({ e }) => {
       <button type="button" onClick={toggle} className="no-red w-full flex items-start gap-8 text-left md:text-[0.95rem]">
         <span className={`shrink-0 transition-[transform,opacity] duration-300 ease-out ${open ? "-rotate-[8deg]" : "group-hover/role:opacity-70"}`}>{e.company === "Joydrop" ? <img src={joydrop} alt="Joydrop" className="w-11 h-11 shrink-0 rounded-[12px]" /> : <Tile src={LOGO[e.company]} alt={e.company} />}</span>
         <span className="flex-1 min-w-0">
-          <span className="block"><span className="font-medium text-[#111]">{e.title}</span> <span className="mx-1 text-[#111]">@</span> <span className="font-semibold text-[#111]">{e.company}</span></span>
+          <span className="block"><span className="font-medium text-[var(--ink)]">{e.title}</span> <span className="mx-1 text-[var(--ink)]">@</span> <span className="font-semibold text-[var(--ink)]">{e.company}</span></span>
           <span className="mt-1 flex flex-wrap items-center text-[var(--muted)]">{year} <span className="mx-2 opacity-50">|</span> {ICONS[e.whereIcon] && <span aria-hidden className="inline-block h-4 mr-1.5 [&>svg]:h-full [&>svg]:w-auto" dangerouslySetInnerHTML={{ __html: ICONS[e.whereIcon] }} />}{e.where}</span>
         </span>
         {/* + turns into × when open */}
@@ -171,7 +171,7 @@ export default function Resume() {
 
         <Row label="Education">
           <div className="md:pl-[4.75rem] md:text-[0.95rem]">
-          <p><span className="font-medium text-[#111]">B.S. in Computer Science</span> <span className="mx-1 opacity-50">|</span> <span className="text-[var(--muted)]">May 2024</span></p>
+          <p><span className="font-medium text-[var(--ink)]">B.S. in Computer Science</span> <span className="mx-1 opacity-50">|</span> <span className="text-[var(--muted)]">May 2024</span></p>
           <p className="mt-1 text-[var(--muted)]">University of Cincinnati</p>
           </div>
         </Row>

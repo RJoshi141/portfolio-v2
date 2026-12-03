@@ -5,7 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import data from "./data/github.json";
 
-const INKS = ["#ecebe8", "#cfcec9", "#a3a29d", "#62615c", "#141413"]; // GitHub's levels 0 to 4
+const INKS = [0, 1, 2, 3, 4].map((l) => `var(--gh-${l})`); // GitHub's levels 0 to 4, quiet to busy, set per theme in next.css
 const CELL = 10, GAP = 3, STEP = CELL + GAP, TOP = 16; // TOP leaves room for the month names
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

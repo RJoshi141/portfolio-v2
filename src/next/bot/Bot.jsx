@@ -84,8 +84,8 @@ function Chat({ open, onClose, bot, returnFocus, woke, queued, onQueued }) {
       <header className="flex items-center gap-2.5 px-4 pt-3.5 pb-3">
         <BotFace className="w-8 h-8 shrink-0" />
         <div className="min-w-0 flex-1 leading-tight">
-          <p className="text-[0.86rem] font-medium text-[#141413]">Pip</p>
-          <p className="text-[0.74rem] text-[#7a7975]">Ritika's little helper</p>
+          <p className="text-[0.86rem] font-medium text-[var(--ink)]">Pip</p>
+          <p className="text-[0.74rem] text-[var(--muted)]">Ritika's little helper</p>
         </div>
         <button type="button" onClick={() => { onClose(); returnFocus(); }} aria-label="Close chat" className="bot-close">
           <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" aria-hidden><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>

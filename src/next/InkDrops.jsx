@@ -422,7 +422,7 @@ export default function InkDrops() {
         <div className="ink-shot mt-6">
           <img src={shot.url} alt="Your ink mix" className="w-20 h-20 rounded-full" />
           <div className="flex flex-col items-start gap-2">
-            <p className="text-[0.95rem] text-[#141413]">Nice mix. What should we do with it?</p>
+            <p className="text-[0.95rem] text-[var(--ink)]">Nice mix. What should we do with it?</p>
             <div className="flex flex-wrap gap-2">
               {WALL && <button type="button" onClick={pin} disabled={busy} className="res-download no-red">{busy ? "Pinning…" : "Pin to the wall"}</button>}
               <button type="button" onClick={keep} className="res-format no-red">Download</button>
@@ -442,14 +442,14 @@ export default function InkDrops() {
           </div>
         </>
       )}
-      {note && <p className="mt-3 text-[0.85rem] text-[#141413]" aria-live="polite">{note}</p>}
+      {note && <p className="mt-3 text-[0.85rem] text-[var(--ink)]" aria-live="polite">{note}</p>}
 
       {/* the wall: everyone's mixes, newest first */}
       {WALL && wall.length > 0 && (
         <div className="ink-wall mt-9 w-full max-w-[26rem]">
           <div className="flex items-baseline justify-center gap-3 text-[0.8rem] text-[var(--muted)]">
             <span>The wall · {wall.length} {wall.length === 1 ? "mix" : "mixes"}</span>
-            {wall.length > 7 && <button type="button" onClick={() => setOpen((o) => !o)} className="no-red text-[#141413] hover:opacity-60 transition-opacity">{open ? "Show less" : "See all"}</button>}
+            {wall.length > 7 && <button type="button" onClick={() => setOpen((o) => !o)} className="no-red text-[var(--ink)] hover:opacity-60 transition-opacity">{open ? "Show less" : "See all"}</button>}
           </div>
           <ul className={`mt-3 ${open ? "grid grid-cols-5 sm:grid-cols-6 gap-3" : "flex gap-2.5 justify-center"}`}>
             {shown.map((x) => (

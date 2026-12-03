@@ -683,7 +683,7 @@ const Compare = ({ c }) => {
         onPointerUp={() => (drag.current = false)}
         onPointerCancel={() => (drag.current = false)}
         onKeyDown={(e) => { if (e.key === "ArrowLeft") setX((v) => Math.max(0, v - 5)); if (e.key === "ArrowRight") setX((v) => Math.min(100, v + 5)); }}
-        className="relative aspect-[5/4] md:aspect-[16/11] overflow-hidden rounded-[18px] bg-[#f1f1ef] select-none touch-pan-y outline-none"
+        className="relative aspect-[5/4] md:aspect-[16/11] overflow-hidden rounded-[18px] bg-[var(--panel)] select-none touch-pan-y outline-none"
       >
         {layer(c.before)}
         <div className="absolute inset-0" style={{ clipPath: `inset(0 0 0 ${x}%)` }}>{layer(c.after)}</div>
@@ -711,7 +711,7 @@ const Carousel = ({ items }) => {
   }, [items.length, tick]);
   return (
     <figure className="mt-10 md:mt-12">
-      <div className="relative aspect-[5/4] md:aspect-[16/11] overflow-hidden rounded-[18px] bg-[#f1f1ef] select-none">
+      <div className="relative aspect-[5/4] md:aspect-[16/11] overflow-hidden rounded-[18px] bg-[var(--panel)] select-none">
         {items.map((it, k) => (
           <div key={k} className="absolute inset-0 flex items-center justify-center transition-opacity duration-700 ease-out" style={{ opacity: k === i ? 1 : 0 }}>
             {/* src: a screenshot that already has its phone drawn in */}
@@ -741,7 +741,7 @@ const WebStrip = ({ items }) => (
     {/* spacing is padding on each card (not flex gap) so the two halves are exactly equal and the loop never jumps */}
     <div className="web-strip-track flex w-max">
       {[...items, ...items].map((it, k) => (
-        <div key={k} aria-hidden={k >= items.length} className="shrink-0 pr-4 md:pr-5"><div className="w-[19rem] md:w-[30rem] rounded-[18px] bg-[#e7e7e5] px-4 md:px-6 pt-4 md:pt-5 overflow-hidden">
+        <div key={k} aria-hidden={k >= items.length} className="shrink-0 pr-4 md:pr-5"><div className="w-[19rem] md:w-[30rem] rounded-[18px] bg-[var(--blob)] px-4 md:px-6 pt-4 md:pt-5 overflow-hidden">
           <div className="flex items-center gap-2">
             <img src={joydropIcon} alt="" className="w-7 h-7 rounded-full" />
             <span className="rounded-full bg-[#111] px-3 py-1 text-[0.78rem] md:text-[0.85rem] text-white">{it.label}</span>
@@ -928,7 +928,7 @@ const Legend = ({ sections, accent }) => {
         const active = e.i === on;
         return (
           <button key={e.i} type="button" onClick={() => { play("type", false, 0.35); jump(e.i); }} aria-current={active ? "true" : undefined}
-            className={`no-red text-left py-1 text-[0.86rem] leading-snug transition-colors duration-200 ${active ? "text-[#111] hover:!text-[#111]" : "text-[var(--muted)] hover:!text-[#111]"}`}>
+            className={`no-red text-left py-1 text-[0.86rem] leading-snug transition-colors duration-200 ${active ? "text-[var(--ink)] hover:!text-[var(--ink)]" : "text-[var(--muted)] hover:!text-[var(--ink)]"}`}>
             {e.label}
           </button>
         );
@@ -958,7 +958,7 @@ export default function Case({ slug }) {
 
       {/* then the name and the facts, quiet and left aligned in the content column */}
       <header className="mx-auto md:max-w-[52rem] mt-12 md:mt-16">
-        <h1 className="text-[2rem] md:text-[2.8rem] font-medium leading-[1.1] tracking-[-0.03em]" style={{ color: "#111" }}>{p.name}</h1>
+        <h1 className="text-[2rem] md:text-[2.8rem] font-medium leading-[1.1] tracking-[-0.03em]" style={{ color: "var(--ink)" }}>{p.name}</h1>
         <p className="mt-4 max-w-2xl text-[0.88rem] md:text-[0.95rem] leading-[1.65] text-[var(--muted)]">{p.summary}</p>
         <dl className="mt-8 max-w-2xl space-y-2 text-[0.85rem] md:text-[0.9rem]">
           {[["Role", p.role], ["Platform", p.platform], ["Stack", p.stackLabel || p.stack.slice(0, 3).join(", ")]].map(([l, v]) => (

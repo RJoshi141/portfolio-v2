@@ -9,7 +9,7 @@ import { gsap } from "./motion";
 
 const SEEN = 700; // ms it shows at least
 const MAX = 1800; // ms from the start, at most
-const INK = "#141413";
+const INK = "var(--ink)"; // follows the theme
 
 // traced from the signature, on its own 350 x 294 grid, in signing order
 const STROKES = [

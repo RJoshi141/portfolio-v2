@@ -2,6 +2,7 @@
 // ink headings and Pip's loading screen. Served at /portfolio-v2/; the version before
 // it lives on at /portfolio-v2/previous/.
 import { useCallback, useEffect, useRef, useState, createContext, useContext, lazy, Suspense } from "react";
+import { flushSync } from "react-dom";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, SplitText, makeInk } from "./motion";
 import { findProject, featured, selected } from "../revamp/data/projects";
@@ -56,7 +57,7 @@ const DOCK_TONE = {
 // The nav: a soft grey pill at the bottom with the four pages as dark glass icons and a
 // settings button at the end. The page under the pointer gets its name above it; the page you're on
 // sits on a soft white circle. Settings opens a
-// small card above the pill: Theme (light only for now) and Sound (click sounds on or off).
+// small card above the pill: Theme (light, follow the system, or dark) and Sound (click sounds on or off).
 const SunIcon = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" /></svg>);
 const ScreenIcon = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4M8 20h8" /></svg>);
 const MoonIcon = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" /></svg>);
@@ -76,7 +77,7 @@ const PAGE_ICON = {
   contact: GLASS_ICON(contactGlassDark),
 };
 
-const Settings = ({ open, setOpen }) => {
+const Settings = ({ open, setOpen, theme, setTheme }) => {
   const [sound, set] = useState(soundOn);
   useEffect(() => onSound(set), []);
   const card = useRef(null);
@@ -97,9 +98,9 @@ const Settings = ({ open, setOpen }) => {
       <div className="nav-pop-row">
         <span>Theme</span>
         <div role="radiogroup" aria-label="Theme" className="seg">
-          {opt(true, "Light", <SunIcon />)}
-          {opt(false, "System", <ScreenIcon />, undefined, true)}
-          {opt(false, "Dark", <MoonIcon />, undefined, true)}
+          {opt(theme === "light", "Light", <SunIcon />, () => setTheme("light"))}
+          {opt(theme === "system", "System", <ScreenIcon />, () => setTheme("system"))}
+          {opt(theme === "dark", "Dark", <MoonIcon />, () => setTheme("dark"))}
         </div>
       </div>
       <div className="nav-pop-row">
@@ -113,7 +114,7 @@ const Settings = ({ open, setOpen }) => {
   );
 };
 
-const Dock = ({ route }) => {
+const Dock = ({ route, theme, setTheme }) => {
   const [hover, setHover] = useState(-1);
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
@@ -135,15 +136,15 @@ const Dock = ({ route }) => {
   return (
     <nav aria-label="Site" className="fixed bottom-8 md:bottom-12 left-1/2 z-[100]"
       style={{ transform: `translate(-50%, ${hidden ? "calc(100% + 7rem)" : "0"})`, transition: hidden ? "transform .35s cubic-bezier(.5,0,.75,0)" : "transform .6s cubic-bezier(.34,1.56,.64,1)" }}>
-      <Settings open={open} setOpen={setOpen} />
+      <Settings open={open} setOpen={setOpen} theme={theme} setTheme={setTheme} />
       <ul onMouseLeave={() => setHover(-1)} className="nav-pill">
         {items.map(([l, h, page], i) => {
           const on = route.page === page;
           return (
             <li key={l} className="relative" onMouseEnter={() => setHover(i)}>
               {/* label above the hovered button */}
-              <span className={`pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-3 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[0.85rem] font-medium text-white transition-all duration-300 ${hover === i && !open ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-1.5 scale-90"}`}
-                style={{ background: "#141413", transitionTimingFunction: "cubic-bezier(.34,1.56,.64,1)" }}>{DOCK_LABEL[page] || l}</span>
+              <span className={`pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-full mb-3 whitespace-nowrap rounded-[10px] px-3 py-1.5 text-[0.85rem] font-medium text-[var(--bg)] transition-all duration-300 ${hover === i && !open ? "opacity-100 translate-y-0 scale-100" : "opacity-0 translate-y-1.5 scale-90"}`}
+                style={{ background: "var(--ink)", transitionTimingFunction: "cubic-bezier(.34,1.56,.64,1)" }}>{DOCK_LABEL[page] || l}</span>
               <a href={h} onClick={(e) => { play("tap", false, 0.45); go(h)(e); }} aria-label={l} aria-current={on ? "page" : undefined} className={`nav-btn no-red ${on ? "is-on" : ""}`}>
                 {PAGE_ICON[page]}
               </a>
@@ -229,7 +230,7 @@ const Nav = ({ route, theme, setTheme }) => {
     {/* desktop: the pages as a quiet list down the left, after rachelchen.tech. The current one
         gets a short line in front, like the case study legend */}
     {/* inside a story case study the section legend takes this spot instead */}
-    <Dock route={route} />
+    <Dock route={route} theme={theme} setTheme={setTheme} />
     <header ref={bar} className="hidden md:flex fixed top-0 inset-x-0 z-[100] pointer-events-none [&>*]:pointer-events-auto px-6 py-5 md:py-6 items-start justify-between gap-6 text-[var(--muted)]">
       {/* plain name, or on a case study a way back: ← Work / Bound */}
       {route.page === "work" && route.slug && findProject(route.slug) ? (
@@ -243,7 +244,7 @@ const Nav = ({ route, theme, setTheme }) => {
           <span className="text-[var(--fg)]">{findProject(route.slug).name}</span>
         </p>
       ) : (
-        <a key="name" href="#/work" onClick={go("#/work")} className="fade-in block text-[0.92rem] hover:text-[#141413] transition-colors whitespace-nowrap">Ritika Joshi</a>
+        <a key="name" href="#/work" onClick={go("#/work")} className="fade-in block text-[0.92rem] hover:text-[var(--ink)] transition-colors whitespace-nowrap">Ritika Joshi</a>
       )}
       <nav ref={navEl} onPointerLeave={out} className="relative flex items-start gap-6 md:gap-0 md:justify-end text-[0.85rem] leading-[1.5]">
         {/* the pill and its drop are SVG shapes with the goo filter applied inside the SVG: Safari
@@ -336,7 +337,17 @@ export default function NextApp() {
   const [booted, setBooted] = useState(false);
   const boot = useCallback(() => setBooted(true), []);
   // light by default like most of the references; remembers the visitor's pick
-  const [theme, setTheme] = useState("light"); // light only, no dark mode
+  // light, dark, or whatever the device is set to; remembered between visits (index.html applies it
+  // before the first frame, so there's no flash)
+  const [theme, setThemeRaw] = useState(() => { try { return localStorage.getItem("next-theme") || "light"; } catch { return "light"; } });
+  const setTheme = useCallback((t) => {
+    if (t === theme) return;
+    play("toggle-on", false, 0.4);
+    // a soft cross-fade between the two looks, where the browser can do it
+    const swap = () => setThemeRaw(t);
+    if (document.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(() => flushSync(swap));
+    else swap();
+  }, [theme]);
   const [lenis, setLenis] = useState(null);
   // pages on screen: normally one; during a transition the old one plus the one sliding in
   const [pages, setPages] = useState(() => [{ id: 0, route: parse(), entering: false }]);
@@ -345,7 +356,15 @@ export default function NextApp() {
   const queued = useRef(null);
   const nextId = useRef(1);
 
-  useEffect(() => { document.documentElement.dataset.theme = theme; try { localStorage.setItem("next-theme", theme); } catch {} }, [theme]);
+  useEffect(() => {
+    try { localStorage.setItem("next-theme", theme); } catch { /* private mode */ }
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => { document.documentElement.dataset.theme = theme === "system" ? (mq.matches ? "dark" : "light") : theme; };
+    apply();
+    if (theme !== "system") return;
+    mq.addEventListener("change", apply); // follows the device if it switches while the page is open
+    return () => mq.removeEventListener("change", apply);
+  }, [theme]);
 
   // smooth scroll, driven by GSAP's ticker so ScrollTrigger stays in sync
   useEffect(() => {
