@@ -1,7 +1,7 @@
 // The site: smooth velocity scroll (Lenis + GSAP), pages that slide in from the right,
 // ink headings and Pip's loading screen. Served at /portfolio-v2/; the version before
 // it lives on at /portfolio-v2/previous/.
-import { useCallback, useEffect, useRef, useState, createContext, useContext, lazy, Suspense } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, createContext, useContext, lazy, Suspense } from "react";
 import { flushSync } from "react-dom";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, SplitText, makeInk } from "./motion";
@@ -23,8 +23,8 @@ import Booking from "./Booking";
 
 const parse = () => {
   const [, page = "", slug = ""] = window.location.hash.replace(/^#/, "").split("/");
-  // no home page any more: the site opens on the works
-  return { page: page || "work", slug };
+  // the site opens on About, a full-screen intro, with the work one click away
+  return { page: page || "about", slug };
 };
 export const LenisCtx = createContext(null);
 export const useLenis = () => useContext(LenisCtx);
@@ -34,11 +34,7 @@ import resumeGlass from "../assets/nav/resume-glass.svg";
 import workGlass from "../assets/nav/work-glass.svg";
 import aboutGlass from "../assets/nav/about-glass.svg";
 import contactGlass from "../assets/nav/contact-glass.svg";
-import contactGlassDark from "../assets/nav/contact-glass-dark.svg";
-import workGlassDark from "../assets/nav/work-glass-dark.svg";
 import mePhoto from "../assets/gallery/me.jpg";
-import resumeGlassDark from "../assets/nav/resume-glass-dark.svg";
-import settingsGlassDark from "../assets/nav/settings-glass-dark.svg";
 const NAV_ICON = { work: workGlass, about: aboutGlass, resume: resumeGlass, contact: contactGlass };
 // the dock's own two-tone glass icons: a white-to-deep back shape and a pale tinted front, one hue per page
 import workColor from "../assets/nav/work-color.svg";
@@ -55,7 +51,7 @@ const DOCK_TONE = {
   contact: { ink: "#3D8FDB" },
 };
 
-// The nav: a soft grey pill at the bottom with the four pages as dark glass icons and a
+// The nav: a white pill at the bottom, like the settings card, with the four pages as black line icons and a
 // settings button at the end. The page under the pointer gets its name above it; the page you're on
 // sits on a soft white circle. Settings opens a
 // small card above the pill: Theme (light, follow the system, or dark) and Sound (click sounds on or off).
@@ -69,13 +65,39 @@ const SpeakerIcon = ({ off }) => (
   </svg>
 );
 // the pages as dark glass icons: a dark shape behind a frosted light one, with a white shine on top
-const GLASS_ICON = (src) => <img src={src} alt="" width="22" height="22" draggable={false} />;
+// the pages as plain black line icons, drawn the same way as the settings card's icons (1.8 strokes,
+// round ends), so the dock and the card read as one set
+const Ico = ({ children }) => <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="nav-ico">{children}</svg>;
+const WorkIcon = () => (<Ico><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" /></Ico>);
+const ResumeIcon = () => (<Ico><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></Ico>);
+const ContactIcon = () => (<Ico><rect x="3" y="5" width="18" height="14" rx="2.4" /><path d="m3.6 6.6 8.4 6.2 8.4-6.2" /></Ico>);
+const SettingsIcon = () => (<Ico><path d="M3.5 8h9M17.5 8h3M3.5 16h3M11.5 16h9" /><circle cx="15" cy="8" r="2.5" /><circle cx="9" cy="16" r="2.5" /></Ico>);
 const PAGE_ICON = {
-  work: GLASS_ICON(workGlassDark),
+  work: <WorkIcon />,
   // About is me: my photo in a small circle, first in the nav
   about: <img src={mePhoto} alt="" width="30" height="30" draggable={false} className="nav-me" />,
-  resume: GLASS_ICON(resumeGlassDark),
-  contact: GLASS_ICON(contactGlassDark),
+  resume: <ResumeIcon />,
+  contact: <ContactIcon />,
+};
+
+// a row of options whose black circle glides to the one that's picked, like the dock's
+const Glide = ({ label, on, children }) => {
+  const box = useRef(null), mark = useRef(null), placed = useRef(false);
+  useLayoutEffect(() => {
+    const b = box.current?.querySelector(".seg-opt.is-on"), m = mark.current;
+    if (!b || !m) return;
+    // offsets, not screen boxes: the card is scaled while it pops open
+    if (!placed.current) m.style.transition = "none";
+    m.style.width = `${b.offsetWidth}px`; m.style.height = `${b.offsetHeight}px`;
+    m.style.transform = `translate(${b.offsetLeft}px, ${b.offsetTop}px)`;
+    if (!placed.current) { m.getBoundingClientRect(); m.style.transition = ""; placed.current = true; }
+  }, [on]);
+  return (
+    <div ref={box} role="radiogroup" aria-label={label} className="seg seg-glide">
+      <span ref={mark} aria-hidden className="seg-mark" />
+      {children}
+    </div>
+  );
 };
 
 const Settings = ({ open, setOpen, theme, setTheme }) => {
@@ -98,18 +120,18 @@ const Settings = ({ open, setOpen, theme, setTheme }) => {
     <div ref={card} role="dialog" aria-label="Settings" className={`nav-pop ${open ? "is-open" : ""}`} inert={!open}>
       <div className="nav-pop-row">
         <span>Theme</span>
-        <div role="radiogroup" aria-label="Theme" className="seg">
+        <Glide label="Theme" on={theme}>
           {opt(theme === "light", "Light", <SunIcon />, () => setTheme("light"))}
           {opt(theme === "system", "System", <ScreenIcon />, () => setTheme("system"))}
           {opt(theme === "dark", "Dark", <MoonIcon />, () => setTheme("dark"))}
-        </div>
+        </Glide>
       </div>
       <div className="nav-pop-row">
         <span>Sound</span>
-        <div role="radiogroup" aria-label="Sound" className="seg">
+        <Glide label="Sound" on={sound}>
           {opt(sound, "Sound on", <SpeakerIcon />, () => { if (sound) return; setSound(true); play("toggle-on", false, 0.4); })}
           {opt(!sound, "Sound off", <SpeakerIcon off />, () => { if (!sound) return; play("toggle-off", true, 0.4); setSound(false); })}
-        </div>
+        </Glide>
       </div>
     </div>
   );
@@ -120,6 +142,25 @@ const Dock = ({ route, theme, setTheme }) => {
   const [hidden, setHidden] = useState(false);
   const [open, setOpen] = useState(false);
   const items = COLS.flat();
+  // the black circle for the page you're on is one shape that glides between the icons (like
+  // Instagram's tab bar), rather than each icon having its own
+  const pill = useRef(null), mark = useRef(null), placed = useRef(false);
+  useLayoutEffect(() => {
+    const place = () => {
+      const on = pill.current?.querySelector("a.nav-btn.is-on"), m = mark.current;
+      if (!m) return;
+      if (!on) { m.style.opacity = "0"; return; }
+      const p = pill.current.getBoundingClientRect(), r = on.getBoundingClientRect();
+      if (!placed.current) m.style.transition = "none"; // the first time, just appear there
+      m.style.width = `${r.width}px`; m.style.height = `${r.height}px`;
+      m.style.transform = `translate(${r.left - p.left}px, ${r.top - p.top}px)`;
+      m.style.opacity = "1";
+      if (!placed.current) { m.getBoundingClientRect(); m.style.transition = ""; placed.current = true; }
+    };
+    place();
+    window.addEventListener("resize", place);
+    return () => window.removeEventListener("resize", place);
+  }, [route.page]);
   // slides away while scrolling down, springs back up (with a small overshoot) on the way up
   useEffect(() => {
     let last = window.scrollY;
@@ -138,7 +179,8 @@ const Dock = ({ route, theme, setTheme }) => {
     <nav aria-label="Site" className="fixed bottom-8 md:bottom-12 left-1/2 z-[100]"
       style={{ transform: `translate(-50%, ${hidden ? "calc(100% + 7rem)" : "0"})`, transition: hidden ? "transform .35s cubic-bezier(.5,0,.75,0)" : "transform .6s cubic-bezier(.34,1.56,.64,1)" }}>
       <Settings open={open} setOpen={setOpen} theme={theme} setTheme={setTheme} />
-      <ul onMouseLeave={() => setHover(-1)} className="nav-pill">
+      <ul ref={pill} onMouseLeave={() => setHover(-1)} className="nav-pill">
+        <li ref={mark} aria-hidden className="nav-mark" />
         {items.map(([l, h, page], i) => {
           const on = route.page === page;
           return (
@@ -154,7 +196,7 @@ const Dock = ({ route, theme, setTheme }) => {
         })}
         <li className="nav-sep" aria-hidden />
         <li>
-          <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Settings" aria-expanded={open} className={`nav-btn nav-settings no-red ${open ? "is-on" : ""}`}>{GLASS_ICON(settingsGlassDark)}</button>
+          <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Settings" aria-expanded={open} className={`nav-btn nav-settings no-red ${open ? "is-on" : ""}`}><SettingsIcon /></button>
         </li>
       </ul>
     </nav>
@@ -232,51 +274,7 @@ const Nav = ({ route, theme, setTheme }) => {
         gets a short line in front, like the case study legend */}
     {/* inside a story case study the section legend takes this spot instead */}
     <Dock route={route} theme={theme} setTheme={setTheme} />
-    <header ref={bar} className="hidden md:flex fixed top-0 inset-x-0 z-[100] pointer-events-none [&>*]:pointer-events-auto px-6 py-5 md:py-6 items-start justify-between gap-6 text-[var(--muted)]">
-      {/* plain name, or on a case study a way back: ← Work / Bound */}
-      {route.page === "work" && route.slug && findProject(route.slug) ? (
-        <p key="crumb" className="fade-in -mt-[11px] flex items-center gap-3 text-[0.92rem] whitespace-nowrap">
-          {/* the way back: a plain grey pill, like the resume's format button. Its left edge and the
-              middle of its line sit exactly where the name sits on the other pages */}
-          <a href="#/work" onClick={(e) => { play("tap", false, 0.35); go("#/work")(e); }} className="res-format crumb-back no-red">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 6l-6 6 6 6" /></svg>
-            Work
-          </a>
-          <span className="text-[var(--fg)]">{findProject(route.slug).name}</span>
-        </p>
-      ) : (
-        <a key="name" href="#/work" onClick={go("#/work")} className="fade-in block text-[clamp(0.85rem,1.15vw,1rem)] font-medium tracking-[-0.01em] hover:text-[var(--ink)] transition-colors whitespace-nowrap">Ritika Joshi</a>
-      )}
-      <nav ref={navEl} onPointerLeave={out} className="relative flex items-start gap-6 md:gap-0 md:justify-end text-[0.85rem] leading-[1.5]">
-        {/* the pill and its drop are SVG shapes with the goo filter applied inside the SVG: Safari
-            repaints that correctly (a CSS filter: url() on HTML left streaks behind it) */}
-        <svg aria-hidden className="pointer-events-none absolute inset-0 w-full h-full overflow-visible">
-          <filter id="nav-goo" x="-50%" y="-100%" width="200%" height="300%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="4" />
-            <feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" />
-          </filter>
-          <g filter="url(#nav-goo)">
-            <rect ref={pill} x="0" y="0" width="0" height="0" fill="#fff" />
-            <rect ref={drop} x="0" y="0" width="0" height="0" fill="#fff" />
-          </g>
-        </svg>
-        {COLS.map((col, c) => (
-          <div key={c} className="flex flex-col items-start md:hidden">
-            {col.map(([l, h, page]) => (
-              <a key={l} href={h} onClick={go(h)} onPointerEnter={over} className={`${item} ${route.page === page ? "text-white" : "text-white/65"}`}>
-                {l}
-              </a>
-            ))}
-          </div>
-        ))}
-        {/* the only clock on the site */}
-        <div className="hidden md:flex items-start gap-4">
-          <p className="text-right text-[0.72rem] leading-[1.4]">
-            <span ref={clock} className="tabular-nums" /> PT<br />San Francisco, CA
-          </p>
-        </div>
-      </nav>
-    </header>
+    {/* no site header: the home page carries its own, inside its column; every other page has just the dock */}
     </>
   );
 };
@@ -285,7 +283,7 @@ const Nav = ({ route, theme, setTheme }) => {
 // the footer's social links as their real app icons: each tile is the brand's own colour with its
 // mark in white (GitHub black, LinkedIn blue, Medium black)
 const GITHUB_MARK = "M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3";
-const SocialIcon = ({ kind }) => {
+export const SocialIcon = ({ kind }) => {
   if (kind === "GitHub") return <svg viewBox="0 0 24 24" className="w-[62%] h-[62%]" fill="#fff" aria-hidden><path d={GITHUB_MARK} /></svg>;
   if (kind === "LinkedIn") return (
     <svg viewBox="0 0 24 24" className="w-[58%] h-[58%]" fill="#fff" aria-hidden>
@@ -305,19 +303,16 @@ const SocialIcon = ({ kind }) => {
 };
 
 export const Footer = ({ tight }) => (
-  // just the links, as a little pile of app icons; no rule, no copyright. Extra room underneath so they sit
+  // just the links, as a row of app icons; no rule, no copyright. Extra room underneath so they sit
   // above Pip's strip along the bottom edge (and the dock on phones) instead of under them
   <footer className={`${tight ? "mt-10 md:mt-12" : "mt-32 md:mt-48"} pb-28 md:pb-20 flex flex-wrap gap-2.5 md:justify-end`}>
-    {/* after adasilv2.framer.website's resume pill: the app icons in a small messy pile. Reach for
-        it and they spill out into a snug little cluster, each one tilted its own way */}
-    <div className="social-pill">
-      <div className="social-fan">
-        {socials.filter((s) => s.label !== "Email").map((s) => (
-          <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} data-brand={s.label} className="social-tile no-red">
-            <SocialIcon kind={s.label} />
-          </a>
-        ))}
-      </div>
+    {/* the links in a plain row, each one lifting a little when you point at it */}
+    <div className="foot-links">
+      {socials.filter((s) => s.label !== "Email").map((s) => (
+        <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} data-brand={s.label} className="foot-link no-red">
+          <SocialIcon kind={s.label} />
+        </a>
+      ))}
     </div>
   </footer>
 );

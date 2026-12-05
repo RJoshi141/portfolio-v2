@@ -177,7 +177,7 @@ export default function Contact({ slug }) {
   const setAt = (i) => { setAtRaw(i); history.replaceState(null, "", `#/contact/${DRAFTS[i].id}`); };
 
   return (
-    <main ref={root} className="soft-ink px-5 md:px-10 pt-28 md:pt-[30vh]">
+    <main ref={root} className="soft-ink px-5 md:px-10 pt-[10.3rem] md:pt-[13.3rem]">
       <div className="max-w-[36rem] mx-auto">
         <Compose at={at} setAt={setAt} />
       </div>

@@ -7,6 +7,8 @@
 //   smack      air hockey: the puck off a striker, and a goal (two takes, picked at random)
 //   drop       ink drops: ink landing in the bowl (three takes, picked at random, each a little
 //              higher or lower so no two sound the same)
+//   coin       connect four: a disc landing in the rack (four takes cut from a recording of a real game
+//              on a hardwood floor, picked at random)
 // Each plays through Web Audio from a decoded buffer, so it starts instantly and can overlap.
 import tapUrl from "../assets/sounds/tap.wav";
 import typeUrl from "../assets/sounds/type.wav";
@@ -18,6 +20,10 @@ import smack2 from "../assets/sounds/smack-2.mp3";
 import drop1 from "../assets/sounds/drop-1.mp3";
 import drop2 from "../assets/sounds/drop-2.mp3";
 import drop3 from "../assets/sounds/drop-3.mp3";
+import coin1 from "../assets/sounds/coin-1.mp3";
+import coin2 from "../assets/sounds/coin-2.mp3";
+import coin3 from "../assets/sounds/coin-3.mp3";
+import coin4 from "../assets/sounds/coin-4.mp3";
 const KEY = "next-sound";
 const listeners = new Set();
 let on = (() => { try { return localStorage.getItem(KEY) !== "off"; } catch { return true; } })();
@@ -32,7 +38,7 @@ export const onSound = (f) => { listeners.add(f); return () => listeners.delete(
 
 const SOUNDS = { tap: tapUrl, type: typeUrl, "toggle-on": toggleOnUrl, "toggle-off": toggleOffUrl, swipe: swipeUrl };
 // sounds with several takes: each play picks one
-const TAKES = { smack: [smack1, smack2], drop: [drop1, drop2, drop3] };
+const TAKES = { smack: [smack1, smack2], drop: [drop1, drop2, drop3], coin: [coin1, coin2, coin3, coin4] };
 const buffers = {};
 let ctx;
 const audio = () => (ctx ||= new (window.AudioContext || window.webkitAudioContext)());

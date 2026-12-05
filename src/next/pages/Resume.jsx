@@ -98,10 +98,10 @@ const DownloadResume = () => {
   );
 };
 
-// one row of the page: the section name on the left, its content on the right
+// one section of the page: its name on top, like the home page's sections, its content underneath
 const Row = ({ label, children }) => (
-  <section className="grid md:grid-cols-[9rem_minmax(0,1fr)] gap-x-10 gap-y-4 py-10 md:py-12 first-of-type:pt-0">
-    <p className="text-[var(--muted)]">{label}</p>
+  <section className="py-10 md:py-12 first-of-type:pt-0">
+    <h2 className="mb-6 text-[0.95rem] font-medium text-[var(--muted)]">{label}</h2>
     <div className="min-w-0">{children}</div>
   </section>
 );
@@ -128,7 +128,7 @@ const Role = ({ e }) => {
   const year = e.when.replace(" – ", " – ");
   return (
     <li className="group/role">
-      <button type="button" onClick={toggle} className="no-red w-full flex items-start gap-8 text-left md:text-[0.95rem]">
+      <button type="button" onClick={toggle} className="no-red w-full flex items-start gap-5 text-left">
         <span className={`shrink-0 transition-[transform,opacity] duration-300 ease-out ${open ? "-rotate-[8deg]" : "group-hover/role:opacity-70"}`}>{e.company === "Joydrop" ? <img src={joydrop} alt="Joydrop" className="w-11 h-11 shrink-0 rounded-[12px]" /> : <Tile src={LOGO[e.company]} alt={e.company} />}</span>
         <span className="flex-1 min-w-0">
           <span className="block"><span className="font-medium text-[var(--ink)]">{e.title}</span> <span className="mx-1 text-[var(--ink)]">@</span> <span className="font-semibold text-[var(--ink)]">{e.company}</span></span>
@@ -143,11 +143,11 @@ const Role = ({ e }) => {
           style={{ height: h, transition: open ? "height .4s cubic-bezier(.2,.7,.3,1)" : "height .3s cubic-bezier(.55,0,.7,.4)" }}
           onTransitionEnd={(ev) => { if (open && ev.target === box.current) setH("auto"); }}>
           {/* one plain line about the role (the full bullets stay in the data, for Pip) */}
-          <p className="pl-[4.75rem] pt-3 text-[var(--muted)] leading-[1.55]">{e.line}</p>
+          <p className="pl-[4rem] pt-3 text-[var(--muted)] leading-[1.55]">{e.line}</p>
         </div>
         {PHOTOS[e.company] && (
-          <div key={bounces} className={`mt-5 pl-[4.75rem] pb-1 flex flex-wrap gap-2.5 transition-opacity duration-300 ${open ? "" : "group-hover/role:opacity-70"} ${bounces && !open ? "photo-bounce" : ""}`}>
-            {PHOTOS[e.company].map((src) => <img key={src} src={src} alt="" loading="lazy" className="h-[4.5rem] md:h-[5.2rem] aspect-[16/10] rounded-[10px] object-cover" />)}
+          <div key={bounces} className={`mt-5 pl-[4rem] pb-1 flex flex-wrap gap-2.5 transition-opacity duration-300 ${open ? "" : "group-hover/role:opacity-70"} ${bounces && !open ? "photo-bounce" : ""}`}>
+            {PHOTOS[e.company].map((src) => <img key={src} src={src} alt="" loading="lazy" className="h-[4.25rem] md:h-[4.75rem] aspect-[16/10] rounded-[10px] object-cover" />)}
           </div>
         )}
       </div>
@@ -159,8 +159,9 @@ export default function Resume() {
   const root = useRef(null);
   usePageMotion(root);
   return (
-    <main ref={root} className="soft-ink px-5 md:px-10 pt-28 md:pt-[30vh]">
-      <div className="max-w-[46rem] mx-auto text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
+    <main ref={root} className="soft-ink px-5 md:px-10 pt-[10.55rem] md:pt-[13.35rem]">
+      {/* the same narrow column as the home page */}
+      <div className="max-w-[36rem] mx-auto text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
         {/* the title on the left, the format menu and Download on the right */}
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pb-12 md:pb-14">
           <div>
@@ -170,7 +171,7 @@ export default function Resume() {
         </header>
 
         <Row label="Education">
-          <div className="md:pl-[4.75rem] md:text-[0.95rem]">
+          <div>
           <p><span className="font-medium text-[var(--ink)]">B.S. in Computer Science</span> <span className="mx-1 opacity-50">|</span> <span className="text-[var(--muted)]">May 2024</span></p>
           <p className="mt-1 text-[var(--muted)]">University of Cincinnati</p>
           </div>

@@ -4,8 +4,8 @@
 //   picture inside settles from slightly bigger), headings fall letter by letter, paragraphs fall line
 //   by line out of a mask, phones drop in one after another, and full-width colour bands drift a
 //   little slower than the page.
-// Small spaced-out labels ("/ S C A N") and mono captions tie it together; the type is the site's own
-// (Inter for the big words and statements, JetBrains Mono for the labels).
+// Small spaced-out labels ("/ S C A N") and captions tie it together; the type is the site's one
+// typeface, Inter, for everything from the big words to the labels.
 // Used for projects with `drop: true`; the rest keep the classic case study (Case.jsx).
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { featured, selected, findProject } from "../../revamp/data/projects";
@@ -54,6 +54,11 @@ const useDrop = (root) => {
         // un-builds if you scroll back (after the Press Play case study)
         el.querySelectorAll("[data-letters]").forEach((h) => {
           gsap.set(h, { visibility: "visible" });
+          // a title that's already on screen when the page opens (the About hero) plays once instead
+          if (h.dataset.letters === "play") {
+            gsap.fromTo(h.querySelectorAll(".drop-char"), { yPercent: -112 }, { yPercent: 0, duration: 1.2, ease: "power3.out", stagger: { each: 0.05, from: "center" }, delay: parseFloat(h.dataset.delay || 0) });
+            return;
+          }
           gsap.fromTo(h.querySelectorAll(".drop-char"), { yPercent: -112 }, {
             yPercent: 0, ease: "power2.out", stagger: { each: 0.14, from: "center" },
             scrollTrigger: { trigger: h, start: "top 96%", end: "top 52%", scrub: 0.6 },
@@ -85,10 +90,10 @@ const useDrop = (root) => {
 };
 
 // ---------------------------------------------------------------- pieces
-const Letters = ({ text, as = "h2", className = "" }) => {
+const Letters = ({ text, as = "h2", className = "", play }) => {
   const Tag = as;
   return (
-  <Tag data-letters className={className} aria-label={text}>
+  <Tag data-letters={play ? "play" : ""} className={className} aria-label={text}>
     {text.split(" ").map((w, i) => (
       <span key={i} aria-hidden className="drop-word">
         {[...w].map((c, k) => <span key={k} className="drop-mask"><span className="drop-char">{c}</span></span>)}
@@ -97,7 +102,7 @@ const Letters = ({ text, as = "h2", className = "" }) => {
   </Tag>
   );
 };
-// a small mono label: "OVERVIEW"
+// a small spaced label: "OVERVIEW"
 const Label = ({ children, className = "" }) => <p className={`drop-label ${className}`}>{children}</p>;
 // the spaced-out section mark: "/ S C A N"
 // `still` leaves it in place, for the copy beside the phone bands, where only the picture drops in
@@ -1234,6 +1239,9 @@ const ZoomiesPage = ({ p, S }) => {
     </>
   );
 };
+
+// the pieces the About page reuses
+export { useDrop, Letters, Mark, Label, Curtain };
 
 // ---------------------------------------------------------------- the page
 const PAGES = { layer: LayerPage, bound: BoundPage, even: EvenPage, joydrop: JoydropPage, utter: UtterPage, cellscope: CellScopePage, lumon: LumonPage, zoomies: ZoomiesPage };

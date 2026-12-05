@@ -12,6 +12,9 @@
 // still works and only the wall is hidden.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { play } from "./sound";
+// the games sit a little lower in the mix than the rest of the site
+const VOL = 0.45;
+const sfx = (name, force, v = 1, rate) => play(name, force, v * VOL, rate);
 
 const N = 140; // simulation cells across
 const S = N + 2; // with a border
@@ -207,7 +210,7 @@ export default function InkDrops() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const pick = (hex, quiet) => { setColor(hex); ink.current = absorb(hex); if (!quiet) play("tap", false, 0.3); };
+  const pick = (hex, quiet) => { setColor(hex); ink.current = absorb(hex); if (!quiet) sfx("tap", false, 0.3); };
   const [mixing, setMixing] = useState(false); // the any-colour picker is open
   const closeMix = useCallback(() => setMixing(false), []);
 
@@ -230,7 +233,7 @@ export default function InkDrops() {
     x.save(); x.beginPath(); x.arc(m, m, m - 22, 0, Math.PI * 2); x.clip();
     x.drawImage(c, 22, 22, SHOT - 44, SHOT - 44); x.restore();
     setFlash(true); setTimeout(() => setFlash(false), 450);
-    play("toggle-on", false, 0.4);
+    sfx("toggle-on", false, 0.4);
     out.toBlob((blob) => {
       if (!blob) return;
       if (shot) URL.revokeObjectURL(shot.url);
@@ -251,7 +254,7 @@ export default function InkDrops() {
       // on the wall straight away, before the worker's list catches up
       setWall((w) => [{ id: d.id, t: Date.now(), url: shot.url }, ...w]);
       setShot(null); setNote("Pinned to the wall. Thank you!");
-      play("swipe", false, 0.3);
+      sfx("swipe", false, 0.3);
     } catch (e) {
       setNote(e.message === "limit" ? "That's today's limit of pictures. Come back tomorrow?" : "Couldn't reach the wall. Try again in a moment?");
     }
@@ -328,7 +331,7 @@ export default function InkDrops() {
         if (P.down) {
           splash(P.x, P.y, 3.2, 0.35, ink.current, 0);
           // pouring: a soft drip every so often
-          if (now - lastDrip > 260 + Math.random() * 220) { lastDrip = now; play("drop", false, 0.14, 1.05 + Math.random() * 0.3); }
+          if (now - lastDrip > 260 + Math.random() * 220) { lastDrip = now; sfx("drop", false, 0.14, 1.05 + Math.random() * 0.3); }
         }
         P.px = P.x; P.py = P.y; P.moved = false;
       } else if (P.down) splash(P.x, P.y, 3, 0.04, ink.current, 0); // held still: it keeps seeping
@@ -370,7 +373,7 @@ export default function InkDrops() {
     P.x = P.px = q.x; P.y = P.py = q.y; P.down = true; P.over = true;
     // each drop blooms out with a slight, random twist, so no two look the same
     sim.current.splash(q.x, q.y, 5.5, 1.35, ink.current, 0.09, (Math.random() - 0.5) * 0.16);
-    play("drop", false, 0.35, 0.9 + Math.random() * 0.25);
+    sfx("drop", false, 0.35, 0.9 + Math.random() * 0.25);
   };
   const onUp = () => { ptr.current.down = false; };
   const onLeave = () => { ptr.current.over = false; ptr.current.down = false; };
@@ -404,7 +407,7 @@ export default function InkDrops() {
         ))}
         {/* any colour at all: a rainbow blot until you've mixed one; it opens the picker above it */}
         <span className="ink-pick-wrap relative">
-          <button type="button" onClick={() => { setMixing((m) => !m); play("tap", false, 0.3); }} aria-expanded={mixing} aria-label="Mix any colour" title="Any colour"
+          <button type="button" onClick={() => { setMixing((m) => !m); sfx("tap", false, 0.3); }} aria-expanded={mixing} aria-label="Mix any colour" title="Any colour"
             className={`ink-blot ink-any no-red${custom ? " is-on" : ""}`} style={{ "--r": "14deg" }}>
             <svg viewBox="0 0 48 48" className="w-full h-full overflow-visible" aria-hidden>
               <defs><linearGradient id="ink-rainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#e0472f" /><stop offset=".3" stopColor="#e0a526" /><stop offset=".55" stopColor="#1f8a8a" /><stop offset=".8" stopColor="#3b4cc0" /><stop offset="1" stopColor="#E784B0" /></linearGradient></defs>
@@ -438,7 +441,7 @@ export default function InkDrops() {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M4 8h3l2-3h6l2 3h3v11H4z" /><circle cx="12" cy="13" r="3.5" /></svg>
               Take a picture
             </button>
-            <button type="button" onClick={() => { clearing.current = 1.2; play("swipe", false, 0.25); }} className="res-format no-red">Clear the water</button>
+            <button type="button" onClick={() => { clearing.current = 1.2; sfx("swipe", false, 0.25); }} className="res-format no-red">Clear the water</button>
           </div>
         </>
       )}

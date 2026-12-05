@@ -171,8 +171,9 @@ export const CardArt = ({ p }) => {
 };
 const GridCard = ({ p, i }) => (
   <a {...open(p)} data-item data-slug={p.slug} className="group block">
-    <Grain tone={FULLBLEED.includes(p.slug) ? undefined : (CARD_BG[p.slug] || appClip(p)?.tone) || p.grain || CARD_TONE[p.slug] || "neutral"} className={`relative overflow-hidden transition-opacity duration-300 group-hover:opacity-70 ${SHAPE[p.slug] || "aspect-square"}`}>
-      <div className="absolute inset-0">
+    <Grain tone={FULLBLEED.includes(p.slug) ? undefined : (CARD_BG[p.slug] || appClip(p)?.tone) || p.grain || CARD_TONE[p.slug] || "neutral"} className={`relative overflow-hidden rounded-[10px] transition-opacity duration-300 group-hover:opacity-70 ${SHAPE[p.slug] || "aspect-square"}`}>
+      {/* Utter sits a little closer on this page so the watch and phone fill the card */}
+      <div className={`absolute inset-0 ${p.slug === "utter" ? "scale-[1.18]" : ""}`}>
         <CardArt p={p} />
       </div>
     </Grain>
@@ -223,16 +224,17 @@ export default function Work() {
   // the cards are simply there with the page (no staggered rise)
 
   return (
-    <main ref={root} className="px-5 md:px-10 pt-28 md:pt-[calc(30vh-1.3rem)]">
+    <main ref={root} className="px-5 md:px-10 pt-[8.05rem] md:pt-[10.05rem]">
       {/* after rachelchen.tech: one line about me in a big serif, where I am now and where I've been,
           then the work */}
-      <div className="max-w-[56rem] mx-auto">
-      <div className="mt-10 md:mt-14 grid grid-cols-[minmax(0,1fr)_auto] sm:grid-cols-[minmax(0,15rem)_minmax(0,28rem)_1fr] gap-x-12 gap-y-6 text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
+      {/* the same narrow column as the home page */}
+      <div className="max-w-[36rem] mx-auto">
+      <div className="mt-10 md:mt-14 grid grid-cols-[minmax(0,1fr)_auto] gap-x-8 gap-y-6 text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
         <div>
           <p className="text-[var(--muted)]">Currently</p>
           <p className="mt-1.5">Founding product engineer @ Joydrop in San Francisco</p>
         </div>
-        <div className="col-span-2 sm:col-span-1">
+        <div className="col-span-2">
           <p className="text-[var(--muted)]">Previously</p>
           {/* the companies as their logos, all set to the same height */}
           <ul className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-3">
@@ -248,7 +250,7 @@ export default function Work() {
         {/* the Wall of Portfolios badge, pinned at the end of the row like a sticker on a board:
             tilted a little, it straightens and lifts when you point at it */}
         <a href="https://www.wallofportfolios.in/portfolios/ritika-joshi/" target="_blank" rel="noopener noreferrer"
-          className="wop-badge row-start-1 col-start-2 sm:row-auto sm:col-auto justify-self-end self-start"
+          className="wop-badge row-start-1 col-start-2 justify-self-end self-start"
           aria-label="Featured on Wall of Portfolios, 2026">
           <img src={wopBadge} alt="Featured on Wall of Portfolios, 2026 badge" width="52" height="96" draggable={false} />
           {/* a label under it on hover, in the dock's tooltip style */}
@@ -272,8 +274,8 @@ export default function Work() {
         <p className="text-[var(--muted)] mb-3">On GitHub</p>
         <GithubGraph />
       </div>
-      </div>
       <Footer />
+      </div>
     </main>
   );
 }

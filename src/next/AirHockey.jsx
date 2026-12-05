@@ -13,6 +13,9 @@
 // with their own speed, and a speed cap so the puck never tunnels through anything.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { play } from "./sound";
+// the games sit a little lower in the mix than the rest of the site
+const VOL = 0.45;
+const sfx = (name, force, v = 1, rate) => play(name, force, v * VOL, rate);
 
 const H = 1.5; // the table is 1 wide and 1.5 tall
 const PR = 0.042, SR = 0.075; // puck and striker radius
@@ -91,7 +94,7 @@ export default function AirHockey() {
       const now = performance.now();
       if (now - lastHit.current > 120) {
         // harder hits sound louder
-        lastHit.current = now; play("smack", false, vol * (0.45 + 0.55 * Math.min(1, Math.hypot(p.vx, p.vy) / MAX)), 0.95 + Math.random() * 0.1);
+        lastHit.current = now; sfx("smack", false, vol * (0.45 + 0.55 * Math.min(1, Math.hypot(p.vx, p.vy) / MAX)), 0.95 + Math.random() * 0.1);
         ring(s.x + nx * SR, s.y + ny * SR, color);
       }
     };
@@ -100,7 +103,7 @@ export default function AirHockey() {
       const s = score.current, f = fx.current;
       if (mine) s.me++; else s.pip++;
       setView({ ...s });
-      play("smack", false, 0.4, 0.8); // a goal: the same smack, deeper
+      sfx("smack", false, 0.4, 0.8); // a goal: the same smack, deeper
       const x = clamp(st.current.puck.x, 0.5 - GOAL / 2, 0.5 + GOAL / 2);
       ring(x, mine ? 0 : H, mine ? INK : PINK, true);
       f.bump[mine ? "me" : "pip"] = 1;
