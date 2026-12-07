@@ -28,6 +28,7 @@ import { gsap } from "../motion";
 
 // gallery: one row of photos, all the same width (each keeps its own shape)
 import galMe from "../../assets/gallery/me.jpg";
+import joyShot from "../../assets/case-studies/joydrop/web-shot-feed.jpg";
 import galZip from "../../assets/gallery/zipline.jpg";
 import galGame from "../../assets/gallery/game-night.jpg";
 import galBridge from "../../assets/gallery/golden-gate.jpg";
@@ -67,7 +68,7 @@ const GALLERY = [
 const PILES = [];
 GALLERY.flat().forEach((g) => { if (g.label || !PILES.length) PILES.push({ label: g.label, n: g.n, items: [] }); PILES[PILES.length - 1].items.push(g); });
 const TILT = [-6, 4, -2, 7, -4, 3];
-const hand = { fontFamily: '"Caveat", "Bradley Hand", cursive' };
+
 // a polaroid: a thick white border (deeper at the bottom), no caption
 const Polaroid = ({ g, style, className = "" }) => (
   <figure className={`absolute left-1/2 top-0 w-[92%] bg-[#fdfcf9] p-[5%] pb-[18%] shadow-[0_6px_18px_-8px_rgba(0,0,0,0.35)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${className}`} style={style}>
@@ -154,6 +155,9 @@ const useBlurIn = (root, run = 0) => {
             words.forEach((w, i) => G.to(w, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power2.out", delay: delays[i], scrollTrigger: { trigger: p, start: "top 88%", once: true } }));
           } else {
             words.forEach((w, i) => G.to(w, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power2.out", delay: t + delays[i] }));
+            // a highlighter mark in this line sweeps on only once every word of it has landed
+            const marks = p.querySelectorAll(".hl-mark");
+            if (marks.length) G.delayedCall(t + Math.max(0, ...delays) + 0.9, () => marks.forEach((m) => m.classList.add("is-lit")));
             t += words.length * 0.045 + 0.35; // the next line waits for this one to settle
           }
         });
@@ -344,6 +348,20 @@ const INFLUENCES = [];
 
 const link = (href, text) => <a href={href} target="_blank" rel="noopener noreferrer">{text}</a>;
 
+// a link marked with a highlighter stroke; hovering it (or tabbing to it) pops up a little browser window
+// showing the site. The preview is a screenshot, so it opens instantly and never trips over a site that
+// refuses to be framed.
+const PeekLink = ({ href, shot, children }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" className="hl-link no-red">
+    <span className="hl-mark">{children}</span>
+    <span className="hl-peek" aria-hidden>
+      <span className="hl-peek-bar"><i /><i /><i /><span className="hl-peek-url">{href.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span></span>
+      <img src={shot} alt="" loading="lazy" draggable={false} />
+      <span className="hl-peek-go">Visit the live site<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 17 17 7M9 7h8v8" /></svg></span>
+    </span>
+  </a>
+);
+
 export default function About() {
   const root = useRef(null), clock = useRef(null);
   const [board, setBoard] = useState(false);
@@ -371,7 +389,7 @@ export default function About() {
         {/* the statement: who, in three lines, with the places linked */}
         <section className="home-lead">
           <p data-words><Words>Everyone tells stories. I tell mine with products.</Words></p>
-          <p data-words><Words>I'm the founding product engineer at {link("https://app.joydrop.me/", "Joydrop")}, building the app across web and iOS.</Words></p>
+          <p data-words><Words>I'm the founding product engineer at <PeekLink href="https://app.joydrop.me/joydrop-moments" shot={joyShot}>Joydrop</PeekLink>, building the app across web and iOS.</Words></p>
           <button type="button" data-blur data-delay="0.4" onClick={() => setMore((v) => !v)} aria-expanded={more} className="home-more no-red">
             {more ? "Less" : "More about me"}
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>

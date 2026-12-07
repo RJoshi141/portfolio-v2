@@ -106,7 +106,14 @@ const Letters = ({ text, as = "h2", className = "", play }) => {
 const Label = ({ children, className = "" }) => <p className={`drop-label ${className}`}>{children}</p>;
 // the spaced-out section mark: "/ S C A N"
 // `still` leaves it in place, for the copy beside the phone bands, where only the picture drops in
-const Mark = ({ children, className = "", still }) => <p data-fall={still ? undefined : ""} className={`drop-mark ${className}`}>/ {children}</p>;
+const Mark = ({ children, className = "", still }) => <p data-fall={still ? undefined : ""} className={`drop-mark ${className}`}>{children}</p>;
+// a row of the reading column: the label on the left, the words on the right (stacked on phones)
+const Row = ({ label, children }) => (
+  <div className="drop-row">
+    <Label>{label}</Label>
+    <div className="drop-row-body">{children}</div>
+  </div>
+);
 
 const Curtain = ({ src, className = "", children, delay, style }) => (
   <div data-curtain data-delay={delay} className={`drop-curtain ${className}`} style={style}>
@@ -157,7 +164,7 @@ const MoreWorks = ({ current }) => {
   const last = Math.max(0, others.length - per);
   const move = (d) => { setStart((s) => Math.min(last, Math.max(0, s + d))); play("tap", false, 0.35); };
   return (
-    <section className="drop-more mt-32 md:mt-48 text-center">
+    <section className="drop-more mt-32 md:mt-48">
       <Letters text="More works" className="drop-title drop-title-sm" />
       <div className="drop-more-view mt-16 md:mt-28">
         <ul className="drop-more-track" style={{ "--start": start, "--per": per }}>
@@ -240,19 +247,20 @@ const VisualBoard = ({ visual, slug }) => {
 };
 
 // a decision as one big sentence, the options as pills (the one not taken struck through), and why
-const Decision = ({ s, dark, mark = "Design decision", children }) => (
-  <section className={`${dark ? "drop-dark" : "drop-light"} mt-32 md:mt-48`}>
-    <div className="max-w-[60rem] mx-auto px-5 md:px-10 text-center">
+// `center` centres the head, for a decision shown with a single picture
+const Decision = ({ s, dark, center, mark = "Design decision", children }) => (
+  <section className={`${dark ? "drop-dark" : "drop-light"} ${center ? "drop-center" : ""} mt-32 md:mt-48`}>
+    <div className={dark ? "max-w-[64rem] mx-auto px-5 md:px-10" : ""}>
       <Mark className={dark ? "!text-white/55" : ""}>{mark}</Mark>
       <p data-lines className={`drop-statement ${dark ? "" : "drop-statement-ink"} mt-8`}>{s.heading}</p>
       {s.decision && (
         <>
-          <div className="mt-12 flex flex-wrap justify-center gap-3">
+          <div className="drop-pills mt-12 flex flex-wrap gap-3">
             {s.decision.options.map((o, i) => (
               <span key={o.label} data-fall data-delay={i * 0.1} className={`drop-pill ${i === s.decision.chose ? "is-on" : "is-off"}`}>{o.label}</span>
             ))}
           </div>
-          <p data-lines className={`mt-10 mx-auto max-w-[32rem] leading-[1.6] ${dark ? "text-white/70" : "text-[var(--muted)]"}`}>{s.decision.why}</p>
+          <p data-lines className={`mt-10 max-w-[32rem] leading-[1.6] ${dark ? "text-white/70" : "text-[var(--muted)]"}`}>{s.decision.why}</p>
         </>
       )}
       {children}
@@ -479,7 +487,7 @@ const Opening = ({ p, problem, solution, heroBg, hero }) => (
     </section>
 
     {/* the name, falling into place, and the facts in a row */}
-    <section className="px-5 md:px-10 mt-16 md:mt-24 text-center">
+    <section className="drop-top mt-12 md:mt-16">
       <Letters as="h1" text={p.name} className="drop-title" />
       <p data-lines className="mt-5 md:mt-6 mx-auto max-w-[34rem] text-[1.05rem] md:text-[1.25rem] leading-[1.45] text-[var(--muted)]">{p.tagline.replace(/\.$/, "")}. {p.summary.split(". ")[0].replace(/\.$/, "")}.</p>
       <ul className="drop-meta mt-16 md:mt-20">
@@ -506,19 +514,13 @@ const Opening = ({ p, problem, solution, heroBg, hero }) => (
 
     {/* overview and the problem, as two quiet centred blocks */}
     <section className="drop-text mt-28 md:mt-40">
-      <Label>Overview</Label>
-      <p data-lines>{p.summary}</p>
-      {problem && (
-        <>
-          <Label className="mt-14">The problem</Label>
-          <p data-lines>{problem.body}</p>
-        </>
-      )}
+      <Row label="Overview"><p data-lines className="drop-lede">{p.summary}</p></Row>
+      {problem && <Row label="The problem"><p data-lines>{problem.body}</p></Row>}
     </section>
 
     {/* the solution: each flow gets a full-width band of its own landscape, the phone dropping onto it */}
     <section className="mt-28 md:mt-40">
-      <div className="text-center px-5">
+      <div>
         <Mark>Solution</Mark>
         <Letters text={solution.heading} className="drop-head mt-6" />
         {paras(solution.body).map((b) => <p key={b} data-lines className="drop-sub">{b}</p>)}
@@ -536,14 +538,8 @@ const Opening = ({ p, problem, solution, heroBg, hero }) => (
 const Closing = ({ p, next, className = "mt-10 md:mt-20" }) => (
   <>
     <section className={`drop-text ${className}`}>
-      {next && (
-        <>
-          <Label>What's next</Label>
-          {next.list.map((l) => <p key={l} data-lines>{l}</p>)}
-        </>
-      )}
-      <Label className={next ? "mt-14" : ""}>Tools</Label>
-      <ToolIcons tools={p.tools} />
+      {next && <Row label="What's next">{next.list.map((l) => <p key={l} data-lines>{l}</p>)}</Row>}
+      <Row label="Tools"><ToolIcons tools={p.tools} /></Row>
     </section>
     <MoreWorks current={p.slug} />
     <Footer />
@@ -560,7 +556,7 @@ const LayerPage = ({ p, S }) => {
       <Opening p={p} problem={problem} solution={solution} />
 
       {/* onboarding: three phones dropping in one after another */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Onboarding</Mark>
         <Letters text={onboarding.heading} className="drop-head mt-6" />
         <Trio items={onboarding.carousel} />
@@ -584,7 +580,7 @@ const LayerPage = ({ p, S }) => {
         <Band tone={goodPhoto.phones[0].tone} mark="Core flows" title={goodPhoto.heading} text={goodPhoto.phones[0].caption}>
           <Phone ph={goodPhoto.phones[0]} className="drop-band-phone" delay={0.45} />
         </Band>
-        <div className="mt-32 md:mt-44 px-5 md:px-10 text-center">
+        <div className="mt-32 md:mt-44">
           <Letters text={routines.heading} className="drop-head" />
           <ul className="drop-list mt-10">
             {routines.list.map((l, i) => <li key={l} data-fall data-delay={i * 0.1}>{l}</li>)}
@@ -601,14 +597,14 @@ const LayerPage = ({ p, S }) => {
       </section>
 
       {/* visual design: one board */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Visual design</Mark>
         <Letters text={visual.heading} className="drop-head mt-6" />
         <VisualBoard visual={visual} slug={p.slug} />
       </section>
 
       {/* privacy: one big sentence, then the facts */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Privacy</Mark>
         <p data-lines className="drop-statement drop-statement-ink mt-8 mx-auto max-w-[52rem]">{privacy.heading}</p>
         <ul className="drop-list mt-12">
@@ -619,7 +615,7 @@ const LayerPage = ({ p, S }) => {
       {/* the app in the wild, as a wide band that drops in */}
       {PHOTO[p.slug] && (
         <section className="mt-32 md:mt-44 px-4 md:px-6">
-          <Curtain src={PHOTO[p.slug]} className="relative h-[60vh] md:h-[80vh] overflow-hidden" />
+          <Curtain src={PHOTO[p.slug]} className="relative aspect-[16/10] overflow-hidden rounded-[6px]" />
         </section>
       )}
 
@@ -646,7 +642,7 @@ const BoundPage = ({ p, S }) => {
       </section>
 
       {/* process: the paper sketches, dropping in wide */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="drop-center mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Process</Mark>
         <Letters text={process.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{process.body}</p>
@@ -659,7 +655,7 @@ const BoundPage = ({ p, S }) => {
       </Decision>
 
       {/* the tear, on paper, with its motion spec */}
-      <Decision s={tear}>
+      <Decision s={tear} center>
         <Picture src={tear.image.src} caption={tear.image.caption} className="mt-16 md:mt-20" />
       </Decision>
 
@@ -668,7 +664,7 @@ const BoundPage = ({ p, S }) => {
         <Band tone={meetup.phoneDemo.tone} mark="Core flows" title={meetup.heading} text={meetup.phoneDemo.caption} list={meetup.list}>
           <Phone ph={meetup.phoneDemo} className="drop-band-phone" delay={0.45} />
         </Band>
-        <div className="mt-32 md:mt-44 px-5 md:px-10 text-center">
+        <div className="mt-32 md:mt-44">
           <Letters text={small.heading} className="drop-head" />
           <Trio items={small.carousel} />
         </div>
@@ -688,7 +684,7 @@ const BoundPage = ({ p, S }) => {
       </Decision>
 
       {/* visual design: one board */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Visual design</Mark>
         <Letters text={visual.heading} className="drop-head mt-6" />
         <VisualBoard visual={visual} slug={p.slug} />
@@ -701,7 +697,7 @@ const BoundPage = ({ p, S }) => {
       </Decision>
 
       {/* what I learned: two short lines, big */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>What I learned</Mark>
         <div className="mt-10 grid gap-14 md:gap-16">
           {reflection.learned.map((l) => (
@@ -732,7 +728,7 @@ const EvenPage = ({ p, S }) => {
         hero={<div data-fall data-delay="0.35" className="relative w-[90%] md:w-[72%] drop-shadow-[0_40px_50px_rgba(10,20,30,0.35)]"><Device kind="laptop" {...p.laptopDemo} className="w-full" /></div>} />
 
       {/* exploration: the sketches, the first one wide, then the rest two by two */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Exploration</Mark>
         <Letters text={exploration.heading} className="drop-head mt-6" />
         {paras(exploration.body).map((b) => <p key={b} data-lines className="drop-sub">{b}</p>)}
@@ -740,7 +736,7 @@ const EvenPage = ({ p, S }) => {
       </section>
 
       {/* design: the panel as a station sign, the route and reach screens wide */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Design</Mark>
         <Letters text={sign.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{sign.body}</p>
@@ -750,7 +746,7 @@ const EvenPage = ({ p, S }) => {
       </section>
 
       {/* every tool on one rail: the two recordings side by side, staggered */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="drop-center mt-32 md:mt-48 px-5 md:px-10">
         <Letters text={rail.heading} className="drop-head" />
         <p data-lines className="drop-sub">{rail.body}</p>
         <LaptopReel frame={p.laptopDemo.frame} items={rail.web.map((m, i) => ({ ...m, title: ["The rail", "The tour"][i] }))} />
@@ -758,7 +754,7 @@ const EvenPage = ({ p, S }) => {
 
       {/* the engineering call on a dark band: the router moved into the browser */}
       <Decision s={engineering} dark mark="Engineering">
-        <p data-lines className="mt-10 mx-auto max-w-[36rem] text-white/70 leading-[1.6]">{engineering.body}</p>
+        <p data-lines className="mt-10 max-w-[36rem] text-white/70 leading-[1.6]">{engineering.body}</p>
         <ol className="drop-steps is-3 mt-20 md:mt-24">
           {engineering.steps.map((s, i) => (
             <li key={s.label} data-fall data-delay={i * 0.12}>
@@ -771,7 +767,7 @@ const EvenPage = ({ p, S }) => {
       </Decision>
 
       {/* visual design: the inks as strips, then the four palettes the city prints in */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Visual design</Mark>
         <Letters text={palette.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{palette.body}</p>
@@ -793,7 +789,7 @@ const EvenPage = ({ p, S }) => {
 
       {/* iPhone: the two flows as bands, then two more screens as a pair */}
       <section className="mt-32 md:mt-48">
-        <div className="text-center px-5">
+        <div>
           <Mark>iPhone</Mark>
           <Letters text={ios.heading} className="drop-head mt-6" />
           <p data-lines className="drop-sub">{ios.body}</p>
@@ -803,7 +799,7 @@ const EvenPage = ({ p, S }) => {
             <Phone ph={f} className="drop-band-phone" delay={0.45} />
           </Band>
         ))}
-        <div className="mt-24 md:mt-36 px-5 md:px-10 flex flex-col md:flex-row items-center md:items-start justify-center gap-14 md:gap-20">
+        <div className="mt-24 md:mt-36 flex flex-col md:flex-row items-center md:items-start justify-center gap-14 md:gap-20">
           {ios.phones.map((ph, i) => (
             <figure key={ph.poster} className={`w-[15rem] md:w-[17rem] ${i ? "md:mt-32" : ""}`}>
               <Phone ph={ph} className="w-full" delay={i * 0.2} tilt={i ? 4 : -4} />
@@ -814,14 +810,14 @@ const EvenPage = ({ p, S }) => {
       </section>
 
       {/* building both at once: the desk, mid-build */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="drop-center mt-32 md:mt-48 px-5 md:px-10">
         <Letters text={both.heading} className="drop-head" />
         <p data-lines className="drop-sub">{both.body}</p>
         <Picture src={both.image.src} caption={both.image.caption} className="mt-16 md:mt-20" />
       </section>
 
       {/* impact: three numbers, big */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Impact</Mark>
         <Letters text={impact.heading} className="drop-head mt-6" />
         <ul className="drop-stats mt-16 md:mt-20">
@@ -857,11 +853,11 @@ const JoydropPage = ({ p, S }) => {
 
       {/* getting to iOS, on a dark band */}
       <Decision s={ios} dark mark="Getting to iOS">
-        <p data-lines className="mt-10 mx-auto max-w-[36rem] text-white/70 leading-[1.6]">{ios.body}</p>
+        <p data-lines className="mt-10 max-w-[36rem] text-white/70 leading-[1.6]">{ios.body}</p>
       </Decision>
 
       {/* the redesign: the login before and after beside the palette, as one board */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Redesign</Mark>
         <Letters text={redesign.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{redesign.body}</p>
@@ -885,19 +881,19 @@ const JoydropPage = ({ p, S }) => {
       </Decision>
 
       {/* onboarding: the old slides, then the questionnaire and the tour as bands */}
-      <Decision s={onboarding}>
+      <Decision s={onboarding} center>
         <Picture src={onboarding.image.src} caption={onboarding.image.caption} className="mt-16 md:mt-20" />
       </Decision>
       <section className="mt-6 md:mt-10">
         {onboarding.phones.map((ph, i) => (
-          <Band key={ph.poster} tone={ph.tone} flip={i % 2} className="mt-20 md:mt-28" mark={String(i + 1).padStart(2, "0")} title={["The questionnaire", "The tour"][i]} text={ph.caption.replace(/^The (questionnaire|tour): /, "")}>
+          <Band key={ph.poster} tone={ph.tone} flip={i % 2} className="mt-20 md:mt-28" mark={String(i + 1).padStart(2, "0")} title={["The questionnaire", "The tour"][i]} text={ph.caption.replace(/^The (questionnaire|tour): (.)/, (_, __, c) => c.toUpperCase())}>
             <Phone ph={ph} className="drop-band-phone" delay={0.45} />
           </Band>
         ))}
       </section>
 
       {/* communities: what it does, then the before and after flows wide */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Communities</Mark>
         <Letters text={communities.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{communities.body}</p>
@@ -910,7 +906,7 @@ const JoydropPage = ({ p, S }) => {
       </section>
 
       {/* notifications: the two pushes as a staggered pair */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Notifications</Mark>
         <Letters text={notifs.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{notifs.body}</p>
@@ -938,7 +934,7 @@ const JoydropPage = ({ p, S }) => {
       </section>
 
       {/* the web: the recordings in a MacBook, then the screens as a carousel */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>On the web</Mark>
         <Letters text={web.heading} className="drop-head mt-6" />
         {paras(web.body).map((b) => <p key={b} data-lines className="drop-sub">{b}</p>)}
@@ -950,7 +946,7 @@ const JoydropPage = ({ p, S }) => {
       </section>
 
       {/* impact: three numbers, big */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Impact</Mark>
         <Letters text={impact.heading} className="drop-head mt-6" />
         <ul className="drop-stats mt-16 md:mt-20">
@@ -1001,7 +997,7 @@ const UtterPage = ({ p, S }) => {
 
       {/* how a memo travels, on a dark band */}
       <section className="drop-dark mt-32 md:mt-48">
-        <div className="max-w-[64rem] mx-auto px-5 md:px-10 text-center">
+        <div className="max-w-[64rem] mx-auto px-5 md:px-10">
           <Mark className="!text-white/55">How it travels</Mark>
           <p data-lines className="drop-statement mt-8">Wrist to inbox</p>
           <ol className="drop-steps is-5 mt-20 md:mt-24">
@@ -1017,37 +1013,38 @@ const UtterPage = ({ p, S }) => {
       </section>
 
       {/* exploration: the two moodboards, sketches then the device */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Exploration</Mark>
         <Letters text={exploration.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{exploration.body}</p>
         <div className="mt-16 md:mt-20 grid gap-16 md:gap-24 max-w-[64rem] mx-auto">
-          {exploration.board.clusters.map((c) => <Screen key={c.src} m={{ src: c.src, title: c.label }} bare />)}
+          {/* the sketches full width; the device board smaller, centred under it */}
+          {exploration.board.clusters.map((c, i) => <Screen key={c.src} m={{ src: c.src, title: c.label }} bare className={i ? "mx-auto w-full md:w-[64%]" : ""} />)}
         </div>
       </section>
 
       {/* the three calls on a dark band: the options, the sketch it came from, and why */}
       <section className="drop-dark mt-32 md:mt-48">
-        <div className="max-w-[60rem] mx-auto px-5 md:px-10 text-center">
+        <div className="max-w-[64rem] mx-auto px-5 md:px-10">
           <Mark className="!text-white/55">Design decisions</Mark>
           <p data-lines className="drop-statement mt-8">{decisions.heading}</p>
           {decisions.decisions.map((d, k) => (
             <div key={d.sketch.label} className="mt-24 md:mt-32">
               <span data-fall className="drop-num">{String(k + 1).padStart(2, "0")}</span>
-              <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <div className="mt-6 flex flex-wrap gap-3">
                 {d.options.map((o, i) => (
                   <span key={o} data-fall data-delay={i * 0.1} className={`drop-pill ${i === d.chose ? "is-on" : "is-off"}`}>{o}</span>
                 ))}
               </div>
               <div data-curtain data-delay="0.2" className="drop-curtain drop-sketch mt-12"><img data-curtain-media src={d.sketch.src} alt={d.sketch.label} loading="lazy" className="block w-full h-auto" /></div>
-              <p data-lines className="mt-8 mx-auto max-w-[32rem] text-white/70 leading-[1.6]">{d.why}</p>
+              <p data-lines className="mt-8 max-w-[32rem] text-white/70 leading-[1.6]">{d.why}</p>
             </div>
           ))}
         </div>
       </section>
 
       {/* visual design: the three iPhone screens, staggered */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Visual design</Mark>
         <Letters text={visual.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{visual.body}</p>
@@ -1062,7 +1059,7 @@ const UtterPage = ({ p, S }) => {
       </section>
 
       {/* the final app: the watch states, then the watch turning on its band */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Final app</Mark>
         <Letters text={final.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{final.body}</p>
@@ -1073,7 +1070,7 @@ const UtterPage = ({ p, S }) => {
       </section>
 
       {/* impact: three numbers, big */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Impact</Mark>
         <Letters text={impact.heading} className="drop-head mt-6" />
         <ul className="drop-stats mt-16 md:mt-20">
@@ -1099,19 +1096,19 @@ const CellScopePage = ({ p, S }) => {
     <>
       <Opening p={p} problem={problem} solution={solution}
         hero={<video data-curtain-media autoPlay muted loop playsInline poster={p.heroVideo.poster} className="absolute inset-0 w-full h-full object-cover"><source src={p.heroVideo.mp4} type="video/mp4" /></video>} />
-      <section className="mt-16 md:mt-20 px-5 md:px-10 text-center">
+      <section className="mt-16 md:mt-20 px-5 md:px-10">
         {solution.clips.map((m) => <Screen key={m.mp4} m={m} className="max-w-[64rem] mx-auto" />)}
       </section>
 
       {/* reading the wire: the decoder and its code, then the register inspector, on a dark band */}
       <Decision s={wire} dark mark="Engineering">
-        <p data-lines className="mt-10 mx-auto max-w-[36rem] text-white/70 leading-[1.6]">{wire.body}</p>
+        <p data-lines className="mt-10 max-w-[36rem] text-white/70 leading-[1.6]">{wire.body}</p>
         <CodeSteps items={wire.steps} />
         {wire.clips.map((m) => <Screen key={m.mp4} m={m} className="mt-16 md:mt-20 [&_.drop-caption]:!text-white/55" />)}
       </Decision>
 
       {/* the physics model, four steps on the page */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Letters text={model.heading} className="drop-head" />
         <p data-lines className="drop-sub">{model.body}</p>
         <Steps items={model.steps} dark={false} className="mt-16 md:mt-20 max-w-[64rem] mx-auto" />
@@ -1124,20 +1121,21 @@ const CellScopePage = ({ p, S }) => {
 
       {/* two ways in */}
       <section className="drop-text mt-28 md:mt-40">
-        <Label>API</Label>
-        <p data-lines className="drop-value !text-[1.4rem] !mt-4 font-medium">{api.heading}</p>
-        <p data-lines>{api.body}</p>
+        <Row label="API">
+          <p data-lines className="drop-lede font-medium">{api.heading}</p>
+          <p data-lines>{api.body}</p>
+        </Row>
       </section>
 
       {/* visual design: the phone layouts beside the palette and the two typefaces, as one board */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Visual design</Mark>
         <Letters text={visual.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{visual.body}</p>
         <VisualBoard visual={{ ...visual, phones: visual.images }} slug={p.slug} />
       </section>
 
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Impact</Mark>
         <Letters text={impact.heading} className="drop-head mt-6" />
         <Stats stats={impact.stats} />
@@ -1155,12 +1153,12 @@ const LumonPage = ({ p, S }) => {
     <>
       <Opening p={p} problem={null} solution={solution}
         hero={<video data-curtain-media autoPlay muted loop playsInline poster={p.heroVideo.poster} className="absolute inset-0 w-full h-full object-cover"><source src={p.heroVideo.mp4} type="video/mp4" /></video>} />
-      <section className="px-5 md:px-10 text-center">
+      <section className="px-5 md:px-10">
         <LaptopReel bare items={solution.clips.map((m, i) => ({ ...m, title: ["The grid", "Reports"][i] }))} />
       </section>
 
       {/* inspiration: two stills from the show, side by side */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Inspiration</Mark>
         <Letters text={research.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{research.body}</p>
@@ -1170,11 +1168,11 @@ const LumonPage = ({ p, S }) => {
       </section>
 
       <Decision s={engineering} dark mark="Engineering">
-        <p data-lines className="mt-10 mx-auto max-w-[36rem] text-white/70 leading-[1.6]">{engineering.body}</p>
+        <p data-lines className="mt-10 max-w-[36rem] text-white/70 leading-[1.6]">{engineering.body}</p>
         <Steps items={engineering.steps} className="mt-20 md:mt-24" />
       </Decision>
 
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Visual design</Mark>
         <Letters text={visual.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{visual.body}</p>
@@ -1198,13 +1196,14 @@ const ZoomiesPage = ({ p, S }) => {
 
       {/* why: a short note */}
       <section className="drop-text mt-20 md:mt-28">
-        <Label>Why I made it</Label>
-        <p data-lines className="drop-value !text-[1.4rem] !mt-4 font-medium">{why.heading}</p>
-        <p data-lines>{why.body}</p>
+        <Row label="Why I made it">
+          <p data-lines className="drop-lede font-medium">{why.heading}</p>
+          <p data-lines>{why.body}</p>
+        </Row>
       </section>
 
       {/* sprites: drawing them in Pixilart, then every strip playing */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Sprites</Mark>
         <Letters text={sprites.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{sprites.body}</p>
@@ -1213,7 +1212,7 @@ const ZoomiesPage = ({ p, S }) => {
       </section>
 
       {/* the world: the clouds, the things on the road, and the colours, one after another */}
-      <section className="mt-32 md:mt-48 px-5 md:px-10 text-center">
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>World</Mark>
         <Letters text={sky.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{sky.body}</p>
@@ -1244,11 +1243,28 @@ const ZoomiesPage = ({ p, S }) => {
 export { useDrop, Letters, Mark, Label, Curtain };
 
 // ---------------------------------------------------------------- the page
-const PAGES = { layer: LayerPage, bound: BoundPage, even: EvenPage, joydrop: JoydropPage, utter: UtterPage, cellscope: CellScopePage, lumon: LumonPage, zoomies: ZoomiesPage };
+// the apps' own typefaces, shown in the visual design board: fetched only when that case study opens,
+// so the rest of the site loads just Inter and Instrument Serif
+const APP_FONTS = {
+  layer: "family=Jost:wght@400&family=Pinyon+Script",
+  bound: "family=IM+Fell+English+SC&family=DM+Mono:wght@400",
+};
+const useAppFonts = (slug) => {
+  useEffect(() => {
+    const q = APP_FONTS[slug];
+    if (!q || document.querySelector(`link[data-app-fonts="${slug}"]`)) return;
+    const l = document.createElement("link");
+    l.rel = "stylesheet"; l.href = `https://fonts.googleapis.com/css2?${q}&display=swap`; l.dataset.appFonts = slug;
+    document.head.appendChild(l);
+  }, [slug]);
+};
+
+const PAGES ={ layer: LayerPage, bound: BoundPage, even: EvenPage, joydrop: JoydropPage, utter: UtterPage, cellscope: CellScopePage, lumon: LumonPage, zoomies: ZoomiesPage };
 
 export default function CaseDrop({ slug }) {
   const root = useRef(null);
   useDrop(root);
+  useAppFonts(slug);
   const p = findProject(slug);
   const Page = PAGES[slug];
   if (!p || !Page) return null;

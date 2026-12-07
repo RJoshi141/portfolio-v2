@@ -66,7 +66,7 @@ export default function NameLoader({ onDone }) {
 
     Promise.all([ready, settled]).then(() => { // never leave before the name has started
       if (!alive) return;
-      import("./bot/Bot"); // warm up the chat now, after the name is up, so Pip arrives right after
+      if (window.matchMedia("(min-width: 768px)").matches) import("./bot/Bot"); // warm up the chat now, after the name is up, so Pip arrives right after
       const go = () => {
         out = gsap.timeline({ onComplete: () => done.current?.() });
         out.to(chars, { opacity: 0, duration: 0.4, ease: "power1.in", stagger: reduced ? 0 : 0.025 }, "+=0.35")

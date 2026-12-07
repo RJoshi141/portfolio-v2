@@ -6,7 +6,7 @@ import { flushSync } from "react-dom";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, SplitText, makeInk } from "./motion";
 import { findProject, featured, selected } from "../revamp/data/projects";
-import { socials } from "../revamp/data/content";
+import { socials, CALENDLY } from "../revamp/data/content";
 import { Roll, go, useClock, setSettled, GridLines } from "./shared";
 import Work from "./pages/Work";
 import About from "./pages/About";
@@ -20,6 +20,7 @@ const Bot = lazy(() => import("./bot/Bot"));
 import NameLoader from "./NameLoader"; // initials opening into my name as the site loads (SignatureLoader.jsx is the older one)
 import { play, setSound, soundOn, onSound } from "./sound";
 import Booking from "./Booking";
+import { openBooking } from "./openBooking";
 
 const parse = () => {
   const [, page = "", slug = ""] = window.location.hash.replace(/^#/, "").split("/");
@@ -27,6 +28,19 @@ const parse = () => {
   return { page: page || "about", slug };
 };
 export const LenisCtx = createContext(null);
+// Pip only lives on wider screens: on phones it crowds the dock and the open chat, so it isn't mounted
+// (and three.js never loads) below the md breakpoint
+const WIDE = "(min-width: 768px)";
+const pipAllowed = () => typeof window !== "undefined" && window.matchMedia(WIDE).matches;
+const useWide = () => {
+  const [wide, setWide] = useState(pipAllowed);
+  useEffect(() => {
+    const mq = window.matchMedia(WIDE), on = () => setWide(mq.matches);
+    mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, []);
+  return wide;
+};
 export const useLenis = () => useContext(LenisCtx);
 
 // ---------------------------------------------------------------- nav
@@ -55,23 +69,41 @@ const DOCK_TONE = {
 // settings button at the end. The page under the pointer gets its name above it; the page you're on
 // sits on a soft white circle. Settings opens a
 // small card above the pill: Theme (light, follow the system, or dark) and Sound (click sounds on or off).
-const SunIcon = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="4" /><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" /></svg>);
-const ScreenIcon = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4M8 20h8" /></svg>);
-const MoonIcon = () => (<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" /></svg>);
+// like the nav's icons, each has parts that move on hover (see .set-ico in next.css): the sun's rays turn,
+// the screen fills half dark, the moon rocks and a star twinkles, the sound waves pulse, the mute cross shakes
+const SetIco = ({ children, ...p }) => <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="set-ico" {...p}>{children}</svg>;
+const SunIcon = () => (<SetIco><circle className="si-core" cx="12" cy="12" r="4" /><path className="si-rays" d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4L6 18M18 6l1.4-1.4" /></SetIco>);
+const ScreenIcon = () => (<SetIco><path className="si-half" d="M12 5h7a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1h-7Z" fill="currentColor" stroke="none" /><rect x="3" y="4" width="18" height="12" rx="2" /><path d="M12 16v4M8 20h8" /></SetIco>);
+const MoonIcon = () => (<SetIco><path className="si-moon" d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" /><path className="si-star" d="M17.5 3.5v3M16 5h3" strokeWidth="1.5" /></SetIco>);
 const SpeakerIcon = ({ off }) => (
-  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 9.5h3l4-3.5v12l-4-3.5H4z" />
-    {off ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M15.5 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />}
-  </svg>
+  <SetIco>
+    <path className="si-cone" d="M4 9.5h3l4-3.5v12l-4-3.5H4z" />
+    {off ? <path className="si-x" d="M16 9.5l5 5M21 9.5l-5 5" /> : <><path className="si-w1" d="M15.5 9a4 4 0 0 1 0 6" /><path className="si-w2" d="M18.5 6.5a7.5 7.5 0 0 1 0 11" /></>}
+  </SetIco>
 );
 // the pages as dark glass icons: a dark shape behind a frosted light one, with a white shine on top
 // the pages as plain black line icons, drawn the same way as the settings card's icons (1.8 strokes,
 // round ends), so the dock and the card read as one set
 const Ico = ({ children }) => <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="nav-ico">{children}</svg>;
-const WorkIcon = () => (<Ico><rect x="3.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.6" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.6" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.6" /></Ico>);
-const ResumeIcon = () => (<Ico><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></Ico>);
-const ContactIcon = () => (<Ico><rect x="3" y="5" width="18" height="14" rx="2.4" /><path d="m3.6 6.6 8.4 6.2 8.4-6.2" /></Ico>);
-const SettingsIcon = () => (<Ico><path d="M3.5 8h9M17.5 8h3M3.5 16h3M11.5 16h9" /><circle cx="15" cy="8" r="2.5" /><circle cx="9" cy="16" r="2.5" /></Ico>);
+// each icon has parts that move on hover (see .nav-ico in next.css): the tiles spread apart, the page
+// tilts and its lines redraw, a letter rises out of the envelope, the sliders' knobs swap sides
+const WorkIcon = () => (<Ico><g className="ni-grid"><rect className="ni-t1" x="3.5" y="3.5" width="7" height="7" rx="1.6" /><rect className="ni-t2" x="13.5" y="3.5" width="7" height="7" rx="1.6" /><rect className="ni-t3" x="3.5" y="13.5" width="7" height="7" rx="1.6" /><rect className="ni-t4" x="13.5" y="13.5" width="7" height="7" rx="1.6" /></g></Ico>);
+const ResumeIcon = () => (<Ico><g className="ni-page"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z" /><path d="M14 3v5h5" /><path className="ni-l1" pathLength="1" d="M9 13h6" /><path className="ni-l2" pathLength="1" d="M9 17h4" /></g></Ico>);
+// contact: the flap opens behind, a letter rises out of the envelope, and the envelope gives a happy wiggle.
+// The envelope and letter are filled with the button's own colour (--ni-bg) so they hide what's behind them.
+const ContactIcon = () => (
+  <Ico>
+    <g className="ni-env">
+      <path className="ni-flap-open" d="M3.6 5.2 12 -0.6l8.4 5.8" />
+      <g className="ni-letter"><rect x="6.5" y="6.5" width="11" height="10" rx="1.2" fill="var(--ni-bg)" /><path d="M9 10h6M9 12.8h4" strokeWidth="1.5" /></g>
+      <rect x="3" y="5" width="18" height="14" rx="2.4" fill="var(--ni-bg)" />
+      <path className="ni-flap" d="m3.6 6.6 8.4 6.2 8.4-6.2" />
+      <path className="ni-pocket" d="m3.6 18.2 8.4-6.4 8.4 6.4" />
+    </g>
+  </Ico>
+);
+// full-length lines with knobs filled in the button's own colour, so a knob can slide along its line
+const SettingsIcon = () => (<Ico><path d="M3.5 8h17M3.5 16h17" /><circle className="ni-k1" cx="15" cy="8" r="2.5" /><circle className="ni-k2" cx="9" cy="16" r="2.5" /></Ico>);
 const PAGE_ICON = {
   work: <WorkIcon />,
   // About is me: my photo in a small circle, first in the nav
@@ -302,20 +334,50 @@ export const SocialIcon = ({ kind }) => {
   );
 };
 
-export const Footer = ({ tight }) => (
-  // just the links, as a row of app icons; no rule, no copyright. Extra room underneath so they sit
-  // above Pip's strip along the bottom edge (and the dock on phones) instead of under them
-  <footer className={`${tight ? "mt-10 md:mt-12" : "mt-32 md:mt-48"} pb-28 md:pb-20 flex flex-wrap gap-2.5 md:justify-end`}>
-    {/* the links in a plain row, each one lifting a little when you point at it */}
-    <div className="foot-links">
-      {socials.filter((s) => s.label !== "Email").map((s) => (
-        <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} data-brand={s.label} className="foot-link no-red">
-          <SocialIcon kind={s.label} />
-        </a>
-      ))}
-    </div>
-  </footer>
-);
+// The footer: who I am and how to reach me, the socials as app icons, then the small print (copyright,
+// my local time, back to top). Extra room underneath so it clears the dock along the bottom edge.
+const email = socials.find((s) => s.label === "Email");
+const toTop = () => { play("tap", false, 0.35); if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.2 }); else window.scrollTo({ top: 0, behavior: "smooth" }); };
+export const Footer = ({ tight }) => {
+  const clock = useRef(null);
+  useClock(clock);
+  return (
+    <footer className={`site-foot ${tight ? "mt-10 md:mt-12" : "mt-32 md:mt-48"}`}>
+      <div className="site-foot-top">
+        <div>
+          <p className="site-foot-name">Ritika Joshi</p>
+          <p className="site-foot-role">Software engineer in San Francisco, building iOS, web and product.</p>
+        </div>
+        <div className="foot-links">
+          {socials.filter((s) => s.label !== "Email").map((s) => (
+            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} data-brand={s.label} className="foot-link no-red">
+              <SocialIcon kind={s.label} />
+            </a>
+          ))}
+        </div>
+      </div>
+      <ul className="site-foot-links">
+        {/* the key action gets a real button, first in the row */}
+        <li>
+          <a href={CALENDLY} onClick={openBooking} className="foot-book roll-host no-red">
+            <svg className="foot-book-cal" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>
+            <span className="roll"><span>Book a call</span><span aria-hidden>Find a time</span></span>
+            <svg className="foot-book-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+          </a>
+        </li>
+        <li><a href={email.href} className="no-red">{email.href.replace("mailto:", "")}</a></li>
+        <li><a href={`${import.meta.env.BASE_URL}Resume.pdf`} target="_blank" rel="noopener noreferrer" className="no-red">Résumé (PDF)</a></li>
+      </ul>
+      <div className="site-foot-base">
+        <p>© {new Date().getFullYear()} Ritika Joshi. Designed and built by me.</p>
+        <p className="site-foot-meta">
+          <span>San Francisco <span ref={clock} className="tabular-nums" /></span>
+          <button type="button" onClick={toTop} className="site-foot-top-btn no-red">Back to top <span aria-hidden>↑</span></button>
+        </p>
+      </div>
+    </footer>
+  );
+};
 
 
 // ---------------------------------------------------------------- app
@@ -332,6 +394,7 @@ export default function NextApp() {
   const loaded = true;
   const [booted, setBooted] = useState(false);
   const boot = useCallback(() => setBooted(true), []);
+  const wide = useWide();
   // light by default like most of the references; remembers the visitor's pick
   // light, dark, or whatever the device is set to; remembered between visits (index.html applies it
   // before the first frame, so there's no flash)
@@ -427,7 +490,7 @@ export default function NextApp() {
   return (
     <LenisCtx.Provider value={lenis}>
       {!booted && <NameLoader onDone={boot} />}
-      {booted && <Suspense fallback={null}><Bot /></Suspense>}
+      {booted && wide && <Suspense fallback={null}><Bot /></Suspense>}
       <Booking />
       <Nav route={current} theme={theme} setTheme={setTheme} />
       {loaded && pages.map(({ id, route, entering }) => {
