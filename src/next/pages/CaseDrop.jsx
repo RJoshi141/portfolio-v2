@@ -68,7 +68,7 @@ const useDrop = (root) => {
         // paragraphs and statements: line by line out of a mask, with a little tilt that rights itself
         el.querySelectorAll("[data-lines]").forEach((p) => {
           SplitText.create(p, {
-            type: "lines", mask: "lines", autoSplit: true,
+            type: "lines", mask: "lines", linesClass: "splitline", autoSplit: true,
             onSplit: (self) => (gsap.set(p, { opacity: 1 }), gsap.fromTo(self.lines, { yPercent: -120, rotate: -1.5 }, { yPercent: 0, rotate: 0, duration: 1.2, ease: EASE, stagger: 0.08, delay: parseFloat(p.dataset.delay || 0), scrollTrigger: on(p) })),
           });
         });

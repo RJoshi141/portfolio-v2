@@ -248,7 +248,7 @@ export function wire(root, { delay = 0, phase = "all", ready } = {}) {
       SplitText.create(el, {
         type: chars ? "lines,chars" : "lines",
         mask: "lines",
-        linesClass: "split-line",
+        linesClass: "splitline",
         autoSplit: true, // re-splits when fonts load or the width changes
         onSplit: (self) => {
           const tw = gsap.from(chars ? self.chars : self.lines, {

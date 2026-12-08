@@ -52,7 +52,11 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow-x: hidden; overflow-y: scroll; } /* keep the scrollbar while paused */
 
 /* SplitText line masks */
-.split-line { padding-bottom: 0.08em; margin-bottom: -0.08em; }
+/* each line sits in a clipping mask (SplitText adds the -mask wrapper). Tight headings (line-height ~1)
+   would lose the tails of g, p, y, so the mask gets extra room below that the negative margin hands back:
+   the layout stays the same, only the clip area grows. The class is one word on purpose: SplitText adds
+   "-mask" to every word of it, so "split-line" would become "split-mask-line-mask" */
+.splitline-mask { padding-bottom: .2em; margin-bottom: -.2em; }
 
 /* hover roll: two stacked copies of a label, the second slides up into place */
 .roll { display: inline-flex; overflow: hidden; position: relative; vertical-align: top; }
@@ -589,11 +593,25 @@ html.booking-open body { overflow: hidden !important; overscroll-behavior: none;
 .res-title { font-size: clamp(1.6rem, 3.4vw, 2rem); line-height: 1.15; letter-spacing: -0.02em; font-weight: 500; color: #141413; }
 .res-format { display: inline-flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 20px; border-radius: 999px; font-size: .92rem; color: #141413; background: #ececea; transition: background-color .2s ease, transform .3s cubic-bezier(.34,1.56,.64,1); }
 button.res-format:hover { background: #e3e3e1; color: #141413; }
-.res-format:active { transform: scale(.96); }
+.res-format:active { transform: scale(.92); transition-duration: .12s; }
+/* hover, like the nav pill: the button stays put and its icon does a small thing. The chevron nods down */
+.rf-chev { display: grid; }
+button.res-format:hover .rf-chev { animation: rf-nod .6s cubic-bezier(.34,1.56,.64,1) both; }
+button.res-format[aria-expanded="true"]:hover .rf-chev { animation: none; }
+@keyframes rf-nod { 0% { transform: none; } 40% { transform: translateY(4px) scaleY(.8); } 70% { transform: translateY(-1px); } 100% { transform: none; } }
 .res-download { display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 22px 0 18px; border-radius: 999px; font-size: .92rem; font-weight: 500; color: #fff; background: #2b2b2a;
   box-shadow: 0 8px 18px -10px rgba(0,0,0,.5); transition: background-color .2s ease, transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .25s ease; }
-.res-download:hover, a.res-download:hover, button.res-download:hover { color: #fff; background: #141413; transform: translateY(-1px); box-shadow: 0 12px 22px -12px rgba(0,0,0,.55); }
-.res-download:active { transform: scale(.96); }
+.res-download:hover, a.res-download:hover, button.res-download:hover { color: #fff; background: #141413; }
+.res-download:active { transform: scale(.92); transition-duration: .12s; }
+/* the download arrow drops into the tray, which squashes as it lands, then pops back up */
+.res-ico { overflow: visible; }
+.res-ico * { transform-box: fill-box; }
+.rd-arrow { transform-origin: 50% 100%; }
+.rd-tray { transform-origin: 50% 50%; }
+.res-download:hover .rd-arrow { animation: rd-drop .75s cubic-bezier(.34,1.56,.64,1) both; }
+.res-download:hover .rd-tray { animation: rd-squash .75s ease-out both; }
+@keyframes rd-drop { 0% { transform: none; } 35% { transform: translateY(4px) scaleY(.8); } 55% { transform: translateY(-3px); } 100% { transform: none; } }
+@keyframes rd-squash { 0%, 25% { transform: none; } 40% { transform: scaleX(1.25); } 60% { transform: scaleX(.92); } 100% { transform: none; } }
 /* the format menu: a small white card under the pill */
 .res-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + 8px); width: 15rem; padding: 6px; border-radius: 18px; background: #fff;
   box-shadow: 0 0 0 0.5px rgba(0,0,0,.08), 0 18px 40px -16px rgba(0,0,0,.3);
@@ -601,14 +619,7 @@ button.res-format:hover { background: #e3e3e1; color: #141413; }
 .res-menu.is-open { opacity: 1; transform: none; pointer-events: auto; }
 .res-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 12px; text-align: left; font-size: .9rem; color: #141413; transition: background-color .15s ease; }
 button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #141413; outline: none; }
-@media (prefers-reduced-motion: reduce) { .res-menu, .res-format, .res-download { transition: none; } }
-.res-menu { position: absolute; z-index: 20; right: 0; top: calc(100% + 8px); width: 15rem; padding: 6px; border-radius: 18px; background: #fff;
-  box-shadow: 0 0 0 0.5px rgba(0,0,0,.08), 0 18px 40px -16px rgba(0,0,0,.3);
-  transform-origin: 80% 0; opacity: 0; transform: translateY(-6px) scale(.96); pointer-events: none; transition: opacity .16s ease, transform .3s cubic-bezier(.34,1.56,.64,1); }
-.res-menu.is-open { opacity: 1; transform: none; pointer-events: auto; }
-.res-opt { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 12px; text-align: left; font-size: .9rem; color: #141413; transition: background-color .15s ease; }
-button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #141413; outline: none; }
-@media (prefers-reduced-motion: reduce) { .res-menu, .res-format, .res-download { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .res-menu, .res-format, .res-download { transition: none; } .res-format:hover .rf-chev, .res-download:hover .res-ico * { animation: none; } }
 
 /* ---------------------------------------------------------------- About: the game */
 /* the game (table, score, buttons) sits in one soft light-grey box; the grey buttons go white so
@@ -720,7 +731,7 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 [data-theme="dark"] .res-format { background: #262624; color: var(--ink); }
 [data-theme="dark"] button.res-format:hover { background: #30302e; color: var(--ink); }
 [data-theme="dark"] .res-download { background: #e9e8e4; color: #141413; box-shadow: 0 8px 18px -10px rgba(0,0,0,.6); }
-[data-theme="dark"] .res-download:hover, [data-theme="dark"] a.res-download:hover, [data-theme="dark"] button.res-download:hover,
+[data-theme="dark"] .res-download:hover, [data-theme="dark"] a.res-download:hover, [data-theme="dark"] button.res-download:hover { background: #fff; color: #141413; }
 
 /* Contact */
 
@@ -1248,42 +1259,38 @@ html.board-open, html.board-open body { overflow: hidden; }
 .board-piles > div:hover, .board-piles > div:focus-within { z-index: 40; }
 .board-piles > div > p:first-child { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 760px) { .board-piles { width: auto; right: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* footer: GitHub, LinkedIn and Medium side by side */
-/* the footer: name and socials, the ways to reach me, then the small print between hairlines */
-/* one width on every page, whatever column it sits in: the screen less the page's side margins, capped on
-   very wide screens, and centred on the page (negative margins when the column is narrower) */
-.site-foot { --foot-w: min(80rem, 100vw - 2.5rem); width: var(--foot-w); margin-left: calc((100% - var(--foot-w)) / 2); margin-right: calc((100% - var(--foot-w)) / 2);
-  padding-bottom: 8rem; font-size: .9rem; line-height: 1.5; }
-@media (min-width: 768px) { .site-foot { --foot-w: min(80rem, 100vw - 5rem); padding-bottom: 7rem; } }
-.site-foot-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 1.5rem 2rem; padding-top: 2rem; border-top: 1px solid var(--line); }
-.site-foot-name { font-weight: 500; font-size: 1rem; color: var(--ink); }
-.site-foot-role { margin-top: .25rem; max-width: 24rem; color: var(--muted); }
-.site-foot-links { margin: 1.75rem 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: .6rem 1.75rem; }
-.site-foot-links a { color: var(--ink); text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 4px; transition: text-decoration-color .2s; }
-.site-foot-links a:hover, .site-foot-links a:focus-visible { text-decoration-color: currentColor; }
-.site-foot-links { align-items: center; }
+/* the footer: the pages' own 36rem column and type, so it reads as the end of the page rather than a
+   band across it. Same hairline as the home rows, same name/role pairing as the About header */
+.site-foot { max-width: 36rem; margin-left: auto; margin-right: auto; padding: 1.5rem 0 8rem; border-top: 1px solid var(--line);
+  font-size: .9rem; line-height: 1.35; color: var(--muted); }
+@media (min-width: 768px) { .site-foot { padding-bottom: 7rem; } }
+/* a case study runs edge to edge with no page padding, so the footer brings its own */
+.case-drop > .site-foot { max-width: calc(36rem + 2.5rem); padding-left: 1.25rem; padding-right: 1.25rem; border-top: 0; background: linear-gradient(var(--line), var(--line)) 1.25rem 0 / calc(100% - 2.5rem) 1px no-repeat; }
+.site-foot-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.site-foot-who { display: flex; flex-direction: column; }
+.site-foot-name { font-weight: 600; color: var(--ink); }
+.site-foot-sub { font-weight: 500; }
+.site-foot-small { margin-top: 2.25rem; align-items: center; font-size: .85rem; }
+.site-foot-reach { display: flex; align-items: center; gap: 1rem; min-width: 0; }
+.site-foot-quiet { color: var(--muted); white-space: nowrap; transition: color .2s; }
+.site-foot-quiet:hover, .site-foot-quiet:focus-visible { color: var(--ink); }
+@media (max-width: 480px) { .site-foot-reach a.site-foot-quiet { display: none; } } /* phones: the icons are enough */
+/* the socials: grey marks like the nav's icons, darkening and hopping a little on hover */
+.foot-links { display: flex; gap: 2px; margin-left: -6px; }
+.foot-link { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 999px; color: var(--muted); transition: color .2s, background-color .2s, transform .45s cubic-bezier(.34,1.56,.64,1); }
+.foot-link > svg { width: 16px; height: 16px; }
+.foot-link:hover, .foot-link:focus-visible { color: var(--ink); background: var(--panel); transform: translateY(-2px) rotate(-6deg); }
+.foot-link:active { transform: scale(.9); transition-duration: .12s; }
+/* Book a call: the one dark pill, sized to the text around it. On hover the label rolls to "Find a time"
+   and the arrow nudges; the pill stays put */
+a.foot-book { display: inline-flex; align-items: center; gap: 7px; height: 34px; padding: 0 14px; border-radius: 999px; flex: none;
+  font-size: .85rem; font-weight: 500; color: var(--bg); background: var(--ink); transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+a.foot-book:hover, a.foot-book:focus-visible { color: var(--bg); }
+a.foot-book:active { transform: scale(.94); transition-duration: .12s; }
 .foot-book .roll { white-space: nowrap; }
-@media (max-width: 639px) { .site-foot-links > li:first-child { flex-basis: 100%; margin-bottom: .4rem; } }
-/* Book a call: a dark pill; on hover the label rolls to "Find a time", the calendar tilts and the arrow nudges.
-   The button itself stays put */
-.site-foot-links a.foot-book { display: inline-flex; align-items: center; gap: 9px; height: 42px; padding: 0 16px 0 15px; border-radius: 999px;
-  font-size: .9rem; font-weight: 500; color: var(--bg); background: var(--ink); text-decoration: none;
-  box-shadow: 0 10px 20px -12px rgba(0,0,0,.5); transition: box-shadow .3s ease; }
-.site-foot-links a.foot-book:hover, .site-foot-links a.foot-book:focus-visible { color: var(--bg); box-shadow: 0 14px 26px -12px rgba(0,0,0,.55); }
-.foot-book-cal, .foot-book-arrow { flex: none; transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
-.foot-book:hover .foot-book-cal { transform: rotate(-10deg) scale(1.08); }
+.foot-book-arrow { flex: none; transition: transform .45s cubic-bezier(.34,1.56,.64,1); }
 .foot-book:hover .foot-book-arrow { transform: translateX(3px); }
-@media (prefers-reduced-motion: reduce) { .foot-book-cal, .foot-book-arrow { transition: none; } }
-.site-foot-base { margin-top: 2.5rem; padding-top: 1.25rem; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; font-size: .8rem; color: var(--muted); }
-.site-foot-meta { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; }
-.site-foot-top-btn { color: var(--muted); transition: color .2s; }
-.site-foot-top-btn:hover, .site-foot-top-btn:focus-visible { color: var(--ink); }
-.foot-links { display: flex; gap: 10px; }
-.foot-link { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 11px; box-shadow: 0 4px 10px -4px rgba(0,0,0,.35); transition: transform .4s cubic-bezier(.34,1.56,.64,1), box-shadow .25s; }
-.foot-link[data-brand="GitHub"] { background: #181717; }
-.foot-link[data-brand="LinkedIn"] { background: #0A66C2; }
-.foot-link[data-brand="Medium"] { background: #000; }
-.foot-link:hover, .foot-link:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 20px -10px rgba(0,0,0,.45); }
+@media (prefers-reduced-motion: reduce) { .foot-book, .foot-book-arrow, .foot-link { transition: none; } .foot-link:hover { transform: none; } }
 /* the black circle that glides to the page you're on */
 .nav-mark { position: absolute; left: 0; top: 0; border-radius: 999px; background: #141413; pointer-events: none; z-index: 0; opacity: 0;
   transition: transform .5s cubic-bezier(.34,1.32,.64,1), opacity .2s ease; }

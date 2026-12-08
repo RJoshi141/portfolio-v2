@@ -7,6 +7,7 @@ import Lenis from "lenis";
 import { gsap, ScrollTrigger, SplitText, makeInk } from "./motion";
 import { findProject, featured, selected } from "../revamp/data/projects";
 import { socials, CALENDLY } from "../revamp/data/content";
+import { openBooking } from "./openBooking";
 import { Roll, go, useClock, setSettled, GridLines } from "./shared";
 import Work from "./pages/Work";
 import About from "./pages/About";
@@ -20,7 +21,6 @@ const Bot = lazy(() => import("./bot/Bot"));
 import NameLoader from "./NameLoader"; // initials opening into my name as the site loads (SignatureLoader.jsx is the older one)
 import { play, setSound, soundOn, onSound } from "./sound";
 import Booking from "./Booking";
-import { openBooking } from "./openBooking";
 
 const parse = () => {
   const [, page = "", slug = ""] = window.location.hash.replace(/^#/, "").split("/");
@@ -315,10 +315,10 @@ const Nav = ({ route, theme, setTheme }) => {
 // the footer's social links as their real app icons: each tile is the brand's own colour with its
 // mark in white (GitHub black, LinkedIn blue, Medium black)
 const GITHUB_MARK = "M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 0-.8.4-1.3.7-1.6-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.7 18.3 5 18.3 5c.6 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.5.4.9 1.1.9 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3";
-export const SocialIcon = ({ kind }) => {
-  if (kind === "GitHub") return <svg viewBox="0 0 24 24" className="w-[62%] h-[62%]" fill="#fff" aria-hidden><path d={GITHUB_MARK} /></svg>;
+export const SocialIcon = ({ kind, fill = "#fff" }) => {
+  if (kind === "GitHub") return <svg viewBox="0 0 24 24" className="w-[62%] h-[62%]" fill={fill} aria-hidden><path d={GITHUB_MARK} /></svg>;
   if (kind === "LinkedIn") return (
-    <svg viewBox="0 0 24 24" className="w-[58%] h-[58%]" fill="#fff" aria-hidden>
+    <svg viewBox="0 0 24 24" className="w-[58%] h-[58%]" fill={fill} aria-hidden>
       <circle cx="5.2" cy="4.9" r="2.4" />
       <rect x="3.1" y="8.6" width="4.2" height="12.6" rx=".6" />
       <path d="M9.9 9.2c0-.3.3-.6.6-.6h3c.3 0 .6.3.6.6v1.3c.8-1.3 2.2-2.2 4-2.2 3 0 4.4 1.9 4.4 5.4v6.9c0 .3-.3.6-.6.6h-3c-.3 0-.6-.3-.6-.6v-6.3c0-1.6-.6-2.5-1.9-2.5-1.4 0-2.2 1-2.2 2.6v6.2c0 .3-.3.6-.6.6h-3c-.3 0-.6-.3-.6-.6z" />
@@ -326,7 +326,7 @@ export const SocialIcon = ({ kind }) => {
   );
   // Medium: its mark, a circle and two narrowing ovals
   return (
-    <svg viewBox="0 0 24 24" className="w-[68%] h-[68%]" fill="#fff" aria-hidden>
+    <svg viewBox="0 0 24 24" className="w-[68%] h-[68%]" fill={fill} aria-hidden>
       <ellipse cx="6.8" cy="12" rx="6.3" ry="6.4" />
       <ellipse cx="16.7" cy="12" rx="3.15" ry="6" />
       <ellipse cx="22" cy="12" rx="1.15" ry="5.4" />
@@ -334,50 +334,39 @@ export const SocialIcon = ({ kind }) => {
   );
 };
 
-// The footer: who I am and how to reach me, the socials as app icons, then the small print (copyright,
-// my local time, back to top). Extra room underneath so it clears the dock along the bottom edge.
+// The footer, in the same narrow column as the pages and written like the About page's header, so the
+// page ends the way it starts: my name over a grey line on the left, the one action (Book a call) on the
+// right; underneath, the socials as quiet grey marks with the email, and back to top. Extra room under it
+// so it clears the dock along the bottom edge.
 const email = socials.find((s) => s.label === "Email");
 const toTop = () => { play("tap", false, 0.35); if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.2 }); else window.scrollTo({ top: 0, behavior: "smooth" }); };
-export const Footer = ({ tight }) => {
-  const clock = useRef(null);
-  useClock(clock);
-  return (
-    <footer className={`site-foot ${tight ? "mt-10 md:mt-12" : "mt-32 md:mt-48"}`}>
-      <div className="site-foot-top">
-        <div>
-          <p className="site-foot-name">Ritika Joshi</p>
-          <p className="site-foot-role">Software engineer in San Francisco, building iOS, web and product.</p>
-        </div>
+export const Footer = ({ tight }) => (
+  <footer className={`site-foot ${tight ? "mt-10 md:mt-12" : "mt-32 md:mt-48"}`}>
+    <div className="site-foot-row">
+      <p className="site-foot-who">
+        <span className="site-foot-name">Ritika Joshi</span>
+        <span className="site-foot-sub">© {new Date().getFullYear()}</span>
+      </p>
+      <a href={CALENDLY} onClick={openBooking} className="foot-book roll-host no-red">
+        <span className="roll"><span>Book a call</span><span aria-hidden>Find a time</span></span>
+        <svg className="foot-book-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h13M13 6l6 6-6 6" /></svg>
+      </a>
+    </div>
+    <div className="site-foot-row site-foot-small">
+      <div className="site-foot-reach">
         <div className="foot-links">
           {socials.filter((s) => s.label !== "Email").map((s) => (
-            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} data-brand={s.label} className="foot-link no-red">
-              <SocialIcon kind={s.label} />
+            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} className="foot-link no-red">
+              <SocialIcon kind={s.label} fill="currentColor" />
             </a>
           ))}
         </div>
+        <a href={email.href} className="site-foot-quiet no-red">{email.href.replace("mailto:", "")}</a>
       </div>
-      <ul className="site-foot-links">
-        {/* the key action gets a real button, first in the row */}
-        <li>
-          <a href={CALENDLY} onClick={openBooking} className="foot-book roll-host no-red">
-            <svg className="foot-book-cal" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><rect x="4" y="5" width="16" height="15" rx="2.5" /><path d="M8 3v4M16 3v4M4 10h16" /></svg>
-            <span className="roll"><span>Book a call</span><span aria-hidden>Find a time</span></span>
-            <svg className="foot-book-arrow" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h13M13 6l6 6-6 6" /></svg>
-          </a>
-        </li>
-        <li><a href={email.href} className="no-red">{email.href.replace("mailto:", "")}</a></li>
-        <li><a href={`${import.meta.env.BASE_URL}Resume.pdf`} target="_blank" rel="noopener noreferrer" className="no-red">Résumé (PDF)</a></li>
-      </ul>
-      <div className="site-foot-base">
-        <p>© {new Date().getFullYear()} Ritika Joshi. Designed and built by me.</p>
-        <p className="site-foot-meta">
-          <span>San Francisco <span ref={clock} className="tabular-nums" /></span>
-          <button type="button" onClick={toTop} className="site-foot-top-btn no-red">Back to top <span aria-hidden>↑</span></button>
-        </p>
-      </div>
-    </footer>
-  );
-};
+      <button type="button" onClick={toTop} className="site-foot-quiet no-red">Back to top <span aria-hidden>↑</span></button>
+    </div>
+  </footer>
+);
 
 
 // ---------------------------------------------------------------- app

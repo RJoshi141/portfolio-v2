@@ -57,7 +57,9 @@ const Chevron = ({ open }) => (
     className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`}><path d="M6 9l6 6 6-6" /></svg>
 );
 const DownloadIcon = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14" /></svg>
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className="res-ico">
+    <g className="rd-arrow"><path d="M12 4v11M7 10.5l5 5 5-5" /></g><path className="rd-tray" d="M5 20h14" />
+  </svg>
 );
 const Check = () => (
   <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>
@@ -80,7 +82,7 @@ const DownloadResume = () => {
     <div className="flex items-center gap-2.5">
       <div ref={wrap} className="relative">
         <button type="button" onClick={() => setOpen((v) => !v)} aria-haspopup="listbox" aria-expanded={open} aria-label={`Format: ${fmt.label}`} className="res-format no-red">
-          {fmt.label} <Chevron open={open} />
+          {fmt.label} <span className="rf-chev"><Chevron open={open} /></span>
         </button>
         <ul role="listbox" aria-label="Format" className={`res-menu ${open ? "is-open" : ""}`}>
           {FORMATS.map((f) => (
