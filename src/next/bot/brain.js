@@ -1,6 +1,6 @@
 // The bot's brain. Everything it knows comes from the same data files the site renders, so its
 // answers stay in sync with the case studies. Two modes:
-//   local:  a small intent matcher over that data. Instant, free, works on GitHub Pages.
+//   local:  a small intent matcher over that data. Instant, free, works on any static host.
 //   remote: if VITE_BOT_URL is set, questions go to a tiny proxy (see bot-worker/) that asks an
 //           LLM with the same knowledge as context. Falls back to local if it fails.
 // Voice: sweet and gentle. Most answers have a few wordings so it never sounds canned, and each

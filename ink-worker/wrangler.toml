@@ -8,5 +8,5 @@ compatibility_date = "2026-11-01"
 kv_namespaces = [{ binding = "INK", id = "PASTE_THE_KV_ID_HERE" }]
 
 [vars]
-ALLOWED_ORIGINS = "https://rjoshi141.github.io,http://localhost:5173"
+ALLOWED_ORIGINS = "https://ritikajoshi.vercel.app,http://localhost:5173"
 PER_DAY = "8"

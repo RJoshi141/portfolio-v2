@@ -2,7 +2,7 @@
   <img src="docs/me.png" alt="Ritika Joshi" width="96" />
   <h1>Ritika's Portfolio</h1>
   <p>My personal site: case studies, a resume, and a few small games. Custom built, no templates.</p>
-  <a href="https://rjoshi141.github.io/portfolio-v2/">rjoshi141.github.io/portfolio-v2</a>
+  <a href="https://ritikajoshi.vercel.app/">ritikajoshi.vercel.app</a>
 </div>
 
 <br />
@@ -16,7 +16,7 @@
 
 ## Stack
 
-React 19, Vite, Tailwind CSS, GSAP + Lenis for motion, and React Three Fiber for Pip, the little 3D bot that answers questions about me. Two optional Cloudflare Workers live in `bot-worker/` and `ink-worker/`. Deployed to GitHub Pages.
+React 19, Vite, Tailwind CSS, GSAP + Lenis for motion, and React Three Fiber for Pip, the little 3D bot that answers questions about me. Two optional Cloudflare Workers live in `bot-worker/` and `ink-worker/`. Hosted on Vercel.
 
 ## Run it
 
@@ -24,7 +24,6 @@ React 19, Vite, Tailwind CSS, GSAP + Lenis for motion, and React Three Fiber for
 npm install
 npm run dev      # local dev server
 npm run build    # production build
-npm run deploy   # build and publish to GitHub Pages
 ```
 
 Optional settings go in `.env.local`: `VITE_BOT_URL` (Pip answers with Claude), `VITE_INK_URL` (the Ink Drops wall) and `VITE_FORM_ENDPOINT` (the Contact form).
