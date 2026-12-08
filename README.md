@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="public/logo.png" alt="Logo" width="80" />
+  <img src="docs/me.png" alt="Ritika Joshi" width="96" />
   <h1>Ritika's Portfolio</h1>
   <p>My personal site: case studies, a resume, and a few small games. Custom built, no templates.</p>
   <a href="https://rjoshi141.github.io/portfolio-v2/">rjoshi141.github.io/portfolio-v2</a>
