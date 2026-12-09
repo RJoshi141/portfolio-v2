@@ -388,7 +388,7 @@ export default function About() {
 
         {/* the statement: who, in three lines, with the places linked */}
         <section className="home-lead">
-          <p data-words><Words>Everyone tells stories. I tell mine with products.</Words></p>
+          <p data-words><Words>I build products with care and intention, always starting from the people who'll use them.</Words></p>
           <p data-words><Words>I'm the founding product engineer at <PeekLink href="https://app.joydrop.me/joydrop-moments" shot={joyShot}>Joydrop</PeekLink>, building the app across web and iOS.</Words></p>
           <button type="button" data-blur data-delay="0.4" onClick={() => setMore((v) => !v)} aria-expanded={more} className="home-more no-red">
             {more ? "Less" : "More about me"}
@@ -396,10 +396,10 @@ export default function About() {
           </button>
           <div className={`home-story ${more ? "is-open" : ""}`} inert={!more}>
             <div>
-              <p>I grew up surrounded by stories: comics, movies, songs, even the lessons in a textbook. Then an intro to VFX class showed me how they're made, frame by frame, and I fell for the process as much as the result.</p>
-              <p>I love making things. Technology is the most powerful way I've found to do it, especially when what I make serves something bigger and makes someone's day a little easier. It's how I try to approach most things in life.</p>
-              <p>It's also why I'm learning French and Spanish, to understand how other cultures shape the way people experience the world.</p>
-              <p>Somewhere along the way, products became how I bring all of this together. An experience is how a product says what it means, so that's where I put my care.</p>
+              <p>Color and stories found me early: comics, pop culture, plays, even the lessons in a textbook. Somewhere in all that wonder, I started noticing the care behind them and fell for the process of creating. It's most rewarding when it makes someone's life a little easier.</p>
+              <p>I love the problem solving behind a good experience: untangling what's confusing until it feels obvious, and having fun along the way. Every detail is a choice, and the care behind it is what people feel, even when they never see it.</p>
+              <p>Making things is fundamental to who we are. It's how we make sense of the world, and how we show up for one another.</p>
+              <p>Doing it in tech is a responsibility, because what we build reaches people we might never meet. So I strive to be intentional in my approach, and put my care into the experience.</p>
               <p className="home-story-now">Before Joydrop I studied Computer Science at the University of Cincinnati, with co-ops at Kroger, P&amp;G, BECO Ventures in Singapore and Toyota. <a href="#/resume" onClick={go("#/resume")}>Full resume</a></p>
             </div>
           </div>
