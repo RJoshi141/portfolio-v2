@@ -32,7 +32,7 @@ const useDrop = (root) => {
     const el = root.current;
     if (!el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     el.classList.add("is-armed"); // CSS holds everything in its "before" state until it's wired
-    let ctx, dead = false;
+    let ctx, ro, dead = false;
     // wait until the page has settled and the loading screen has gone, so the first things on
     // screen (the top picture, the name) play where you can see them
     const loaderGone = () => new Promise((r) => { const check = () => (document.querySelector(".pencil-loader") ? requestAnimationFrame(check) : r()); check(); });
@@ -49,20 +49,16 @@ const useDrop = (root) => {
           if (media) tl.fromTo(media, { yPercent: -18, scale: 1.04 }, { yPercent: 0, scale: 1, duration: 1.7, ease: "power3.out" }, 0.05);
         });
 
-        // every big title: the letters drop in from the top out of a mask, the middle ones first and
-        // then outward to both ends, tied to the scroll, so the word builds as you scroll and
-        // un-builds if you scroll back (after the Press Play case study)
+        // every big title comes in like the home page's intro: its words arrive out of a soft blur,
+        // faint to full, one after another (jittered a touch so it reads like ink settling), once,
+        // as it comes into view
         el.querySelectorAll("[data-letters]").forEach((h) => {
-          gsap.set(h, { visibility: "visible" });
-          // a title that's already on screen when the page opens (the About hero) plays once instead
-          if (h.dataset.letters === "play") {
-            gsap.fromTo(h.querySelectorAll(".drop-char"), { yPercent: -112 }, { yPercent: 0, duration: 1.2, ease: "power3.out", stagger: { each: 0.05, from: "center" }, delay: parseFloat(h.dataset.delay || 0) });
-            return;
-          }
-          gsap.fromTo(h.querySelectorAll(".drop-char"), { yPercent: -112 }, {
-            yPercent: 0, ease: "power2.out", stagger: { each: 0.14, from: "center" },
-            scrollTrigger: { trigger: h, start: "top 96%", end: "top 52%", scrub: 0.6 },
-          });
+          const words = h.querySelectorAll(".drop-word");
+          const delay = parseFloat(h.dataset.delay || 0);
+          // a title that's already on screen when the page opens plays straight away
+          const st = h.dataset.letters === "play" ? undefined : on(h, "top 90%");
+          words.forEach((w, i) => gsap.to(w, { opacity: 1, filter: "blur(0px)", duration: 0.9, ease: "power2.out",
+            delay: delay + i * 0.06 + Math.random() * 0.12, scrollTrigger: st }));
         });
 
         // paragraphs and statements: line by line out of a mask, with a little tilt that rights itself
@@ -84,8 +80,13 @@ const useDrop = (root) => {
         });
       }, el);
       ScrollTrigger.refresh();
+      // pictures and videos keep loading after this, and every one that lands pushes the page
+      // down; re-measure the triggers whenever the page's height changes so reveals fire on time
+      let wait;
+      ro = new ResizeObserver(() => { clearTimeout(wait); wait = setTimeout(() => ScrollTrigger.refresh(), 120); });
+      ro.observe(el);
     });
-    return () => { dead = true; ctx?.revert(); el.classList.remove("is-armed"); };
+    return () => { dead = true; ro?.disconnect(); ctx?.revert(); el.classList.remove("is-armed"); };
   }, [root]);
 };
 
@@ -224,7 +225,7 @@ const VisualBoard = ({ visual, slug }) => {
               <Phone ph={a} className="drop-visual-back" delay={0.45} tilt={-4} />
               <Phone ph={b} className="drop-visual-front" delay={0.6} tilt={4} />
             </div>
-          ) : <Phone ph={a} className="w-[13rem] md:w-[15rem]" delay={0.45} />}
+          ) : <Phone ph={a} className="w-[10.5rem] md:w-[11.5rem] shrink-0" delay={0.45} />}
         </div>
         <div className="drop-swatches">
           {visual.brand.colors.map((c, i) => (
@@ -250,7 +251,7 @@ const VisualBoard = ({ visual, slug }) => {
 // `center` centres the head, for a decision shown with a single picture
 const Decision = ({ s, dark, center, mark = "Design decision", children }) => (
   <section className={`${dark ? "drop-dark" : "drop-light"} ${center ? "drop-center" : ""} mt-32 md:mt-48`}>
-    <div className={dark ? "max-w-[64rem] mx-auto px-5 md:px-10" : ""}>
+    <div className={dark ? "max-w-[48rem] mx-auto px-5 md:px-10" : ""}>
       <Mark className={dark ? "!text-white/55" : ""}>{mark}</Mark>
       <p data-lines className={`drop-statement ${dark ? "" : "drop-statement-ink"} mt-8`}>{s.heading}</p>
       {s.decision && (
@@ -283,7 +284,7 @@ const Trio = ({ items, dark }) => (
 
 // a wide picture that drops in, with a caption under it
 const Picture = ({ src, caption, small, className = "" }) => (
-  <figure className={`mx-auto ${small ? "max-w-[34rem]" : "max-w-[64rem]"} ${className}`}>
+  <figure className={`mx-auto ${small ? "max-w-[34rem]" : "max-w-[48rem]"} ${className}`}>
     <div data-curtain className="drop-curtain drop-picture"><img data-curtain-media src={src} alt="" loading="lazy" className="block w-full h-auto" /></div>
     {caption && <figcaption data-lines className="drop-caption mt-6">{caption}</figcaption>}
   </figure>
@@ -606,7 +607,7 @@ const LayerPage = ({ p, S }) => {
       {/* privacy: one big sentence, then the facts */}
       <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Mark>Privacy</Mark>
-        <p data-lines className="drop-statement drop-statement-ink mt-8 mx-auto max-w-[52rem]">{privacy.heading}</p>
+        <p data-lines className="drop-statement drop-statement-ink mt-8 mx-auto max-w-[48rem]">{privacy.heading}</p>
         <ul className="drop-list mt-12">
           {privacy.list.map((l, i) => <li key={l} data-fall data-delay={i * 0.1}>{l}</li>)}
         </ul>
@@ -740,7 +741,7 @@ const EvenPage = ({ p, S }) => {
         <Mark>Design</Mark>
         <Letters text={sign.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{sign.body}</p>
-        <div className="mt-16 md:mt-20 grid gap-16 md:gap-24 max-w-[64rem] mx-auto">
+        <div className="mt-16 md:mt-20 grid gap-16 md:gap-24 max-w-[48rem] mx-auto">
           {sign.media.map((m) => <Screen key={m.src} m={m} />)}
         </div>
       </section>
@@ -863,7 +864,7 @@ const JoydropPage = ({ p, S }) => {
         <p data-lines className="drop-sub">{redesign.body}</p>
         <div className="drop-joyboard">
           <Wipe c={redesign.compare} stage="drop-wipe drop-joyboard-wipe" />
-          <div className="drop-swatches drop-joyboard-sw">
+          <div className="drop-swatches drop-joyboard-sw" style={{ "--n": redesign.brand.colors.length }}>
             {redesign.brand.colors.map((c, i) => (
               <div key={c.hex} data-curtain data-delay={0.1 + i * 0.06} className="drop-swatch" style={{ background: c.hex }}>
                 <span style={{ color: JOY_INK.includes(c.hex) ? "#f3f1ea" : "#141413" }}>{c.name}<br />{c.hex}</span>
@@ -900,7 +901,7 @@ const JoydropPage = ({ p, S }) => {
         <ul className="drop-list mt-10">
           {communities.list.map((l, i) => <li key={l} data-fall data-delay={i * 0.1}>{l}</li>)}
         </ul>
-        <div className="mt-16 md:mt-20 grid gap-16 md:gap-24 max-w-[64rem] mx-auto">
+        <div className="mt-16 md:mt-20 grid gap-16 md:gap-24 max-w-[48rem] mx-auto">
           {communities.media.map((m, i) => <Screen key={m.src} m={m} bare={i === 1} />)}
         </div>
       </section>
@@ -997,7 +998,7 @@ const UtterPage = ({ p, S }) => {
 
       {/* how a memo travels, on a dark band */}
       <section className="drop-dark mt-32 md:mt-48">
-        <div className="max-w-[64rem] mx-auto px-5 md:px-10">
+        <div className="max-w-[48rem] mx-auto px-5 md:px-10">
           <Mark className="!text-white/55">How it travels</Mark>
           <p data-lines className="drop-statement mt-8">Wrist to inbox</p>
           <ol className="drop-steps is-5 mt-20 md:mt-24">
@@ -1017,7 +1018,7 @@ const UtterPage = ({ p, S }) => {
         <Mark>Exploration</Mark>
         <Letters text={exploration.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{exploration.body}</p>
-        <div className="mt-16 md:mt-20 grid gap-16 md:gap-24 max-w-[64rem] mx-auto">
+        <div className="mt-16 md:mt-20 grid gap-16 md:gap-24 max-w-[48rem] mx-auto">
           {/* the sketches full width; the device board smaller, centred under it */}
           {exploration.board.clusters.map((c, i) => <Screen key={c.src} m={{ src: c.src, title: c.label }} bare className={i ? "mx-auto w-full md:w-[64%]" : ""} />)}
         </div>
@@ -1025,7 +1026,7 @@ const UtterPage = ({ p, S }) => {
 
       {/* the three calls on a dark band: the options, the sketch it came from, and why */}
       <section className="drop-dark mt-32 md:mt-48">
-        <div className="max-w-[64rem] mx-auto px-5 md:px-10">
+        <div className="max-w-[48rem] mx-auto px-5 md:px-10">
           <Mark className="!text-white/55">Design decisions</Mark>
           <p data-lines className="drop-statement mt-8">{decisions.heading}</p>
           {decisions.decisions.map((d, k) => (
@@ -1063,7 +1064,7 @@ const UtterPage = ({ p, S }) => {
         <Mark>Final app</Mark>
         <Letters text={final.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{final.body}</p>
-        <div className="mt-16 md:mt-20 grid gap-16 md:gap-20 max-w-[64rem] mx-auto">
+        <div className="mt-16 md:mt-20 grid gap-16 md:gap-20 max-w-[48rem] mx-auto">
           {final.images.map((m, i) => <Screen key={m.src} m={m} bare className={`mx-auto ${["w-full md:w-[82%]", "w-[70%] md:w-[52%]"][i]}`} />)}
         </div>
         <Screen m={{ mp4: final.video.src, caption: final.video.caption }} bare className="mt-20 md:mt-28 mx-auto w-[86%] md:w-[46%]" />
@@ -1097,7 +1098,7 @@ const CellScopePage = ({ p, S }) => {
       <Opening p={p} problem={problem} solution={solution}
         hero={<video data-curtain-media autoPlay muted loop playsInline poster={p.heroVideo.poster} className="absolute inset-0 w-full h-full object-cover"><source src={p.heroVideo.mp4} type="video/mp4" /></video>} />
       <section className="mt-16 md:mt-20 px-5 md:px-10">
-        {solution.clips.map((m) => <Screen key={m.mp4} m={m} className="max-w-[64rem] mx-auto" />)}
+        {solution.clips.map((m) => <Screen key={m.mp4} m={m} className="max-w-[48rem] mx-auto" />)}
       </section>
 
       {/* reading the wire: the decoder and its code, then the register inspector, on a dark band */}
@@ -1111,7 +1112,7 @@ const CellScopePage = ({ p, S }) => {
       <section className="mt-32 md:mt-48 px-5 md:px-10">
         <Letters text={model.heading} className="drop-head" />
         <p data-lines className="drop-sub">{model.body}</p>
-        <Steps items={model.steps} dark={false} className="mt-16 md:mt-20 max-w-[64rem] mx-auto" />
+        <Steps items={model.steps} dark={false} className="mt-16 md:mt-20 max-w-[48rem] mx-auto" />
       </section>
 
       {/* the design call, with the polling code */}
@@ -1162,7 +1163,7 @@ const LumonPage = ({ p, S }) => {
         <Mark>Inspiration</Mark>
         <Letters text={research.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{research.body}</p>
-        <div className="mt-16 md:mt-20 grid md:grid-cols-2 gap-12 md:gap-6 max-w-[64rem] mx-auto">
+        <div className="mt-16 md:mt-20 grid md:grid-cols-2 gap-12 md:gap-6 max-w-[48rem] mx-auto">
           {research.clips.map((m, i) => <Screen key={m.mp4} m={m} bare delay={i * 0.12} className={i ? "md:mt-16" : ""} />)}
         </div>
       </section>
@@ -1208,7 +1209,7 @@ const ZoomiesPage = ({ p, S }) => {
         <Letters text={sprites.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{sprites.body}</p>
         <LaptopReel frame={sprites.mac.frame} items={[{ ...sprites.mac, title: "Pixilart" }]} />
-        <div data-fall className="drop-sprites max-w-[64rem] mx-auto text-left"><Sprites still sheets={sprites.sprites} /></div>
+        <div data-fall className="drop-sprites max-w-[48rem] mx-auto text-left"><Sprites still sheets={sprites.sprites} /></div>
       </section>
 
       {/* the world: the clouds, the things on the road, and the colours, one after another */}

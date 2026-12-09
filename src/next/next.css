@@ -407,7 +407,7 @@ a.nav-btn.is-on, button.nav-btn.is-on { color: #fff; }
 /* laid out like a mail app: a pager for the three drafts, a big title, hairline rows for To / From /
    Subject, the message, and a footer with a note, copy and send */
 /* ---------------------------------------------------------------- contact: a hello on the left, a draft in a card on the right */
-.ct-col { max-width: 38rem; margin: 0 auto; }
+.ct-col { max-width: 48rem; margin: 0 auto; }
 
 /* Book a call: the key action, a dark card of its own (see BookCall) */
 .ct-book { position: relative; display: flex; align-items: center; gap: 18px; margin-bottom: 2.5rem; padding: 16px 16px 16px 18px;
@@ -776,9 +776,9 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 .wop-badge:hover, .wop-badge:focus-visible { transform: rotate(0deg) translateY(-3px) scale(1.06); filter: drop-shadow(0 14px 20px rgba(20,20,19,.22)) drop-shadow(0 2px 3px rgba(20,20,19,.12)); outline: none; }
 [data-theme="dark"] .wop-badge { filter: drop-shadow(0 8px 14px rgba(0,0,0,.5)); }
 @media (min-width: 768px) { .wop-badge { width: 60px; } }
-.wop-tip { pointer-events: none; position: absolute; right: -6px; top: calc(100% + 12px); white-space: nowrap; border-radius: 10px; padding: .4rem .75rem;
+.wop-tip { pointer-events: none; position: absolute; right: -6px; bottom: calc(100% + 12px); white-space: nowrap; border-radius: 10px; padding: .4rem .75rem;
   font-size: .8rem; font-weight: 500; line-height: 1.2; color: var(--bg); background: var(--ink);
-  opacity: 0; transform: translateY(-6px) scale(.92); transform-origin: 90% 0; transition: opacity .25s, transform .35s cubic-bezier(.34,1.56,.64,1); }
+  opacity: 0; transform: translateY(6px) scale(.92); transform-origin: 90% 100%; transition: opacity .25s, transform .35s cubic-bezier(.34,1.56,.64,1); }
 .wop-badge:hover .wop-tip, .wop-badge:focus-visible .wop-tip { opacity: 1; transform: none; }
 @media (hover: none) { .wop-tip { display: none; } }
 @media (prefers-reduced-motion: reduce) { .wop-badge { transition: none; } }
@@ -810,7 +810,7 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 .case-drop .drop-link:hover { opacity: .6; }
 /* the reading column: each row is a label on the left and the words on the right, between hairlines;
    left-aligned, so long paragraphs keep a straight edge */
-.case-drop .drop-text { max-width: 52rem; margin-left: auto; margin-right: auto; padding: 0 1.25rem; text-align: left; }
+.case-drop .drop-text { max-width: 48rem; margin-left: auto; margin-right: auto; padding: 0 1.25rem; text-align: left; }
 @media (min-width: 768px) { .case-drop .drop-text { padding: 0 2.5rem; } }
 .case-drop .drop-row { display: grid; gap: 1rem; padding: 2rem 0; border-top: 1px solid var(--line); }
 .case-drop .drop-row:last-child { border-bottom: 1px solid var(--line); }
@@ -835,7 +835,7 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 .case-drop .drop-curtain { position: relative; overflow: hidden; background: var(--panel); }
 
 /* a story band: a wide picture to one side, the words beside it */
-.case-drop .drop-hero { width: min(100% , 64rem); aspect-ratio: 16 / 10; max-height: 72vh; }
+.case-drop .drop-hero { width: min(100% , 48rem); aspect-ratio: 16 / 10; max-height: 72vh; }
 /* a story band: a square picture with its phone on one side, the words on the other; the square fits
    the screen (never wider than the column, never taller than the window), so nothing is cut off */
 .case-drop .drop-band { --sq: min(88vw, 34rem); display: flex; flex-direction: column; gap: 2.5rem; align-items: center; justify-content: center; padding: 0 1.25rem; }
@@ -918,7 +918,7 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 /* before the motion is wired, everything waits in its "before" state, so nothing flashes */
 .case-drop.is-armed [data-curtain] { clip-path: inset(0% 0% 100% 0%); }
 .case-drop.is-armed [data-fall], .case-drop.is-armed [data-lines] { opacity: 0; }
-.case-drop.is-armed [data-letters] { visibility: hidden; } /* not a transform: GSAP would read it as a pixel offset and keep it */
+.case-drop.is-armed [data-letters] .drop-word { opacity: .12; filter: blur(5px); } /* the titles wait faint and blurred, like the home intro */
 
 /* Bound and the pieces its drop case study adds */
 .case-drop .drop-visual.has-two { max-width: 66rem; }
@@ -945,7 +945,7 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 .case-drop .drop-statement-sm { font-size: clamp(1.6rem, 3.6vw, 3rem); }
 
 /* Even: the inks as a strip row, and the numbers */
-.case-drop .drop-palette { max-width: 64rem; margin-left: auto; margin-right: auto; }
+.case-drop .drop-palette { max-width: 48rem; margin-left: auto; margin-right: auto; }
 .case-drop .drop-palette .drop-swatches { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); }
 .case-drop .drop-palette.is-many .drop-swatch span { font-size: .58rem; letter-spacing: .02em; }
 @media (max-width: 767px) {
@@ -967,18 +967,18 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
    arrows under it on the right; it starts in line with the page and runs off the right edge */
 .case-drop .drop-prints { margin-top: 4rem; text-align: left; }
 @media (min-width: 768px) { .case-drop .drop-prints { margin-top: 5rem; } }
-.case-drop .drop-prints-track { --edge: max(1.25rem, calc((100vw - 64rem) / 2)); display: flex; column-gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory;
+.case-drop .drop-prints-track { --edge: max(1.25rem, calc((100vw - 48rem) / 2)); display: flex; column-gap: 1.25rem; overflow-x: auto; scroll-snap-type: x mandatory;
   scroll-padding-inline: var(--edge); padding: 0 var(--edge) .5rem; margin: 0 calc(-1 * var(--px, 1.25rem)); scrollbar-width: none; overscroll-behavior-x: contain; }
 @media (min-width: 768px) { .case-drop .drop-prints-track { --px: 2.5rem; } }
 .case-drop .drop-prints-track::-webkit-scrollbar { display: none; }
 .case-drop .drop-prints-item { flex: 0 0 clamp(17rem, 52vw, 44rem); scroll-snap-align: start; }
 .case-drop .drop-prints-item .drop-caption { text-align: left; margin-left: 0; }
 .case-drop .drop-prints-item .drop-trio-title { text-align: left; }
-.case-drop .drop-prints-bar { max-width: 64rem; margin: 2.5rem auto 0; display: flex; align-items: center; justify-content: space-between; }
+.case-drop .drop-prints-bar { max-width: 48rem; margin: 2.5rem auto 0; display: flex; align-items: center; justify-content: space-between; }
 .case-drop .drop-prints-count { font: 400 .72rem/1 Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: .2em; color: var(--muted); }
 
 /* one MacBook taking turns between recordings, a two-way switch under it */
-.case-drop .drop-reel { max-width: 64rem; margin: 4rem auto 0; }
+.case-drop .drop-reel { max-width: 48rem; margin: 4rem auto 0; }
 @media (min-width: 768px) { .case-drop .drop-reel { margin-top: 5rem; } }
 .case-drop .drop-reel-stage { aspect-ratio: 16 / 10; display: grid; place-items: center; background: #dcdbd6; }
 [data-theme="dark"] .case-drop .drop-reel-stage { background: #2a2a27; }
@@ -1001,7 +1001,7 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 .case-drop .drop-joyboard-wipe { background: #F5F0E8; }
 .case-drop .drop-joyboard-sw { grid-area: auto; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; }
 .case-drop .drop-joyboard-sw .drop-swatch { min-height: 8rem; }
-.case-drop .drop-pair { max-width: 64rem; margin: 0 auto; display: grid; gap: 5rem; }
+.case-drop .drop-pair { max-width: 48rem; margin: 0 auto; display: grid; gap: 5rem; }
 @media (min-width: 768px) { .case-drop .drop-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; } .case-drop .drop-pair > :nth-child(2) { margin-top: 8rem; } }
 .case-drop .drop-pair .drop-h3 { margin-top: 2rem; font-size: clamp(1.4rem, 2.4vw, 2rem); }
 .case-drop .drop-pair-text { margin-top: 1rem; max-width: 28rem; font-size: 1rem; line-height: 1.7; color: var(--fg); }
@@ -1022,17 +1022,17 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 .case-drop .drop-code { margin: 0; overflow-x: auto; border-radius: 6px; padding: 1.1rem 1.25rem; background: #1d1d1b; color: #e8e6df;
   font: 400 .76rem/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
 .case-drop .drop-palette-tall .drop-swatch { min-height: clamp(14rem, 40vw, 24rem); }
-.case-drop .drop-shelf { max-width: 64rem; margin-left: auto; margin-right: auto; border-radius: 6px; background: #161615; }
+.case-drop .drop-shelf { max-width: 48rem; margin-left: auto; margin-right: auto; border-radius: 6px; background: #161615; }
 .case-drop .drop-sprites { margin-top: 1rem; }
 .case-drop .drop-type-sf { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, sans-serif; font-weight: 600; font-size: clamp(1.4rem, 2.4vw, 1.9rem); letter-spacing: -0.02em; }
 .case-drop .drop-type-sfmono { margin: 0; font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace; font-size: clamp(1.1rem, 1.8vw, 1.4rem); }
 
 /* ---------------------------------------------------------------- one fixed column
-   Every case study section sits in the same 64rem column with the same side margins, so the hero, the
+   Every case study section sits in the same 48rem column with the same side margins, so the hero, the
    bands, the pictures, the boards and the reading rows share one left edge and one right edge. The dark
    bands keep their full-width colour but hold their words in the same column. Headings read from the left;
    only the dark decision bands stay centred, as the page's set pieces. */
-.case-drop:not(.home) { --case-w: 64rem; --gut: 1.25rem; }
+.case-drop:not(.home) { --case-w: 48rem; --gut: 1.25rem; }
 @media (min-width: 768px) { .case-drop:not(.home) { --gut: 2.5rem; } }
 .case-drop:not(.home) > section:not(.drop-dark) { max-width: calc(var(--case-w) + 2 * var(--gut)); margin-left: auto; margin-right: auto; padding-left: var(--gut); padding-right: var(--gut); }
 .case-drop:not(.home) .drop-dark > div { max-width: calc(var(--case-w) + 2 * var(--gut)); }
@@ -1061,8 +1061,10 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 
 /* bands: the picture and the words fill the column exactly */
 .case-drop:not(.home) .drop-band { --sq: min(100vw - 2.5rem, 34rem); padding: 0; align-items: flex-start; }
-@media (min-width: 768px) { .case-drop:not(.home) .drop-band { --sq: min(40vw, 82vh, 34rem); gap: clamp(2.5rem, 5vw, 4rem); align-items: center; } }
-.case-drop:not(.home) .drop-band-copy { padding: 0; flex: 1; }
+/* in the 48rem column the picture takes a bit over half, so the words beside it get room to breathe */
+@media (min-width: 768px) { .case-drop:not(.home) .drop-band { --sq: min(40vw, 82vh, 26rem); gap: clamp(2rem, 4vw, 3rem); align-items: center; } }
+.case-drop:not(.home) .drop-band-copy { padding: 0; flex: 1; min-width: 0; max-width: none; }
+.case-drop:not(.home) .drop-band .drop-h3 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); }
 
 /* boards and carousels: the full column, the carousel no longer running off the screen edge */
 .case-drop .drop-visual, .case-drop .drop-visual.has-two, .case-drop .drop-joyboard { max-width: none; }
@@ -1088,7 +1090,7 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 .case-drop .drop-center .drop-picture ~ .drop-caption { text-align: center; margin-left: auto; }
 
 /* Home (the About route), after justinschueler.com: one narrow column of small, confident type */
-.home .home-col { max-width: 36rem; margin-left: auto; margin-right: auto; }
+.home .home-col { max-width: 48rem; margin-left: auto; margin-right: auto; }
 .home .home-lead p { font-size: clamp(1.15rem, 1.6vw, 1.3rem); font-weight: 500; line-height: 1.38; letter-spacing: -0.015em; color: var(--drop-ink); }
 .home .home-lead p + p { margin-top: .1rem; }
 .home .home-lead a { text-decoration: underline; text-decoration-style: wavy; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, var(--muted) 55%, transparent); text-underline-offset: 4px; transition: text-decoration-color .2s; }
@@ -1259,13 +1261,13 @@ html.board-open, html.board-open body { overflow: hidden; }
 .board-piles > div:hover, .board-piles > div:focus-within { z-index: 40; }
 .board-piles > div > p:first-child { overflow: hidden; text-overflow: ellipsis; }
 @media (max-width: 760px) { .board-piles { width: auto; right: 1rem; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-/* the footer: the pages' own 36rem column and type, so it reads as the end of the page rather than a
+/* the footer: the pages' own 48rem column and type, so it reads as the end of the page rather than a
    band across it. Same hairline as the home rows, same name/role pairing as the About header */
-.site-foot { max-width: 36rem; margin-left: auto; margin-right: auto; padding: 1.5rem 0 8rem; border-top: 1px solid var(--line);
+.site-foot { max-width: 48rem; margin-left: auto; margin-right: auto; padding: 1.5rem 0 8rem; border-top: 1px solid var(--line);
   font-size: .9rem; line-height: 1.35; color: var(--muted); }
 @media (min-width: 768px) { .site-foot { padding-bottom: 7rem; } }
 /* a case study runs edge to edge with no page padding, so the footer brings its own */
-.case-drop > .site-foot { max-width: calc(36rem + 2.5rem); padding-left: 1.25rem; padding-right: 1.25rem; border-top: 0; background: linear-gradient(var(--line), var(--line)) 1.25rem 0 / calc(100% - 2.5rem) 1px no-repeat; }
+.case-drop > .site-foot { max-width: calc(48rem + 2.5rem); padding-left: 1.25rem; padding-right: 1.25rem; border-top: 0; background: linear-gradient(var(--line), var(--line)) 1.25rem 0 / calc(100% - 2.5rem) 1px no-repeat; }
 .site-foot-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 .site-foot-who { display: flex; flex-direction: column; }
 .site-foot-name { font-weight: 600; color: var(--ink); }
@@ -1355,3 +1357,29 @@ a.foot-book:active { transform: scale(.94); transition-duration: .12s; }
 [data-theme="dark"] .c4 { --c4-me: #f1f0ed; --c4-board: #262624; --c4-hole: #1a1a18; }
 [data-theme="dark"] .c4-ghost { background: #f1f0ed; }
 @media (prefers-reduced-motion: reduce) { .c4-piece.is-new { animation: none; } }
+
+/* company logos sitting inline in the home page's "before Joydrop" line */
+.home .home-story a.home-logo { display: inline-block; vertical-align: middle; margin: -4px 1px 0; text-decoration: none; transition: opacity .2s; }
+.home .home-story a.home-logo:hover { opacity: .7; }
+.home .home-story a.home-logo img { display: block; width: auto; object-fit: contain; }
+
+/* palettes, re-laid for the 48rem column: the colours as one row of short chips under the work,
+   instead of tall strips squeezed in beside it */
+.case-drop .drop-swatch, .case-drop .drop-palette-tall .drop-swatch, .case-drop .drop-joyboard-sw .drop-swatch { min-height: 6rem; padding: 10px; }
+/* phones: the screens, the two type samples side by side, then the palette; every row only as tall as its content */
+.case-drop .drop-visual, .case-drop .drop-visual.has-two { grid-template-rows: auto; grid-template-areas: "phone phone" "t1 t2" "sw sw"; }
+@media (min-width: 768px) {
+  .case-drop .drop-swatch, .case-drop .drop-palette-tall .drop-swatch, .case-drop .drop-joyboard-sw .drop-swatch { min-height: 7.5rem; padding: 12px; }
+  /* visual board: the screens on the left, the two type specimens stacked on the right, the palette along the bottom */
+  .case-drop .drop-visual, .case-drop .drop-visual.has-two { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: 1fr 1fr auto;
+    grid-template-areas: "phone t1" "phone t2" "sw sw"; }
+  /* the redesign board: the before and after across the column, the palette under it */
+  .case-drop .drop-joyboard { grid-template-columns: minmax(0, 1fr); }
+}
+.case-drop .drop-visual-phone { padding: 2rem 1.25rem; }
+/* a compact board: a smaller phone sets the height, and the type samples split it between them */
+.case-drop .drop-visual-back, .case-drop .drop-visual-front { width: clamp(7.5rem, 11vw, 9.5rem); }
+.case-drop .drop-visual-front { margin-left: -2rem; margin-top: 2.5rem; }
+.case-drop .drop-visual .drop-type { gap: .75rem; padding: 14px; }
+.case-drop .drop-visual .drop-type { min-height: 0; }
+.case-drop .drop-joyboard-sw { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); grid-auto-rows: auto; }

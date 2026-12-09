@@ -40,6 +40,17 @@ import galSpeech from "../../assets/gallery/commencement.jpg";
 import galGov from "../../assets/gallery/student-gov.jpg";
 import galBadminton from "../../assets/gallery/badminton.jpg";
 import galGreek from "../../assets/gallery/greek-life.jpg";
+import logoToyota from "../../assets/toyota-logo.png";
+import logoBeco from "../../assets/beco-ventures.png";
+import logoPg from "../../assets/pg-logo.png";
+import logoKroger from "../../assets/kroger-logo.png";
+
+// the co-op companies as their logos, inline in the sentence (heights tuned so they read the same size)
+const Logo = ({ name, src, h, href }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer" aria-label={name} className="home-logo">
+    <img src={src} alt={name} className="past-logo" style={{ height: h }} />
+  </a>
+);
 const GALLERY = [
   [
     { src: galMe, caption: "Me", label: "Hi", pos: "50% 40%" },
@@ -400,7 +411,11 @@ export default function About() {
               <p>I love the problem solving behind a good experience: untangling what's confusing until it feels obvious, and having fun along the way. Every detail is a choice, and the care behind it is what people feel, even when they never see it.</p>
               <p>Making things is fundamental to who we are. It's how we make sense of the world, and how we show up for one another.</p>
               <p>Doing it in tech is a responsibility, because what we build reaches people we might never meet. So I strive to be intentional in my approach, and put my care into the experience.</p>
-              <p className="home-story-now">Before Joydrop I studied Computer Science at the University of Cincinnati, with co-ops at Kroger, P&amp;G, BECO Ventures in Singapore and Toyota. <a href="#/resume" onClick={go("#/resume")}>Full resume</a></p>
+              <p className="home-story-now">Before Joydrop I studied Computer Science at the University of Cincinnati, with co-ops at{" "}
+                <Logo name="Kroger" src={logoKroger} h={16} href="https://apps.apple.com/us/app/kroger/id403901186" />,{" "}
+                <Logo name="P&G" src={logoPg} h={20} href="https://us.pg.com/" />,{" "}
+                <Logo name="BECO Ventures" src={logoBeco} h={19} href="https://beco-ventures.com/" /> in Singapore and{" "}
+                <Logo name="Toyota" src={logoToyota} h={11} href="https://pressroom.toyota.com/facility/toyota-motor-manufacturing-kentucky/" />. <a href="#/resume" onClick={go("#/resume")}>Full resume</a></p>
             </div>
           </div>
         </section>

@@ -9,7 +9,6 @@ import { featured, selected } from "../../revamp/data/projects";
 import { CardVisual, Clip, Device, Grain, Roll, go, getSettled, usePageMotion } from "../shared";
 import { gsap } from "../motion";
 import { Footer } from "../NextApp";
-import GithubGraph from "../GithubGraph";
 import duoCardMp4 from "../../assets/case-studies/duo/duo-card.mp4";
 import duoCardPoster from "../../assets/case-studies/duo/duo-card-poster.jpg";
 import bHome from "../../assets/case-studies/bound/bound-card.jpg";
@@ -24,20 +23,7 @@ import uInbox from "../../assets/case-studies/utter/iphone-inbox.png";
 import iphone from "../../assets/case-studies/iphone-frame.png";
 import bShelves from "../../assets/case-studies/bound/shelves.jpg";
 import bWire from "../../assets/case-studies/bound/wireframes.jpg";
-import logoBme from "../../assets/bme.png";
-import logoToyota from "../../assets/toyota-logo.png";
-import logoBeco from "../../assets/beco-ventures.png";
-import logoPg from "../../assets/pg-logo.png";
-import logoKroger from "../../assets/kroger-logo.png";
 import wopBadge from "../../assets/wop-badge.svg";
-// where I've worked before, as logos (heights tuned so they read the same size)
-const PAST_LOGOS = [
-  { name: "Bright Mind Enrichment", src: logoBme, h: 28, href: "https://brightmindenrichment.org/" },
-  { name: "Toyota", src: logoToyota, h: 14, href: "https://pressroom.toyota.com/facility/toyota-motor-manufacturing-kentucky/" },
-  { name: "BECO Ventures", src: logoBeco, h: 24, href: "https://beco-ventures.com/" },
-  { name: "P&G", src: logoPg, h: 26, href: "https://us.pg.com/" },
-  { name: "Kroger", src: logoKroger, h: 20, href: "https://apps.apple.com/us/app/kroger/id403901186" },
-];
 import bLedger from "../../assets/case-studies/bound/club-ledger.jpg";
 
 // hand-picked strips where the automatic pick isn't the best look
@@ -177,7 +163,7 @@ const GridCard = ({ p, i }) => (
         <CardArt p={p} />
       </div>
     </Grain>
-    <div className="mt-3 flex items-baseline gap-2 text-[0.9rem]">
+    <div className="mt-4 flex items-baseline gap-2 text-[0.95rem]">
       <p className="group-hover:text-[var(--ink)] group-hover:font-medium transition-colors">{p.name}</p>
       <span className="text-[var(--line)]">/</span>
       <p className="text-[var(--muted)] truncate">{kind(p)}</p>
@@ -224,56 +210,35 @@ export default function Work() {
   // the cards are simply there with the page (no staggered rise)
 
   return (
-    <main ref={root} className="px-5 md:px-10 pt-[8.05rem] md:pt-[10.05rem]">
-      {/* after rachelchen.tech: one line about me in a big serif, where I am now and where I've been,
-          then the work */}
-      {/* the same narrow column as the home page */}
-      <div className="max-w-[36rem] mx-auto">
-      <div className="mt-10 md:mt-14 grid grid-cols-[minmax(0,1fr)_auto] gap-x-8 gap-y-6 text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
-        <div>
-          <p className="text-[var(--muted)]">Currently</p>
-          <p className="mt-1.5">Founding product engineer @ Joydrop in San Francisco</p>
-        </div>
-        <div className="col-span-2">
-          <p className="text-[var(--muted)]">Previously</p>
-          {/* the companies as their logos, all set to the same height */}
-          <ul className="mt-2.5 flex flex-wrap items-center gap-x-5 gap-y-3">
-            {PAST_LOGOS.map((c) => (
-              <li key={c.name}>
-                <a href={c.href} target="_blank" rel="noopener noreferrer" aria-label={c.name} className="block transition-opacity hover:opacity-70">
-                  <img src={c.src} alt={c.name} className="past-logo w-auto object-contain" style={{ height: c.h }} />
-                </a>
-              </li>
+    <main ref={root} className="px-5 md:px-10 pt-[7.5rem] md:pt-[10rem]">
+      {/* the site's shared column (home, resume and contact use the same width) */}
+      <div className="max-w-[48rem] mx-auto">
+        {/* the title on the left (styled like the Resume page's), and the Wall of Portfolios badge
+            pinned on the right like a sticker on a board: tilted a little, it straightens and lifts
+            when you point at it. Raised above the cards so its tooltip isn't hidden under them. */}
+        <header className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-4 pb-12 md:pb-14">
+          <div>
+            <h1 className="res-title">Works</h1>
+          </div>
+          <a href="https://www.wallofportfolios.in/portfolios/ritika-joshi/" target="_blank" rel="noopener noreferrer"
+            className="wop-badge" aria-label="Featured on Wall of Portfolios, 2026">
+            <img src={wopBadge} alt="Featured on Wall of Portfolios, 2026 badge" width="52" height="96" draggable={false} />
+            {/* a label above it on hover, in the dock's tooltip style */}
+            <span aria-hidden className="wop-tip">Featured on Wall of Portfolios</span>
+          </a>
+        </header>
+        {/* the work, as a grid only */}
+        <div ref={items}>
+          {/* two columns that stack independently, so tall and wide cards stagger (after rachelchen.tech) */}
+          <div className="sm:hidden space-y-10">{ordered.map((p, i) => <GridCard key={p.slug} p={p} i={i} />)}</div>
+          <div className="hidden sm:grid grid-cols-2 gap-x-4 md:gap-x-6 items-start">
+            {[0, 1].map((col) => (
+              <div key={col} className="space-y-10 md:space-y-14">
+                {ordered.map((p, i) => ((LEFT.includes(p.slug) ? 0 : 1) === col ? <GridCard key={p.slug} p={p} i={i} /> : null))}
+              </div>
             ))}
-          </ul>
+          </div>
         </div>
-        {/* the Wall of Portfolios badge, pinned at the end of the row like a sticker on a board:
-            tilted a little, it straightens and lifts when you point at it */}
-        <a href="https://www.wallofportfolios.in/portfolios/ritika-joshi/" target="_blank" rel="noopener noreferrer"
-          className="wop-badge row-start-1 col-start-2 justify-self-end self-start"
-          aria-label="Featured on Wall of Portfolios, 2026">
-          <img src={wopBadge} alt="Featured on Wall of Portfolios, 2026 badge" width="52" height="96" draggable={false} />
-          {/* a label under it on hover, in the dock's tooltip style */}
-          <span aria-hidden className="wop-tip">Featured on Wall of Portfolios</span>
-        </a>
-      </div>
-      {/* the work, as a grid only */}
-      <div ref={items} className="mt-14 md:mt-20">
-        {/* two columns that stack independently, so tall and wide cards stagger (after rachelchen.tech) */}
-        <div className="sm:hidden space-y-10">{ordered.map((p, i) => <GridCard key={p.slug} p={p} i={i} />)}</div>
-        <div className="hidden sm:grid grid-cols-2 gap-x-4 md:gap-x-5 items-start">
-          {[0, 1].map((col) => (
-            <div key={col} className="space-y-10 md:space-y-12">
-              {ordered.map((p, i) => ((LEFT.includes(p.slug) ? 0 : 1) === col ? <GridCard key={p.slug} p={p} i={i} /> : null))}
-            </div>
-          ))}
-        </div>
-      </div>
-      {/* the last year on GitHub, in greys: the everyday building behind the projects, closing the page */}
-      <div className="mt-20 md:mt-28 text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
-        <p className="text-[var(--muted)] mb-3">On GitHub</p>
-        <GithubGraph />
-      </div>
       <Footer />
       </div>
     </main>

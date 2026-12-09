@@ -104,7 +104,7 @@ const Gallery = ({ items, lightArt }) => {
 };
 
 // ---------------------------------------------------------------- hero media, centered and modest
-const HERO_WIDTH = { utter: "w-full md:max-w-[52rem]", bound: "w-full md:w-[80%]", joydrop: "w-full md:w-[80%]", layer: "w-full md:max-w-[52rem]" };
+const HERO_WIDTH = { utter: "w-full md:max-w-[48rem]", bound: "w-full md:w-[80%]", joydrop: "w-full md:w-[80%]", layer: "w-full md:max-w-[48rem]" };
 const Hero = ({ p, clip = true, top = false }) => {
   let inner;
   if (p.heroVideo) inner = <video autoPlay muted loop playsInline poster={p.heroVideo.poster} src={p.heroVideo.mp4} className="w-full h-auto" />;
@@ -116,7 +116,7 @@ const Hero = ({ p, clip = true, top = false }) => {
     inner = isVideo(src) ? <video autoPlay muted loop playsInline src={src} className="w-full h-auto" /> : <img src={src} alt="" className="w-full h-auto" />;
   } else inner = <div className="relative aspect-[4/3] flex items-center justify-center"><CardVisual p={p} /></div>;
   // most heroes sit at about two thirds width; tall ones (Utter's watch) get less
-  const width = p.layout === "story" ? "w-full md:max-w-[52rem]" : HERO_WIDTH[p.slug] || "w-full md:w-[52%]";
+  const width = p.layout === "story" ? "w-full md:max-w-[48rem]" : HERO_WIDTH[p.slug] || "w-full md:w-[52%]";
   // grainy gradient cover when the project has one
   if (p.grain) inner = <Grain tone={p.grain} className="px-[20%] py-12 md:py-16">{inner}</Grain>;
   return <div><div data-clip={clip ? "" : undefined} className={`${top ? "" : "mt-16 md:mt-24"} mx-auto ${width}`}>{inner}</div></div>;
@@ -489,7 +489,7 @@ export const GroupChat = ({ chat, frame }) => {
             const last = !nxt || nxt.from !== m.from || !!nxt.me !== !!m.me;
             return (
               <div key={i} className={`${first || (m.me && !prev?.me) ? "mt-[0.55rem]" : "mt-[0.14rem]"}`}>
-                {first && <p className="ml-[1.6rem] md:ml-[1.9rem] mb-[0.12rem] text-[0.45rem] md:text-[0.52rem] text-black/45">{m.from}</p>}
+                {first && <p className="ml-[1.6rem] md:ml-[1.9rem] mb-[0.12rem] text-[0.45rem] md:text-[0.48rem] text-black/45">{m.from}</p>}
                 <div className={`flex items-end gap-[0.3rem] ${m.me ? "justify-end" : ""}`}>
                   {!m.me && (last ? <Avatar name={m.from} /> : <span className="w-[1.15rem] md:w-[1.4rem] shrink-0" />)}
                   <span className={`relative max-w-[74%] px-[0.6rem] py-[0.32rem] rounded-[0.95rem] ${m.me ? "text-white" : ""}`} style={{ background: m.me ? BLUE : "#E9E9EB" }}>
@@ -533,7 +533,7 @@ export const GroupChat = ({ chat, frame }) => {
               <span className="w-[1.9rem] h-[1.9rem] md:w-[2.2rem] md:h-[2.2rem] rounded-full grid grid-cols-2 overflow-hidden ring-1 ring-black/5">
                 {Object.keys(AV).slice(0, 4).map((k) => <span key={k} className="flex items-center justify-center text-[0.4rem] font-semibold text-white" style={{ background: AV[k] }}>{k[0]}</span>)}
               </span>
-              <span className="-mt-[0.3rem] px-[0.45rem] py-[0.15rem] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,.12)] text-[0.52rem] md:text-[0.6rem] font-semibold whitespace-nowrap flex items-center gap-[0.2rem]">
+              <span className="-mt-[0.3rem] px-[0.45rem] py-[0.15rem] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,.12)] text-[0.48rem] md:text-[0.6rem] font-semibold whitespace-nowrap flex items-center gap-[0.2rem]">
                 {chat.title}<svg viewBox="0 0 6 10" className="w-[3px] h-[6px]"><path d="M1 1 L5 5 L1 9" stroke="#999" strokeWidth="1.4" fill="none" /></svg>
               </span>
             </div>
@@ -542,7 +542,7 @@ export const GroupChat = ({ chat, frame }) => {
         {/* floating input: plus button and the iMessage pill */}
         <div className="absolute inset-x-0 bottom-0 px-[4%] pb-[7%] pt-[3%] flex items-center gap-[0.3rem] bg-gradient-to-t from-white via-white/90 to-white/0">
           <span className="w-[1.3rem] h-[1.3rem] shrink-0 rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,.14)] flex items-center justify-center text-[0.8rem] leading-none text-black/70">+</span>
-          <span className="flex-1 h-[1.3rem] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,.14)] px-[0.55rem] flex items-center justify-between text-[0.52rem] md:text-[0.6rem] text-black/30">
+          <span className="flex-1 h-[1.3rem] rounded-full bg-white shadow-[0_1px_4px_rgba(0,0,0,.14)] px-[0.55rem] flex items-center justify-between text-[0.48rem] md:text-[0.6rem] text-black/30">
             iMessage
             <span className="flex items-center gap-[1.5px]">{[3, 6, 4, 7, 3].map((h, k) => <span key={k} className="w-[1.5px] rounded-full bg-black/35" style={{ height: h }} />)}</span>
           </span>
@@ -957,7 +957,7 @@ export default function Case({ slug }) {
       <Hero p={p} clip={false} top />
 
       {/* then the name and the facts, quiet and left aligned in the content column */}
-      <header className="mx-auto md:max-w-[52rem] mt-12 md:mt-16">
+      <header className="mx-auto md:max-w-[48rem] mt-12 md:mt-16">
         <h1 className="text-[2rem] md:text-[2.8rem] font-medium leading-[1.1] tracking-[-0.03em]" style={{ color: "var(--ink)" }}>{p.name}</h1>
         <p className="mt-4 max-w-2xl text-[0.88rem] md:text-[0.95rem] leading-[1.65] text-[var(--muted)]">{p.summary}</p>
         <dl className="mt-8 max-w-2xl space-y-2 text-[0.85rem] md:text-[0.9rem]">
@@ -983,7 +983,7 @@ export default function Case({ slug }) {
       {p.demo?.phone && <div data-fade className="cx mx-auto mt-16 md:mt-24 max-w-5xl"><WatchDemo {...p.demo} /></div>}
 
       {story ? (
-        <div className="mt-6 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,52rem)_minmax(0,1fr)] md:gap-x-10">
+        <div className="mt-6 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,48rem)_minmax(0,1fr)] md:gap-x-10">
           <aside className="hidden md:block pl-4"><Legend sections={sections} accent={p.accent || "var(--fg)"} /></aside>
           <div data-still className="min-w-0" style={{ "--accent": p.accent }}>{sections.map((s, i) => <StoryChapter key={s.heading || s.key || i} s={s} p={p} i={i} prev={sections[i - 1]?.eyebrow} />)}</div>
         </div>
@@ -1009,7 +1009,7 @@ export default function Case({ slug }) {
 
       {/* story layout: a quiet list in the content column, small icon + name + what it did */}
       {story && p.tools?.length > 0 && (
-        <section className="pt-20 md:pt-40 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,52rem)_minmax(0,1fr)] md:gap-x-10">
+        <section className="pt-20 md:pt-40 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,48rem)_minmax(0,1fr)] md:gap-x-10">
           <div className="hidden md:block" />
           <div>
             <p className="text-[0.85rem] md:text-[0.95rem] text-[var(--muted)]">Built with</p>
@@ -1042,7 +1042,7 @@ export default function Case({ slug }) {
 
       {!story && p.tools?.length > 0 && (
         // the tools as their real icons, name underneath (story: left aligned in the content column)
-        <section data-still={story || undefined} className={story ? "pt-20 md:pt-40 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,52rem)_minmax(0,1fr)] md:gap-x-10" : center ? "pt-28 md:pt-44 text-center" : "pt-24 md:pt-36 grid md:grid-cols-12 gap-x-10 gap-y-8"}>
+        <section data-still={story || undefined} className={story ? "pt-20 md:pt-40 md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,48rem)_minmax(0,1fr)] md:gap-x-10" : center ? "pt-28 md:pt-44 text-center" : "pt-24 md:pt-36 grid md:grid-cols-12 gap-x-10 gap-y-8"}>
           {story && <div className="hidden md:block" />}
           <div className={story ? "" : "contents"}>
           <div className={story ? "" : center ? "" : "md:col-span-4"}>{story ? <p className="text-[0.85rem] md:text-[0.95rem] text-[var(--muted)]">Built with</p> : <Label>Built with</Label>}</div>

@@ -161,9 +161,9 @@ export default function Resume() {
   const root = useRef(null);
   usePageMotion(root);
   return (
-    <main ref={root} className="soft-ink px-5 md:px-10 pt-[10.55rem] md:pt-[13.35rem]">
-      {/* the same narrow column as the home page */}
-      <div className="max-w-[36rem] mx-auto text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
+    <main ref={root} className="soft-ink px-5 md:px-10 pt-[7.5rem] md:pt-[10rem]">
+      {/* the same column as the home and work pages */}
+      <div className="max-w-[48rem] mx-auto text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
         {/* the title on the left, the format menu and Download on the right */}
         <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pb-12 md:pb-14">
           <div>
