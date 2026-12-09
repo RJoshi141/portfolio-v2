@@ -117,7 +117,7 @@ const ordered = [...all].sort((a, b) => (ORDER.indexOf(a.slug) + 1 || 99) - (ORD
 // card backdrops picked by hand: Even in the app's own blue, Bound on the research chat's photo
 const CARD_BG = {
 };
-const FULLBLEED = ["even", "utter", "iphone-duo", "zoomies", "bound", "joydrop", "layer"]; // no colour panel, the content fills the card
+const FULLBLEED = ["even", "utter", "iphone-duo", "zoomies", "bound", "joydrop", "layer", "lumon"]; // no colour panel, the content fills the card
 const FLOW = { layer: 1, bound: 1 }; // which of the Solution flows to show
 const appClip = (p) => {
   const sol = p.sections?.[0] || {};
@@ -134,6 +134,12 @@ export const CardArt = ({ p }) => {
   // Layer: the routine review on a phone, lying on cork and linen
   if (p.slug === "layer") return <img src={lCard} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[50%_62%]" />;
   if (p.slug === "bound") return <img src={bHome} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[52%_50%]" />;
+  // Lumon: the retro terminal booting on a pale desk, the globe drawing itself on its screen
+  if (p.slug === "lumon" && p.terminal) return (
+    <div className="lumon-desk absolute inset-0 grid place-items-center">
+      <img src={p.terminal} alt="" loading="lazy" className="w-[74%] h-auto drop-shadow-[0_18px_24px_rgba(20,30,40,0.2)]" />
+    </div>
+  );
   // Zoomies: the pixel dog's run cycle, on the game's own flat sky
   if (p.slug === "zoomies") return (
     <div className="absolute inset-0 flex items-center justify-center" style={{ background: "#87CFFA" }}>

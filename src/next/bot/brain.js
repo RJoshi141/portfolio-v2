@@ -107,7 +107,7 @@ const WHAT = {
   cellscope: "It reads a battery's gas-gauge chip over SMBus, stores every reading in Postgres and charts it live.",
   "iphone-duo": "You can drag it open, stop it halfway and watch the screens wake up as the hinge moves.",
   zoomies: "It's a retro endless runner where a dog dodges logs and collects bones.",
-  lumon: "Numbers drift and swell under your cursor, bins fill up, and it's all plain HTML, CSS and JavaScript.",
+  lumon: "A playable refinement terminal: sort the scary numbers into the bins, earn a Waffle Party, and every sound is made in the browser.",
 };
 const reactTo = (p) => (REACT[p.slug] ? pick(REACT[p.slug]) : pick(OPENERS)(p));
 const OPENERS = [(p) => `Ah, ${p.name}.`, (p) => `${p.name}, good choice.`, (p) => `Ooh, ${p.name}.`, (p) => `Let me tell you about ${p.name}.`];

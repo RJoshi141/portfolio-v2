@@ -91,12 +91,19 @@ import evenBgHill from "../../assets/case-studies/even/bg-hill.jpg"; // a street
 import evenBgStreet from "../../assets/case-studies/even/bg-street.jpg"; // a steep block of bay windows
 import utterHeroMp4 from "../../assets/case-studies/utter/hero-watch-3.mp4";
 import utterHeroWrist from "../../assets/case-studies/utter/hero-wrist.jpg"; // the welcome screen on a wrist
-import lumonHeroMp4 from "../../assets/case-studies/lumon/hero-imac.mp4";
-import lumonHeroPoster from "../../assets/case-studies/lumon/hero-imac-poster.jpg";
-import lumonDemoMp4 from "../../assets/case-studies/lumon/demo.mp4";
-import lumonDemoPoster from "../../assets/case-studies/lumon/demo-poster.jpg";
-import lumonReportsMp4 from "../../assets/case-studies/lumon/reports.mp4";
-import lumonReportsPoster from "../../assets/case-studies/lumon/reports-poster.jpg";
+import lumonTerminal from "../../assets/case-studies/lumon/terminal.webp";
+import lumonRefiningMp4 from "../../assets/case-studies/lumon/refining.mp4";
+import lumonRefiningPoster from "../../assets/case-studies/lumon/refining-poster.jpg";
+import lumonCompleteMp4 from "../../assets/case-studies/lumon/complete.mp4";
+import lumonCompletePoster from "../../assets/case-studies/lumon/complete-poster.jpg";
+import lumonMdeMp4 from "../../assets/case-studies/lumon/mde.mp4";
+import lumonMdePoster from "../../assets/case-studies/lumon/mde-poster.jpg";
+import lumonPersonnelMp4 from "../../assets/case-studies/lumon/personnel.mp4";
+import lumonPersonnelPoster from "../../assets/case-studies/lumon/personnel-poster.jpg";
+import lumonOvertimeMp4 from "../../assets/case-studies/lumon/overtime.mp4";
+import lumonOvertimePoster from "../../assets/case-studies/lumon/overtime-poster.jpg";
+import lumonWaffleMp4 from "../../assets/case-studies/lumon/waffle.mp4";
+import lumonWafflePoster from "../../assets/case-studies/lumon/waffle-poster.jpg";
 import lumonShowScreenMp4 from "../../assets/case-studies/lumon/show-screen.mp4";
 import lumonShowScreenPoster from "../../assets/case-studies/lumon/show-screen-poster.jpg";
 import lumonShowUiMp4 from "../../assets/case-studies/lumon/show-interface.mp4";
@@ -197,7 +204,6 @@ import cinemateFrame from "../../assets/project-frames/cinemate-ipad.png";
 import harmoniFrame from "../../assets/project-frames/harmoni-frames.png";
 import portfolioFrame from "../../assets/project-frames/potfolio-frames.png";
 import rubiksFrame from "../../assets/project-frames/rubiks-mac.png";
-import lumonFrame from "../../assets/project-frames/lumon-imac.png";
 import cellscopeHeroMp4 from "../../assets/case-studies/cellscope/hero-macbook-2.mp4";
 import cellscopeHeroPoster from "../../assets/case-studies/cellscope/hero-macbook-2-poster.jpg";
 import cellscopeCardMp4 from "../../assets/case-studies/cellscope/card.mp4";
@@ -1496,70 +1502,87 @@ let jumpGroup = SKAction.group([jumpAnimation, .sequence([moveUp, moveDown])])`,
     slug: "lumon",
     name: "Lumon Interface",
     drop: true, // the drop-style case study (CaseDrop.jsx)
-    tagline: "Severance terminal recreation",
+    tagline: "Find the scary numbers",
     tags: ["HTML", "CSS", "JavaScript"],
-    frame: lumonFrame,
+    frame: lumonTerminal, // any fallback preview shows the terminal too
     tint: "#0f1517",
     stars: 14, // GitHub stars as of Oct 2026; the badge refreshes live
     github: "https://github.com/RJoshi141/lumon",
     site: "https://lumon-interface.vercel.app/index.html",
     siteLabel: "lumon-interface.vercel.app",
-    // the site playing on an iMac, at its own shape
-    heroVideo: { mp4: lumonHeroMp4, poster: lumonHeroPoster, fit: true, aspect: 16 / 9, width: "md:w-full" },
+    // the retro terminal on its desk, the globe drawing itself on the screen (an animated WebP with
+    // a see-through background): the case study's hero and the project's card
+    terminal: lumonTerminal,
     summary:
-      "A working recreation of the macrodata refinement terminal from Severance. Numbers drift and swell under your cursor, bins fill, and there's an employee report screen behind it. Plain HTML, CSS and JavaScript.",
+      "A playable Macrodata Refinement terminal from Severance. Find the scary numbers, sort them into the bins, and earn your way to a Waffle Party. Plain HTML, CSS and JavaScript, with every sound made in the browser.",
     role: "Solo: design, engineering",
     stack: ["HTML", "CSS", "JavaScript"],
     platform: "Web",
     year: "",
     layout: "story",
-    accent: "#2B9AB0",
+    accent: "#50C5E4",
     sections: [
       {
         eyebrow: "Solution", nav: "Solution",
-        heading: "The refinement terminal, in a browser",
-        body: "Numbers drift and swell under your cursor, bins fill, and there's an employee report screen behind it.",
+        heading: "Refinement you can actually play",
+        body: "Open a file, find the scary numbers, and sort them into the five bins until the file reaches 100%. Finish one and Kier takes flight, an incentive is awarded, and the next file is waiting.",
         clips: [
-          { mp4: lumonDemoMp4, poster: lumonDemoPoster, caption: "The boot screen into the refinement grid, the cursor magnifying numbers above the bins." },
-          { mp4: lumonReportsMp4, poster: lumonReportsPoster, caption: "Employee reports: names, tasks refined and compliance scores." },
+          { title: "Refining", mp4: lumonRefiningMp4, poster: lumonRefiningPoster, caption: "Drag a box around a cluster of scary numbers and send it to a bin. Send too many good ones and it's off to the Break Room." },
+          { title: "File complete", mp4: lumonCompleteMp4, poster: lumonCompletePoster, caption: "Each bin opens with its temper bars. Fill all five and the file reaches 100%." },
+          { title: "Music Dance Experience", mp4: lumonMdeMp4, poster: lumonMdePoster, caption: "Earn a Music Dance Experience, pick a genre, and the numbers dance to the beat while you refine." },
         ],
       },
       {
         eyebrow: "Research", nav: "Inspiration",
         heading: "Studied frame by frame",
-        body: "The show's terminals are mostly empty navy, one cyan, and numbers that feel alive. I watched the boot screen and the file screen frame by frame before writing any CSS.",
+        body: "The show's terminals are mostly empty blue, one glowing cyan, and numbers that feel alive. I watched the boot screen and the file screen frame by frame, then sampled every color from the footage.",
         clips: [
           { mp4: lumonShowScreenMp4, poster: lumonShowScreenPoster, caption: "From Severance (Apple TV+): the Lumon mark on the boot screen." },
           { mp4: lumonShowUiMp4, poster: lumonShowUiPoster, caption: "From Severance (Apple TV+): a file opening on the terminal." },
         ],
       },
       {
+        eyebrow: "Down the hall", nav: "Down the hall",
+        heading: "The rest of the floor",
+        body: "Past the terminal there's a security office console with everyone's personnel file, an employee handbook, and a Legacy Terminal with its own bead game. Plenty is hidden for fans to find.",
+        clips: [
+          { title: "Personnel files", mp4: lumonPersonnelMp4, poster: lumonPersonnelPoster, caption: "The security office console: open a file, decrypt the outie data, and jump to any employee." },
+          { title: "Overtime Contingency", mp4: lumonOvertimeMp4, poster: lumonOvertimePoster, caption: "Manage mode, the confirm list, and twenty seconds to open the circuit." },
+          { title: "Waffle Party", mp4: lumonWaffleMp4, poster: lumonWafflePoster, caption: "The highest honor a refiner can receive, held in the Perpetuity Wing." },
+        ],
+      },
+      {
         eyebrow: "Engineering", nav: "Engineering",
         heading: "Numbers that feel alive",
-        body: "No framework, about ninety lines of JavaScript.",
+        body: "No framework and no build step: plain HTML, CSS and JavaScript, about 2,700 lines across five scripts.",
         steps: [
-          { label: "Random digits", text: "Every cell gets a random number on load, so no two files look the same." },
-          { label: "Drift", text: "Some cells float up or sideways, each with its own delay and speed." },
-          { label: "Swell", text: "Cells within 100px of the cursor scale up to 2.6x, easing back by 200px." },
-          { label: "Reports", text: "A second screen renders employee reports from a small data set." },
+          { label: "Four Tempers", text: "Scary numbers gather in clusters, each moving its own way: Woe sinks, Frolic bounces, Dread trembles, Malice sits still, then jerks." },
+          { label: "Bins", text: "Drag-select a cluster and send it to a bin. Each bin needs a set amount of every temper and sends back the extra." },
+          { label: "Sound", text: "Every sound is synthesized with the Web Audio API: the office hum, ticks, chimes, the bin thump and the Music Dance Experience. No audio files." },
+          { label: "Progress", text: "Files, incentives and the trip to the Waffle Party are saved in the browser, so a shift picks up where you left it." },
         ],
       },
       {
         eyebrow: "Visual design", nav: "Visual design",
-        heading: "Two colors, two typefaces",
-        body: "Navy and phosphor cyan. Share Tech Mono for every digit, Russo One for the wordmark.",
+        heading: "Sampled from the show",
+        body: "A deep CRT blue, a near-white phosphor with a cyan glow, and one color for each of the Four Tempers. Montserrat throughout, with scanlines and a vignette over everything.",
         brand: {
           colors: [
-            { name: "Cyan", hex: "#8EE3F1" },
-            { name: "Navy", hex: "#08203A" },
-            { name: "Deep navy", hex: "#041B2D" },
+            { name: "CRT blue", hex: "#01223D" },
+            { name: "Deep", hex: "#00182D" },
+            { name: "Phosphor", hex: "#C8F4FC" },
+            { name: "Glow", hex: "#50C5E4" },
+            { name: "Woe", hex: "#7DBA67" },
+            { name: "Frolic", hex: "#E2CF58" },
+            { name: "Dread", hex: "#DA7BCB" },
+            { name: "Malice", hex: "#3B56E2" },
           ],
         },
       },
       {
         eyebrow: "What's next",
         heading: "Still to come",
-        list: ["A features dashboard linking the other screens.", "A cryptic message board and interactive tasks.", "Sound effects to match the show."],
+        list: ["A cryptic message board, the last item on the roadmap."],
       },
     ],
     tools: [

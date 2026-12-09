@@ -344,32 +344,58 @@ const Prints = ({ items, label = "palette" }) => {
 
 // one MacBook playing a recording, with a switch under it: the recordings take turns (each plays to
 // the end, then the next comes on), and picking one plays it from the start
+// every recording is stacked in the same spot and they crossfade, so switching tabs never blanks
+// the screen; the active tab's pill slides across to it, and the caption fades over
 const LaptopReel = ({ items, frame, bare }) => {
   const [on, setOn] = useState(0);
-  const vid = useRef(null);
-  useEffect(() => { const v = vid.current; if (!v) return; v.muted = true; v.currentTime = 0; v.play()?.catch(() => {}); }, [on]);
+  const vids = useRef([]);
+  const tabs = useRef([]);
+  const [pill, setPill] = useState(null);
+  useEffect(() => {
+    vids.current.forEach((v, i) => {
+      if (!v) return;
+      v.muted = true;
+      if (i === on) { v.currentTime = 0; v.play()?.catch(() => {}); }
+    });
+    // the one fading out keeps playing until it's gone, then rests
+    const t = setTimeout(() => vids.current.forEach((v, i) => i !== on && v?.pause()), 700);
+    return () => clearTimeout(t);
+  }, [on]);
+  // the pill follows the active tab (and re-measures if the row reflows)
+  useLayoutEffect(() => {
+    const measure = () => { const b = tabs.current[on]; if (b) setPill({ x: b.offsetLeft, w: b.offsetWidth }); };
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  }, [on, items.length]);
   const m = items[on];
-  // recordings that aren't the MacBook's shape play `bare`, in a plain rounded window instead
-  const video = (
-    <video ref={vid} key={m.mp4} autoPlay muted playsInline preload="auto" poster={m.poster} onEnded={() => setOn((n) => (n + 1) % items.length)} className={bare ? "block w-full h-auto" : "w-full h-full object-cover object-top"}>
-      <source src={m.mp4} type="video/mp4" />
-    </video>
+  const stack = (
+    <div className={`drop-reel-stack ${bare ? "" : "h-full"}`}>
+      {items.map((it, i) => (
+        <video key={it.mp4} ref={(el) => (vids.current[i] = el)} muted playsInline preload="auto" poster={it.poster}
+          onEnded={() => i === on && setOn((n) => (n + 1) % items.length)} aria-hidden={i !== on}
+          className={`drop-reel-video ${i === on ? "is-on" : ""} ${bare ? "block w-full h-auto" : "w-full h-full object-cover object-top"}`}>
+          <source src={it.mp4} type="video/mp4" />
+        </video>
+      ))}
+    </div>
   );
   return (
     <figure className="drop-reel">
       <div data-curtain className="drop-curtain drop-reel-stage">
         <div data-fall data-delay="0.35" className={`relative ${bare ? "w-[92%] md:w-[86%] drop-reel-window" : "w-[92%] md:w-[80%]"}`}>
-          {bare ? video : <Device kind="laptop" frame={frame} className="w-full">{video}</Device>}
+          {bare ? stack : <Device kind="laptop" frame={frame} className="w-full">{stack}</Device>}
         </div>
       </div>
       {items.length > 1 && <div className="drop-reel-switch" role="tablist" aria-label="Recordings">
+        {pill && <span aria-hidden className="drop-reel-pill" style={{ width: pill.w, transform: `translateX(${pill.x - 4}px)` }} />}
         {items.map((it, i) => (
-          <button key={it.mp4} type="button" role="tab" aria-selected={i === on} onClick={() => { setOn(i); play("tap", false, 0.35); }} className={`drop-reel-tab ${i === on ? "is-on" : ""}`}>
+          <button key={it.mp4} ref={(el) => (tabs.current[i] = el)} type="button" role="tab" aria-selected={i === on} onClick={() => { if (i !== on) { setOn(i); play("tap", false, 0.35); } }} className={`drop-reel-tab ${i === on ? "is-on" : ""}`}>
             {it.title}
           </button>
         ))}
       </div>}
-      <figcaption className="drop-caption mt-5 mx-auto max-w-[30rem]">{m.caption}</figcaption>
+      <figcaption key={on} className="drop-caption drop-reel-caption mt-5 mx-auto max-w-[30rem]">{m.caption}</figcaption>
     </figure>
   );
 };
@@ -1149,13 +1175,15 @@ const CellScopePage = ({ p, S }) => {
 
 // ---------------------------------------------------------------- Lumon
 const LumonPage = ({ p, S }) => {
-  const solution = S("Solution")[0], research = S("Research")[0], engineering = S("Engineering")[0], visual = S("Visual design")[0], next = S("What's next")[0];
+  const solution = S("Solution")[0], research = S("Research")[0], hall = S("Down the hall")[0], engineering = S("Engineering")[0], visual = S("Visual design")[0], next = S("What's next")[0];
   return (
     <>
+      {/* the retro terminal on a pale desk, booting: the Lumon globe draws itself on its screen */}
       <Opening p={p} problem={null} solution={solution}
-        hero={<video data-curtain-media autoPlay muted loop playsInline poster={p.heroVideo.poster} className="absolute inset-0 w-full h-full object-cover"><source src={p.heroVideo.mp4} type="video/mp4" /></video>} />
+        hero={<div data-curtain-media className="lumon-desk absolute inset-0 grid place-items-center"><img src={p.terminal} alt="The Lumon terminal booting up, the globe drawing itself on its screen" className="w-[78%] md:w-[62%] h-auto drop-shadow-[0_30px_40px_rgba(20,30,40,0.22)]" /></div>} />
+      {/* refining, a finished file and the Music Dance Experience, one recording at a time */}
       <section className="px-5 md:px-10">
-        <LaptopReel bare items={solution.clips.map((m, i) => ({ ...m, title: ["The grid", "Reports"][i] }))} />
+        <LaptopReel bare items={solution.clips} />
       </section>
 
       {/* inspiration: two stills from the show, side by side */}
@@ -1168,6 +1196,14 @@ const LumonPage = ({ p, S }) => {
         </div>
       </section>
 
+      {/* the rest of the site: the security office, the Overtime Contingency and the Waffle Party */}
+      <section className="mt-32 md:mt-48 px-5 md:px-10">
+        <Mark>Down the hall</Mark>
+        <Letters text={hall.heading} className="drop-head mt-6" />
+        <p data-lines className="drop-sub">{hall.body}</p>
+        <div className="mt-16 md:mt-20"><LaptopReel bare items={hall.clips} /></div>
+      </section>
+
       <Decision s={engineering} dark mark="Engineering">
         <p data-lines className="mt-10 max-w-[36rem] text-white/70 leading-[1.6]">{engineering.body}</p>
         <Steps items={engineering.steps} className="mt-20 md:mt-24" />
@@ -1177,7 +1213,7 @@ const LumonPage = ({ p, S }) => {
         <Mark>Visual design</Mark>
         <Letters text={visual.heading} className="drop-head mt-6" />
         <p data-lines className="drop-sub">{visual.body}</p>
-        <Palette colors={visual.brand.colors} light={["#8EE3F1"]} className="drop-palette-tall" />
+        <Palette colors={visual.brand.colors} />
       </section>
 
       <Closing p={p} next={next} className="mt-28 md:mt-40" />

@@ -982,10 +982,20 @@ button.res-opt:hover, .res-opt:focus-visible { background: #f2f2f0; color: #1414
 @media (min-width: 768px) { .case-drop .drop-reel { margin-top: 5rem; } }
 .case-drop .drop-reel-stage { aspect-ratio: 16 / 10; display: grid; place-items: center; background: #dcdbd6; }
 [data-theme="dark"] .case-drop .drop-reel-stage { background: #2a2a27; }
-.case-drop .drop-reel-switch { margin: 2rem auto 0; display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); }
-.case-drop .drop-reel-tab { height: 36px; padding: 0 16px; border-radius: 999px; font: 400 .72rem/1 Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); transition: background-color .25s, color .25s; }
+.case-drop .drop-reel-switch { position: relative; margin: 2rem auto 0; display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: var(--panel); }
+/* the dark pill behind the active tab, gliding from one tab to the next */
+.case-drop .drop-reel-pill { position: absolute; top: 4px; bottom: 4px; left: 4px; border-radius: 999px; background: var(--drop-ink);
+  transition: transform .5s cubic-bezier(.65,0,.35,1), width .5s cubic-bezier(.65,0,.35,1); }
+.case-drop .drop-reel-tab { position: relative; z-index: 1; height: 36px; padding: 0 16px; border-radius: 999px; font: 400 .72rem/1 Inter, ui-sans-serif, system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); transition: color .4s ease; }
 .case-drop .drop-reel-tab:hover { color: var(--drop-ink); }
-.case-drop .drop-reel-tab.is-on { background: var(--drop-ink); color: var(--bg); }
+.case-drop .drop-reel-tab.is-on { color: var(--bg); }
+/* the recordings sit in one grid cell and crossfade */
+.case-drop .drop-reel-stack { display: grid; }
+.case-drop .drop-reel-stack > .drop-reel-video { grid-area: 1 / 1; align-self: center; opacity: 0; transition: opacity .65s ease; }
+.case-drop .drop-reel-stack > .drop-reel-video.is-on { opacity: 1; }
+.case-drop .drop-reel-caption { animation: reel-caption .6s ease both; }
+@keyframes reel-caption { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .case-drop .drop-reel-pill, .case-drop .drop-reel-stack > .drop-reel-video { transition: none; } .case-drop .drop-reel-caption { animation: none; } }
 
 /* Joydrop: the team line, before/after wipes, the redesign board, the pair of wipes, a bare web window */
 .case-drop .drop-team { font-size: .9rem; line-height: 1.6; color: var(--muted); }
@@ -1383,3 +1393,7 @@ a.foot-book:active { transform: scale(.94); transition-duration: .12s; }
 .case-drop .drop-visual .drop-type { gap: .75rem; padding: 14px; }
 .case-drop .drop-visual .drop-type { min-height: 0; }
 .case-drop .drop-joyboard-sw { grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); grid-auto-rows: auto; }
+
+/* Lumon's terminal sits on a pale desk, like the project's README */
+.lumon-desk { background: radial-gradient(120% 90% at 50% 35%, #F7F6F3 0%, #ECEBE6 60%, #E1DFD9 100%); }
+[data-theme="dark"] .lumon-desk { background: radial-gradient(120% 90% at 50% 35%, #34332F 0%, #2A2926 60%, #22211F 100%); }
