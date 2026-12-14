@@ -1,15 +1,19 @@
-// Contact: one centred column. A big Book a call button (the thing I most want people to do), then an email already half written, in a card: pick a reason (hiring, a project,
-// just saying hi) and the draft types itself in; edit any of it and send. The To line copies my address.
+// Contact, laid out like the case studies (after motherdesign.com): "Let's talk." at 60px, then three
+// sections on hairlines. Book a call (the thing I most want people to do); Write, an email already half
+// written: pick a reason (hiring, a project, just saying hi) and the draft types itself in, edit any of it
+// and send, the To line copies my address; and Elsewhere, my links at 60px.
 // Sending: posts to VITE_FORM_ENDPOINT (Formspree / Web3Forms) when it's set; otherwise the visitor's mail
 // app opens with the draft filled in. ⌘/Ctrl + Enter sends. Edits stay put while you switch reasons.
 // The reason lives in the URL (#/contact/hiring), so a link can send recruiters straight to it.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { usePageMotion } from "../shared";
-import { Footer } from "../NextApp";
+import { Grid, at as col, Section, PageFoot } from "../mother";
 import { CALENDLY, socials } from "../../revamp/data/content";
 import { openBooking } from "../openBooking";
 import { play } from "../sound";
 
+// email first, then the rest of my links
+const LINKS = [...socials].sort((a, b) => (a.label === "Email" ? -1 : b.label === "Email" ? 1 : 0));
 const EMAIL = (socials.find((s) => s.label === "Email")?.href || "").replace("mailto:", "");
 const ENDPOINT = import.meta.env.VITE_FORM_ENDPOINT;
 const MAC = typeof navigator !== "undefined" && /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
@@ -242,14 +246,34 @@ export default function Contact({ slug }) {
   const setAt = (i) => { setAtRaw(i); history.replaceState(null, "", `#/contact/${DRAFTS[i].id}`); };
 
   return (
-    <main ref={root} className="ct px-5 md:px-10 pt-[7.5rem] md:pt-[10rem]">
-      {/* one column, top to bottom: book a call, then the draft */}
-      <div className="ct-col">
-        <BookCall />
-        <h1 className="sr-only">Contact Ritika</h1>
-        <Compose at={at} setAt={setAt} />
-      </div>
-      <Footer />
+    <main ref={root} className="case-mother ct mc">
+      <Grid className="mc-head">
+        <h1 data-fade className="m-xl" style={col("1 / span 8")}>Let's talk.</h1>
+        <p data-fade className="m-xl m-grey" style={col("1 / span 8")}>Book a call, or write. The email is already half written.</p>
+      </Grid>
+
+      <Section title="Book a call" col="4 / span 6">
+        <div data-fade><BookCall /></div>
+      </Section>
+
+      <Section title="Write" col="4 / span 6">
+        <div data-fade><Compose at={at} setAt={setAt} /></div>
+      </Section>
+
+      {/* my links, large, after Mother's contact page */}
+      <Section title="Elsewhere">
+        <ul className="mc-links">
+          {LINKS.map((s) => (
+            <li key={s.label} data-fade>
+              <a href={s.href} target={s.label === "Email" ? undefined : "_blank"} rel="noopener noreferrer" className="m-xl mc-link no-red">
+                {s.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <PageFoot />
     </main>
   );
 }

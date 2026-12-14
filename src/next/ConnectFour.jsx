@@ -123,8 +123,10 @@ export default function ConnectFour() {
     : turn === ME ? "Your move. Drop a piece in any column." : "Pip is thinking…";
 
   return (
-    <div className="game-box flex flex-col items-center text-center" style={{ background: "transparent", padding: "8px 0 0" }}>  {/* no grey panel: the board sits on the page */}
-      <div className="c4" style={{ width: "min(100%, 22rem)" }} onPointerLeave={() => setHover(-1)} role="grid" aria-label="Connect four board">
+    // laid out across the home page's grid: the board on the left, the score at 60px on the right with
+    // whose move it is and the reset under it
+    <div className="c4-split">
+      <div className="c4" onPointerLeave={() => setHover(-1)} role="grid" aria-label="Connect four board">
         {/* your next piece, waiting above the column you're pointing at */}
         <div className="c4-ghosts" aria-hidden style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, padding: "0 10px 8px" }}>
           {Array.from({ length: COLS }, (_, c) => (
@@ -148,13 +150,13 @@ export default function ConnectFour() {
           ))}
         </div>
       </div>
-      <div className="mt-6 w-full max-w-[18rem]">
-        <div className="flex items-center justify-between text-[0.8rem] text-[var(--muted)]">
-          <span className="flex items-center gap-2"><i className="c4-chip is-me" style={{ display: "inline-block", width: 10, height: 10, borderRadius: 999, background: "var(--c4-me, #141413)" }} /> You {score.me}</span>
-          <span className="flex items-center gap-2">{score.pip} Pip <i className="c4-chip is-pip" style={{ display: "inline-block", width: 10, height: 10, borderRadius: 999, background: PINK }} /></span>
-        </div>
-        <p className="mt-4 text-[1rem] leading-snug text-[var(--ink)] min-h-[2.6em]" aria-live="polite">{msg}</p>
-        <div className="mt-3 flex justify-center">
+      <div className="c4-side">
+        <p className="c4-score m-xl" aria-label={`You ${score.me}, Pip ${score.pip}`}>
+          <span className="c4-score-row"><i className="c4-chip is-me" style={{ background: "var(--c4-me, #141413)" }} />You {score.me}</span>
+          <span className="c4-score-row m-grey"><i className="c4-chip is-pip" style={{ background: PINK }} />Pip {score.pip}</span>
+        </p>
+        <p className="c4-msg" aria-live="polite">{msg}</p>
+        <div className="c4-actions">
           {over
             ? <button type="button" onClick={restart} className="res-download no-red">Play again</button>
             : <button type="button" onClick={restart} className="res-format no-red">Reset</button>}

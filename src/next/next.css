@@ -1967,3 +1967,84 @@ a.foot-book:active { transform: scale(.94); transition-duration: .12s; }
   .case-mother .ly-pal-fig { display: flex; flex-direction: column; }
   .case-mother .ly-pal-fig .jd-palette { flex: 1; aspect-ratio: auto; }
 }
+
+/* ================================================================ home, contact and resume, Mother version
+   The same grid and two type sizes as the case studies (mother.jsx holds the shared pieces). */
+.case-mother .m-foot-page { margin-top: 7.5rem; border-top: 1px solid var(--ink); }
+@media (max-width: 767px) { .case-mother .m-foot-page { margin-top: 5rem; } }
+
+/* home: name and time across the top, the statement at 60px under them */
+.case-mother.mh .mh-top { padding-top: 1.25rem; align-items: start; }
+.case-mother.mh .mh-time { justify-self: end; }
+@media (max-width: 767px) { .case-mother.mh .mh-top { grid-template-columns: 1fr auto; } .case-mother.mh .mh-top > * { grid-column: auto; } }
+.case-mother.mh .mh-lead { margin-top: 7.5rem; row-gap: 0; }
+@media (max-width: 767px) { .case-mother.mh .mh-lead { margin-top: 5rem; } }
+.case-mother.mh .mh-story .home-logo { display: inline-block; vertical-align: -2px; }
+.case-mother.mh .mh-all { justify-self: end; align-self: start; }
+@media (max-width: 767px) { .case-mother.mh .mh-all { justify-self: start; } }
+.case-mother.mh .mh-work { row-gap: 3rem; }
+.case-mother.mh .mh-tile { display: block; color: inherit; text-decoration: none; }
+.case-mother.mh .mh-art { position: relative; display: block; overflow: hidden; background: var(--panel); }
+.case-mother.mh .mh-art > * { transition: transform .9s cubic-bezier(.22,1,.36,1); }
+.case-mother.mh .mh-tile:hover .mh-art > * { transform: scale(1.025); }
+.case-mother.mh .mh-tile-name { display: block; margin-top: .75rem; }
+.case-mother.mh .mh-tile-line { display: block; }
+/* writing: rows under the section's hairline */
+.case-mother.mh .mh-writing { list-style: none; margin: 0; padding: 0; }
+.case-mother.mh .mh-writing li + li { border-top: 1px solid var(--line); }
+.case-mother.mh .mh-article { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: 1.25rem; row-gap: .25rem; align-items: center; padding: 1rem 0; color: inherit; text-decoration: none; }
+.case-mother.mh .mh-writing li:first-child .mh-article { padding-top: 0; }
+.case-mother.mh .mh-article-art { grid-row: span 2; aspect-ratio: 4 / 3; overflow: hidden; background: var(--panel); }
+.case-mother.mh .mh-article-art img { width: 100%; height: 100%; object-fit: cover; transition: transform .7s cubic-bezier(.22,1,.36,1); }
+.case-mother.mh .mh-article:hover .mh-article-art img { transform: scale(1.04); }
+.case-mother.mh .mh-article-title { align-self: end; }
+.case-mother.mh .mh-article-meta { align-self: start; }
+@media (min-width: 900px) {
+  .case-mother.mh .mh-article { grid-template-columns: 7.5rem minmax(0, 1fr) auto; column-gap: 2rem; }
+  .case-mother.mh .mh-article-art { grid-row: auto; }
+  .case-mother.mh .mh-article-title, .case-mother.mh .mh-article-meta { align-self: center; }
+}
+.case-mother.mh .mh-board { font-size: 1rem; }
+/* the game across the grid: the board in five columns, the score at 60px in the four beside it */
+.case-mother.mh .mh-game { max-width: none; }
+.c4-split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem; align-items: end; }
+@media (min-width: 768px) { .c4-split { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr); column-gap: 1.25rem; } }
+.c4-split .c4 { width: 100%; max-width: 30rem; }
+.c4-side { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: .5rem; }
+.c4-score { display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+.c4-score-row { display: inline-flex; align-items: center; gap: .3em; }
+.c4-score .c4-chip { width: .32em; height: .32em; }
+.c4-msg { margin-top: 1.5rem; min-height: 2.4em; max-width: 18rem; color: var(--ink); }
+.c4-actions { margin-top: 1rem; }
+
+/* contact and resume: the 60px heading, then the sections */
+.case-mother .mc-head { padding-top: 7.5rem; row-gap: 0; }
+@media (min-width: 768px) { .case-mother .mc-head { padding-top: 10rem; } }
+.case-mother .mr-download { justify-self: end; align-self: end; }
+@media (max-width: 767px) { .case-mother .mr-download { justify-self: start; margin-top: 2rem; } }
+.case-mother .mc-links { list-style: none; margin: 0; padding: 0; }
+.case-mother .mc-link { display: inline-block; padding: .3rem 0; color: var(--ink); text-decoration: none; transition: color .25s ease; }
+.case-mother .mc-link:hover { color: var(--m-grey); }
+
+/* home, writing as posters: a thin black line around off-white paper, the cover printed grainy and
+   black and white; pointing at one brings back its colour, nothing moves */
+.case-mother.mh .mh-posters { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2.5rem 1.25rem; }
+@media (min-width: 640px) { .case-mother.mh .mh-posters { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.case-mother.mh .mh-poster { display: block; color: inherit; text-decoration: none; outline: none; }
+/* a plain black line around each poster, nothing else */
+.case-mother.mh .mh-poster-frame { position: relative; display: block; aspect-ratio: 3 / 4; border: 1px solid var(--ink); }
+.case-mother.mh .mh-poster-paper { position: relative; z-index: 1; display: flex; flex-direction: column; height: 100%; overflow: hidden; background: #efede7; }
+/* paper grain over everything printed on it */
+.case-mother.mh .mh-poster-paper::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .28; mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+.case-mother.mh .mh-poster-art { position: relative; flex: 1 1 62%; min-height: 0; overflow: hidden; }
+.case-mother.mh .mh-poster-art img { width: 100%; height: 100%; object-fit: cover; mix-blend-mode: multiply;
+  filter: grayscale(1) contrast(1.9) brightness(1.08); transition: filter .6s ease, transform .9s cubic-bezier(.22,1,.36,1); }
+.case-mother.mh .mh-poster-credits { position: relative; display: flex; flex-direction: column; gap: .35rem; padding: 7% 8% 8%; color: #141413; }
+.case-mother.mh .mh-poster-n { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .7rem; letter-spacing: 0; opacity: .6; }
+.case-mother.mh .mh-poster-title { font-family: "Times New Roman", Times, Georgia, serif; font-size: clamp(.95rem, 1.25vw, 1.2rem); line-height: 1.08; letter-spacing: -0.01em;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.case-mother.mh .mh-poster-meta { font-family: "Times New Roman", Times, Georgia, serif; font-size: .78rem; letter-spacing: 0; opacity: .7; }
+.case-mother.mh .mh-poster-read { display: block; margin-top: .75rem; }
+.case-mother.mh .mh-poster:hover .mh-poster-art img, .case-mother.mh .mh-poster:focus-visible .mh-poster-art img { filter: none; mix-blend-mode: normal; }
+@media (prefers-reduced-motion: reduce) { .case-mother.mh .mh-poster-frame, .case-mother.mh .mh-poster-art img { transition: none; } }

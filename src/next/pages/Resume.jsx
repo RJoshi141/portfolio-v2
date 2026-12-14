@@ -1,9 +1,9 @@
-// Resume, after adasilv2.framer.website/resume: a label column on the left (Education, Experience,
-// Toolbox), entries on the right. Each role is a logo tile, "Role @ Company", then dates | place,
-// with a + that opens the details. Experience comes from the same data as About.
+// Resume, laid out like the case studies (after motherdesign.com): "Resume" at 60px with the download
+// on the right, then Education, Experience and Toolbox, each on a hairline with its name in columns 1
+// to 3. Each role is a logo tile, "Role @ Company", then dates | place, with a + that opens the details.
 import { useEffect, useRef, useState } from "react";
 import { usePageMotion } from "../shared";
-import { Footer } from "../NextApp";
+import { Grid, at, Section, PageFoot } from "../mother";
 import { experience } from "../../revamp/data/content";
 import joydrop from "../../assets/joydrop.svg";
 import bme from "../../assets/bme.png";
@@ -100,14 +100,6 @@ const DownloadResume = () => {
   );
 };
 
-// one section of the page: its name on top, like the home page's sections, its content underneath
-const Row = ({ label, children }) => (
-  <section className="py-10 md:py-12 first-of-type:pt-0">
-    <h2 className="mb-6 text-[0.95rem] font-medium text-[var(--muted)]">{label}</h2>
-    <div className="min-w-0">{children}</div>
-  </section>
-);
-
 // a logo tile, square with soft corners like an app icon
 const Tile = ({ src, alt }) => (
   <span className="w-11 h-11 shrink-0 rounded-[12px] bg-white overflow-hidden flex items-center justify-center">
@@ -161,41 +153,37 @@ export default function Resume() {
   const root = useRef(null);
   usePageMotion(root);
   return (
-    <main ref={root} className="soft-ink px-5 md:px-10 pt-[7.5rem] md:pt-[10rem]">
-      {/* the same column as the home and work pages */}
-      <div className="max-w-[48rem] mx-auto text-[0.85rem] md:text-[0.9rem] leading-[1.55]">
-        {/* the title on the left, the format menu and Download on the right */}
-        <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pb-12 md:pb-14">
-          <div>
-            <h1 className="res-title">Resume</h1>
-          </div>
-          <DownloadResume />
-        </header>
+    <main ref={root} className="case-mother soft-ink mr">
+      <Grid className="mc-head">
+        <h1 data-fade className="m-xl" style={at("1 / span 7")}>Resume</h1>
+        <p data-fade className="m-xl m-grey" style={at("1 / span 7")}>Product engineer, San Francisco.</p>
+        <div data-fade className="mr-download" style={at("9 / span 4")}><DownloadResume /></div>
+      </Grid>
 
-        <Row label="Education">
-          <div>
-          <p><span className="font-medium text-[var(--ink)]">B.S. in Computer Science</span> <span className="mx-1 opacity-50">|</span> <span className="text-[var(--muted)]">May 2024</span></p>
-          <p className="mt-1 text-[var(--muted)]">University of Cincinnati</p>
-          </div>
-        </Row>
+      <Section title="Education" col="4 / span 6">
+        <div data-fade>
+          <p><span className="m-h">B.S. in Computer Science</span> <span className="mx-1 opacity-50">|</span> <span className="m-grey">May 2024</span></p>
+          <p className="mt-1 m-grey">University of Cincinnati</p>
+        </div>
+      </Section>
 
-        <Row label="Experience">
-          <ol className="space-y-11">{experience.map((e) => <Role key={e.company} e={e} />)}</ol>
-        </Row>
+      <Section title="Experience" col="4 / span 8">
+        <ol className="space-y-11">{experience.map((e) => <Role key={e.company} e={e} />)}</ol>
+      </Section>
 
-        <Row label="Toolbox">
-          <ul className="flex flex-wrap gap-2.5">
-            {TOOLS.map(([name, src]) => (
-              <li key={name} title={name}>
-                <span className="w-9 h-9 rounded-[10px] bg-white flex items-center justify-center">
-                  <img src={src} alt={name} className={`w-[60%] h-[60%] object-contain ${["Next.js"].includes(name) ? "" : ""}`} />
-                </span>
-              </li>
-            ))}
-          </ul>
-        </Row>
-      </div>
-      <Footer />
+      <Section title="Toolbox" col="4 / span 8">
+        <ul className="flex flex-wrap gap-2.5">
+          {TOOLS.map(([name, src]) => (
+            <li key={name} title={name}>
+              <span className="w-11 h-11 rounded-[12px] bg-white flex items-center justify-center">
+                <img src={src} alt={name} className="w-[60%] h-[60%] object-contain" />
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Section>
+
+      <PageFoot />
     </main>
   );
 }

@@ -1,29 +1,23 @@
-// Home (the About route, which the site opens on), after justinschueler.com: one narrow column, small
-// confident type, very little of it. A short statement with the important words linked, my story
-// folded away behind "More about me", four pieces of work as soft cards, a little writing, then
-// photos in loose columns that drift at different speeds as you scroll, and a game to end on.
-// Each section is headed in the same type as the text. One typeface, Inter, throughout.
+// Home (the About route, which the site opens on), laid out like the case studies after
+// motherdesign.com: a 12-column grid, two type sizes. My name and local time across the top, the
+// statement at 60px, then sections that each open on a hairline with the name in columns 1 to 3:
+// About, Selected work as a grid of tiles, Writing as rows, Off the clock, and a game to end on.
 import { Children, cloneElement, isValidElement, lazy, Suspense, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { featured, selected } from "../../revamp/data/projects";
 import { CardArt } from "./Work";
-import { Footer, SocialIcon } from "../NextApp";
+import { SocialIcon } from "../NextApp";
+import { Grid, at, Section, PageFoot } from "../mother";
 import { writing, socials } from "../../revamp/data/content";
 import bookCover from "../../assets/gallery/book-midnight-library.jpg";
 import { gsap as G, ScrollTrigger } from "../motion";
-import { Roll, go, useClock, getSettled } from "../shared";
+import { go, useClock, getSettled } from "../shared";
 // the game loads on its own, once you reach it
 const ConnectFour = lazy(() => import("../ConnectFour"));
 import { play } from "../sound";
 
 // one game to end on: connect four against Pip
-const Games = () => (
-  <>
-    <h2 className="home-h">A quick game</h2>
-    <Suspense fallback={<div className="game-box h-[30rem]" />}><ConnectFour /></Suspense>
-  </>
-);
-import { gsap } from "../motion";
+const Games = () => <Suspense fallback={<div className="game-box h-[30rem]" />}><ConnectFour /></Suspense>;
 
 
 // gallery: one row of photos, all the same width (each keeps its own shape)
@@ -108,25 +102,6 @@ const Pile = ({ pile }) => {
 
 
 // follows the light/dark switch so the badge lighting matches the page
-// Writing: a loose gallery of cards, like a portfolio grid. Each column a different image height
-// so it reads as a staggered wall; title underneath with the source and date in grey.
-const SHAPES = ["aspect-[16/10]", "aspect-[4/5]", "aspect-square"];
-const WritingList = () => (
-  <ul className="grid grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-10 items-start">
-    {writing.map((w, i) => (
-      <li key={w.link}>
-        <a href={w.link} target="_blank" rel="noopener noreferrer" className="group block">
-          <div className="overflow-hidden border border-[var(--line)]">
-            <img src={w.image} alt="" loading="lazy" className={`w-full ${SHAPES[i % SHAPES.length]} object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]`} />
-          </div>
-          <h3 className="mt-3 text-[0.82rem] md:text-[0.86rem] font-medium leading-[1.55]">{w.title}</h3>
-          <p className="text-[0.82rem] md:text-[0.86rem] leading-[1.55] text-[var(--muted)]">{w.where} · {w.when}</p>
-        </a>
-      </li>
-    ))}
-  </ul>
-);
-
 // splits its text into words (inside links too), so each can come in on its own
 const Words = ({ children }) => {
   let k = 0;
@@ -187,49 +162,24 @@ const useBlurIn = (root, run = 0) => {
 // a project link: its case study, or its own site for the ones that live elsewhere
 const toWork = (p) => (p.link ? { href: p.link, target: "_blank", rel: "noopener noreferrer" } : { href: `#/work/${p.slug}`, onClick: go(`#/work/${p.slug}`) });
 
-// the work as a carousel of soft cards: swipe or scroll sideways (each card snaps into place), or use
-// the arrows; the next card peeks in from the right. Joydrop, Utter, Layer and Even lead, then the rest
-// Bound closes the row. Even shows as a still, so the row stays calm.
+// the work as a grid of tiles, after Mother's home page: two wide across the top, three under them.
+// Joydrop, Utter, Layer, Even and Bound; Even shows as a still, so the grid stays calm.
 const LEAD = ["joydrop", "utter", "layer", "even", "bound"];
 const WORK = LEAD.map((slug) => [...featured, ...selected].find((p) => p.slug === slug)).filter(Boolean);
-const WorkCards = () => {
-  const track = useRef(null);
-  const [at, setAt] = useState(0), [end, setEnd] = useState(false);
-  const step = () => { const el = track.current, li = el?.children[0]; return li ? li.getBoundingClientRect().width + parseFloat(getComputedStyle(el).columnGap || 0) : 0; };
-  const onScroll = () => {
-    const el = track.current, w = step(); if (!w) return;
-    const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 4;
-    setEnd(atEnd); setAt(atEnd ? WORK.length - 1 : Math.round(el.scrollLeft / w));
-  };
-  const move = (d) => { track.current.scrollBy({ left: d * step(), behavior: "smooth" }); play("tap", false, 0.35); };
-  const arrow = (d, path, label, disabled) => (
-    <button type="button" onClick={() => move(d)} disabled={disabled} aria-label={label} className="res-format home-arrow no-red">
-      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d={path} /></svg>
-    </button>
-  );
-  return (
-    <div className="home-carousel">
-      <ul ref={track} onScroll={onScroll} className="home-track">
-        {WORK.map((p, i) => (
-          <li key={p.slug} data-blur data-delay={Math.min(i, 2) * 0.08}>
-            <a {...toWork(p)} className="home-card group">
-              <div className="home-card-art">{p.slug === "even" ? <img src={p.frame} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" /> : <CardArt p={p} />}</div>
-              <p className="home-card-name">{p.name.replace(" Case Study", "")}</p>
-              <p className="home-card-line">{p.tagline}</p>
-            </a>
-          </li>
-        ))}
-      </ul>
-      <div className="home-carousel-bar">
-        <span className="home-count">{String(at + 1).padStart(2, "0")} / {String(WORK.length).padStart(2, "0")}</span>
-        <div className="flex gap-2">
-          {arrow(-1, "M15 6l-6 6 6 6", "Previous project", at === 0)}
-          {arrow(1, "M9 6l6 6-6 6", "Next project", end)}
-        </div>
-      </div>
-    </div>
-  );
-};
+const COLS = [["1 / span 6", "4 / 3"], ["7 / span 6", "4 / 3"], ["1 / span 4", "1 / 1"], ["5 / span 4", "1 / 1"], ["9 / span 4", "1 / 1"]];
+const WorkGrid = () => (
+  <Grid className="m-gap-sm mh-work">
+    {WORK.map((p, i) => (
+      <a key={p.slug} {...toWork(p)} data-blur data-delay={(i % 3) * 0.08} className="mh-tile" style={at(COLS[i][0])}>
+        <span className="mh-art" style={{ aspectRatio: COLS[i][1] }}>
+          {p.slug === "even" ? <img src={p.frame} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" /> : <CardArt p={p} />}
+        </span>
+        <span className="mh-tile-name m-h">{p.name.replace(" Case Study", "")}</span>
+        <span className="mh-tile-line m-grey">{p.tagline}</span>
+      </a>
+    ))}
+  </Grid>
+);
 
 // Off the clock, after justinschueler.com: clicking my name opens a board on top of the page. My
 // photos as polaroid piles that fan out on hover, the book I'm reading, a clock on San Francisco time
@@ -357,7 +307,6 @@ const OffTheClock = ({ open, onClose }) => {
 // The section stays hidden until there's at least one.
 const INFLUENCES = [];
 
-const link = (href, text) => <a href={href} target="_blank" rel="noopener noreferrer">{text}</a>;
 
 // a link marked with a highlighter stroke; hovering it (or tabbing to it) pops up a little browser window
 // showing the site. The preview is a screenshot, so it opens instantly and never trips over a site that
@@ -381,101 +330,100 @@ export default function About() {
   const closeBoard = useCallback(() => setBoard(false), []);
   const openBoard = () => { setBoard(true); play("tap", false, 0.35); };
   useClock(clock);
-  const [more, setMore] = useState(false);
   return (
-    <main ref={root} className="case-drop home px-5 md:px-10 pt-14 md:pt-20">
+    <main ref={root} className="case-mother home mh">
       <h1 className="sr-only">Ritika Joshi, product engineer</h1>
-      <div className="home-col">
-        {/* the page's own header, inside the column like Justin's: who on the left, my local time
-            on the right (the site header steps aside on this page) */}
-        <header data-blur className="home-top">
-          {/* my name opens Off the clock; pointing at it brings out a little photo of me */}
-          <button type="button" onClick={openBoard} className="home-top-who no-red" aria-haspopup="dialog">
-            <span className="home-top-name">Ritika Joshi<img src={galMe} alt="" aria-hidden className="home-top-face" /></span>
-            <span className="home-top-role">Product Engineer</span>
-          </button>
-          <p className="home-top-time"><span className="home-dot" aria-hidden /><span ref={clock} /> PT</p>
-        </header>
+      {/* across the top: who on the left (my name opens Off the clock), my local time on the right */}
+      <Grid className="mh-top">
+        <button type="button" data-blur onClick={openBoard} className="home-top-who no-red" aria-haspopup="dialog" style={at("1 / span 6")}>
+          <span className="home-top-name">Ritika Joshi<img src={galMe} alt="" aria-hidden className="home-top-face" /></span>
+          <span className="home-top-role">Product Engineer</span>
+        </button>
+        <p data-blur className="home-top-time mh-time" style={at("7 / span 6")}><span className="home-dot" aria-hidden /><span ref={clock} /> PT</p>
+      </Grid>
 
-        {/* the statement: who, in three lines, with the places linked */}
-        <section className="home-lead">
-          <p data-words><Words>I build products with care and intention, always starting from the people who'll use them.</Words></p>
-          <p data-words><Words>I'm the founding product engineer at <PeekLink href="https://app.joydrop.me/joydrop-moments" shot={joyShot}>Joydrop</PeekLink>, building the app across web and iOS.</Words></p>
-          <button type="button" data-blur data-delay="0.4" onClick={() => setMore((v) => !v)} aria-expanded={more} className="home-more no-red">
-            {more ? "Less" : "More about me"}
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M6 9l6 6 6-6" /></svg>
-          </button>
-          <div className={`home-story ${more ? "is-open" : ""}`} inert={!more}>
-            <div>
-              <p>Color and stories found me early: comics, pop culture, plays, even the lessons in a textbook. Somewhere in all that wonder, I started noticing the care behind them and fell for the process of creating. It's most rewarding when it makes someone's life a little easier.</p>
-              <p>I love the problem solving behind a good experience: untangling what's confusing until it feels obvious, and having fun along the way. Every detail is a choice, and the care behind it is what people feel, even when they never see it.</p>
-              <p>Making things is fundamental to who we are. It's how we make sense of the world, and how we show up for one another.</p>
-              <p>Doing it in tech is a responsibility, because what we build reaches people we might never meet. So I strive to be intentional in my approach, and put my care into the experience.</p>
-              <p className="home-story-now">Before Joydrop I studied Computer Science at the University of Cincinnati, with co-ops at{" "}
-                <Logo name="Kroger" src={logoKroger} h={16} href="https://apps.apple.com/us/app/kroger/id403901186" />,{" "}
-                <Logo name="P&G" src={logoPg} h={20} href="https://us.pg.com/" />,{" "}
-                <Logo name="BECO Ventures" src={logoBeco} h={19} href="https://beco-ventures.com/" /> in Singapore and{" "}
-                <Logo name="Toyota" src={logoToyota} h={11} href="https://pressroom.toyota.com/facility/toyota-motor-manufacturing-kentucky/" />. <a href="#/resume" onClick={go("#/resume")}>Full resume</a></p>
-            </div>
-          </div>
-        </section>
+      {/* the statement, at 60px: what I care about, then where I am now, in grey */}
+      <Grid className="mh-lead">
+        <p data-words className="m-xl" style={at("1 / span 10")}><Words>I build products with care and intention, always starting from the people who'll use them.</Words></p>
+        <p data-words className="m-xl m-grey" style={at("1 / span 10")}><Words>I'm the founding product engineer at <PeekLink href="https://app.joydrop.me/joydrop-moments" shot={joyShot}>Joydrop</PeekLink>, building the app across web and iOS.</Words></p>
+      </Grid>
 
-        <section className="home-block">
-          <h2 data-blur className="home-h">Selected work</h2>
-          <WorkCards />
-          <a data-blur href="#/work" onClick={go("#/work")} className="home-all"><Roll>All work</Roll></a>
-        </section>
+      <Section title="About" col="4 / span 5">
+        <div data-blur className="m-body mh-story">
+          <p>Color and stories found me early: comics, pop culture, plays, even the lessons in a textbook. Somewhere in all that wonder, I started noticing the care behind them and fell for the process of creating. It's most rewarding when it makes someone's life a little easier.</p>
+          <p>I love the problem solving behind a good experience: untangling what's confusing until it feels obvious, and having fun along the way. Every detail is a choice, and the care behind it is what people feel, even when they never see it.</p>
+          <p>Making things is fundamental to who we are. It's how we make sense of the world, and how we show up for one another.</p>
+          <p>Doing it in tech is a responsibility, because what we build reaches people we might never meet. So I strive to be intentional in my approach, and put my care into the experience.</p>
+          <p className="m-grey">Before Joydrop I studied Computer Science at the University of Cincinnati, with co-ops at{" "}
+            <Logo name="Kroger" src={logoKroger} h={16} href="https://apps.apple.com/us/app/kroger/id403901186" />,{" "}
+            <Logo name="P&G" src={logoPg} h={20} href="https://us.pg.com/" />,{" "}
+            <Logo name="BECO Ventures" src={logoBeco} h={19} href="https://beco-ventures.com/" /> in Singapore and{" "}
+            <Logo name="Toyota" src={logoToyota} h={11} href="https://pressroom.toyota.com/facility/toyota-motor-manufacturing-kentucky/" />. <a href="#/resume" onClick={go("#/resume")} className="m-link">Full resume</a></p>
+        </div>
+      </Section>
 
-        {INFLUENCES.length > 0 && (
-          <section className="home-block">
-            <h2 data-blur className="home-h">What shaped me</h2>
-            <ul className="home-influences">
-              {INFLUENCES.map((f, i) => (
-                <li key={f.src} data-blur data-delay={(i % 3) * 0.08}>
-                  <img src={f.src} alt={f.title} loading="lazy" />
-                  <p className="home-card-name">{f.title}</p>
-                  {f.note && <p className="home-card-line">{f.note}</p>}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+      <section className="m-section">
+        <Grid>
+          <h2 className="m-h" style={at("1 / span 3")}>Selected work</h2>
+          <a href="#/work" onClick={go("#/work")} className="mh-all m-link" style={at("10 / span 3")}>All work</a>
+        </Grid>
+        <WorkGrid />
+      </section>
 
-        <section className="home-block">
-          <h2 data-blur className="home-h">Writing</h2>
-          <ul className="home-writing">
-            {writing.map((w) => (
-              <li key={w.link} data-blur>
-                {/* each piece with its cover, so the section reads like the work cards above */}
-                <a href={w.link} target="_blank" rel="noopener noreferrer" className="home-article">
-                  <span className="home-article-art"><img src={w.image} alt="" loading="lazy" /></span>
-                  <span className="min-w-0">
-                    <span className="home-article-title">{w.title}</span>
-                    <span className="home-article-meta">{w.where} · {w.when} · {w.read}</span>
-                  </span>
-                </a>
+      {INFLUENCES.length > 0 && (
+        <Section title="What shaped me">
+          <ul className="home-influences">
+            {INFLUENCES.map((f, i) => (
+              <li key={f.src} data-blur data-delay={(i % 3) * 0.08}>
+                <img src={f.src} alt={f.title} loading="lazy" />
+                <p className="m-h">{f.title}</p>
+                {f.note && <p className="m-grey">{f.note}</p>}
               </li>
             ))}
           </ul>
-        </section>
-      </div>
+        </Section>
+      )}
+
+      {/* writing as posters in deep frames: each cover printed grainy black and white on paper, the
+          title set under it like a film poster's credits; pointing at one brings its colour back */}
+      <Section title="Writing">
+        <ul className="mh-posters">
+          {writing.map((w, i) => (
+            <li key={w.link} data-blur data-delay={i * 0.08}>
+              <a href={w.link} target="_blank" rel="noopener noreferrer" className="mh-poster no-red">
+                <span className="mh-poster-frame">
+                  <span className="mh-poster-paper">
+                    <span className="mh-poster-art"><img src={w.image} alt="" loading="lazy" /></span>
+                    <span className="mh-poster-credits">
+                      <span className="mh-poster-n">{String(i + 1).padStart(2, "0")}</span>
+                      <span className="mh-poster-title">{w.title}</span>
+                      <span className="mh-poster-meta">{w.where} · {w.when}</span>
+                    </span>
+                  </span>
+                </span>
+                <span className="mh-poster-read m-grey">{w.read}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </Section>
 
       {/* off the clock: a way into the board, for anyone who scrolls past my name */}
-      <section className="home-block home-col">
-        <h2 data-blur className="home-h">Off the clock</h2>
-        <button type="button" data-blur onClick={openBoard} className="home-board-link no-red">
+      <Section title="Off the clock" col="4 / span 6">
+        <button type="button" data-blur onClick={openBoard} className="home-board-link mh-board no-red">
           <span className="home-board-stack" aria-hidden>
             {[GALLERY[0][1], GALLERY[0][3], GALLERY[1][0]].map((g, i) => <img key={g.src} src={g.src} alt="" style={{ "--i": i }} />)}
           </span>
           <span>Photos, what I'm reading, and the time here. <span className="home-board-open">Open</span></span>
         </button>
-      </section>
+      </Section>
 
       {/* to end on: connect four against Pip */}
-      <section className="home-block home-col">
-        <Games />
-      </section>
-      <div className="home-col"><Footer /></div>
+      <Section title="A quick game" col="4 / span 9">
+        <div data-blur className="mh-game"><Games /></div>
+      </Section>
+
+      <PageFoot />
       <OffTheClock open={board} onClose={closeBoard} />
     </main>
   );
