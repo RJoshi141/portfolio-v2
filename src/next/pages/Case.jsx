@@ -7,6 +7,7 @@ import { ArrowUpRight, Star } from "lucide-react";
 import { featured, selected, findProject } from "../../revamp/data/projects";
 import { Clip, Device, DragStrip, CardVisual, Grain, Roll, Walkthrough, go, isVideo, pad, usePageMotion } from "../shared";
 import { Footer, useLenis } from "../NextApp";
+import { CardArt, coverTone } from "./Work";
 import { play } from "../sound";
 import { EmpathyMap, ComponentBoard, BoundPieces, TILES } from "../../revamp/components/CaseExtras";
 // pieces reused from the previous site: Utter's watch-to-phone demo, Zoomies' sprite sheets and art shelf
@@ -944,6 +945,7 @@ export default function Case({ slug }) {
   if (!p) return <main className="px-5 md:px-10 pt-44"><h1 className="text-6xl">Not found</h1></main>;
   const idx = all.findIndex((x) => x.slug === p.slug);
   const rest = [...all.slice(idx + 1), ...all.slice(0, idx)];
+  const next = rest.find((q) => !q.link); // the next one with its own case page
     const flow = p.flow ? [{ heading: p.flow.heading, body: p.flow.body, steps: p.flow.steps }] : [];
   const sections = [...flow, ...p.sections];
   const center = p.layout !== "classic";
@@ -952,24 +954,20 @@ export default function Case({ slug }) {
   const Ch = center ? CenterChapter : Chapter;
 
   return (
-    <main ref={root} className="soft-ink case-ink px-5 md:px-10 pt-24 md:pt-[30vh]">
-      {/* the work first: the hero sits at the top, level with the menu */}
-      <Hero p={p} clip={false} top />
-
-      {/* then the name and the facts, quiet and left aligned in the content column */}
-      <header className="mx-auto md:max-w-[48rem] mt-12 md:mt-16">
-        <h1 className="text-[2rem] md:text-[2.8rem] font-medium leading-[1.1] tracking-[-0.03em]" style={{ color: "var(--ink)" }}>{p.name}</h1>
-        <p className="mt-4 max-w-2xl text-[0.88rem] md:text-[0.95rem] leading-[1.65] text-[var(--muted)]">{p.summary}</p>
-        <dl className="mt-8 max-w-2xl space-y-2 text-[0.85rem] md:text-[0.9rem]">
-          {[["Role", p.role], ["Platform", p.platform], ["Stack", p.stackLabel || p.stack.slice(0, 3).join(", ")]].map(([l, v]) => (
-            <div key={l} className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4">
-              <dt className="text-[var(--muted)]">{l}</dt><dd>{v}</dd>
-            </div>
+    <main ref={root} className="soft-ink case-ink px-5 md:px-10 pt-[7.5rem] md:pt-[10rem]">
+      {/* after motherdesign.com/work/m-and-s-packaging: the name huge, the one-liner as a big lead,
+          the facts in columns, then the cover running the full width of the screen */}
+      <header className="case-head">
+        <h1 className="case-title">{p.name}</h1>
+        <p className="case-lead">{p.tagline}</p>
+        <dl className="case-facts">
+          {[["Role", p.role], ["Platform", p.platform], ["Stack", p.stackLabel || p.stack?.slice(0, 3).join(", ")], ["Year", p.year]].filter(([, v]) => v).map(([l, v]) => (
+            <div key={l}><dt>{l}</dt><dd>{v}</dd></div>
           ))}
           {/* Code: the repo (with its live star count) and the live site, if there is one */}
           {(p.github || p.site) && (
-            <div className="grid grid-cols-[6rem_minmax(0,1fr)] gap-x-4">
-              <dt className="text-[var(--muted)]">Code</dt>
+            <div>
+              <dt>Code</dt>
               <dd className="flex flex-wrap items-center gap-x-4 gap-y-1">
                 {p.github && <a href={p.github} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1">GitHub <ArrowUpRight className="w-3.5 h-3.5" /></a>}
                 {p.github && p.stars != null && <Stars repo={p.github} count={p.stars} />}
@@ -979,6 +977,16 @@ export default function Case({ slug }) {
           )}
         </dl>
       </header>
+      <Grain tone={coverTone(p)} className="case-cover relative overflow-hidden">
+        <div className={`absolute inset-0 ${p.slug === "utter" ? "scale-[1.18]" : ""}`}><CardArt p={p} /></div>
+      </Grain>
+      {/* the brief: a label on the left, the summary set large on the right */}
+      <section className="case-intro">
+        <p className="case-intro-label">Overview</p>
+        <p data-split="lines" className="case-intro-text">{p.summary}</p>
+      </section>
+      {/* the work itself, as before */}
+      <Hero p={p} clip={false} />
       {/* Utter: the watch recording handing its memo to the iPhone inbox */}
       {p.demo?.phone && <div data-fade className="cx mx-auto mt-16 md:mt-24 max-w-5xl"><WatchDemo {...p.demo} /></div>}
 
@@ -1069,6 +1077,20 @@ export default function Case({ slug }) {
           </ul>
           </div>
         </section>
+      )}
+
+      {/* next project, full width (after Mother): the label, the name and one-liner, the cover */}
+      {next && (
+        <a href={`#/work/${next.slug}`} onClick={go(`#/work/${next.slug}`)} className="case-next group">
+          <p className="case-next-label">Next project</p>
+          <div className="case-next-row">
+            <p className="case-next-name">{next.name}</p>
+            <p className="case-next-tag">{next.tagline}</p>
+          </div>
+          <Grain tone={coverTone(next)} className="case-cover case-next-cover relative overflow-hidden">
+            <div className={`absolute inset-0 ${next.slug === "utter" ? "scale-[1.18]" : ""}`}><CardArt p={next} /></div>
+          </Grain>
+        </a>
       )}
 
       <Footer />

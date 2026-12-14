@@ -31,7 +31,7 @@ import l2AddProduct from "../../assets/case-studies/layer2/add-product.jpg";
 import l2NightRoutine from "../../assets/case-studies/layer2/night-routine.jpg";
 import l2RoutineReview from "../../assets/case-studies/layer2/routine-review.jpg";
 import l2ShelfRemove from "../../assets/case-studies/layer2/shelf-remove.jpg";
-import l2Hero from "../../assets/case-studies/layer2/hero-3phones.png";
+import l2Hero from "../../assets/case-studies/layer2/layer-iphones-three.webp";
 import l2Card from "../../assets/case-studies/layer2/card-2phones.png";
 import boundHero from "../../assets/case-studies/bound/hero-2phones.png"; // start screen + shelves, two floating phones
 import boundWireframes from "../../assets/case-studies/bound/wireframes.jpg";
@@ -109,8 +109,11 @@ import lumonShowScreenPoster from "../../assets/case-studies/lumon/show-screen-p
 import lumonShowUiMp4 from "../../assets/case-studies/lumon/show-interface.mp4";
 import lumonShowUiPoster from "../../assets/case-studies/lumon/show-interface-poster.jpg";
 import utterSketchV1 from "../../assets/case-studies/utter/sketch-v1-idle.png";
+import utterSketchV1Bare from "../../assets/case-studies/utter/sketch-v1-idle-bare.png"; // the same drawing cropped above its white labels
 import utterSketchV2 from "../../assets/case-studies/utter/sketch-v2-recording.png";
+import utterSketchV2Bare from "../../assets/case-studies/utter/sketch-v2-recording-bare.png"; // the same drawing cropped above its white labels
 import utterSketchV3 from "../../assets/case-studies/utter/sketch-v3-review.png";
+import utterSketchV3Bare from "../../assets/case-studies/utter/sketch-v3-review-bare.png"; // the same drawing cropped above its white labels
 import watchUltraFrame from "../../assets/case-studies/watch-ultra-frame.png";
 import utterDemoMp4 from "../../assets/case-studies/utter/watch-demo.mp4";
 import utterDemoWebm from "../../assets/case-studies/utter/watch-demo.webm";
@@ -186,7 +189,7 @@ import joydropHomeFeed from "../../assets/case-studies/joydrop/home-after-feed.j
 import joydropHomeHighlight from "../../assets/case-studies/joydrop/home-after-highlight.jpg";
 import joydropHomeComments from "../../assets/case-studies/joydrop/home-after-comments.jpg";
 import joydropCardPhones from "../../assets/project-frames/joydrop-phones.png";
-import joydropHero from "../../assets/case-studies/joydrop/hero-3phones.png";
+import joydropHero from "../../assets/case-studies/joydrop/joydrop-iphones-three.webp";
 // blurred photo backdrops for the phone panels (Pexels)
 import joydropBgCheer from "../../assets/case-studies/joydrop/bg-cheer.jpg";
 import joydropBgCoffee from "../../assets/case-studies/joydrop/bg-coffee.jpg";
@@ -221,7 +224,8 @@ export const projects = [
     // TODO: add screenshots (image/images on any section) and fill the bracketed bits
     slug: "joydrop",
     name: "Joydrop",
-    drop: true, // the drop-style case study (CaseDrop.jsx), like Layer, Bound and Even
+    mother: true, // the Mother-style case study (CaseMother.jsx), after motherdesign.com/work/PurpleGarden
+    drop: true, // the older drop-style case study (CaseDrop.jsx), still there if mother is turned off
     featured: true,
     tags: ["iOS", "Web"],
     tint: "#1a1a1a",
@@ -413,6 +417,7 @@ export const projects = [
     slug: "utter",
     name: "Utter",
     drop: true, // the drop-style case study (CaseDrop.jsx)
+    mother: true, // laid out after motherdesign.com's case studies (CaseMother.jsx), ahead of drop
     tagline: "Voice capture for your wrist",
     featured: true,
     tags: ["watchOS", "iOS", "Swift"],
@@ -478,17 +483,19 @@ export const projects = [
         decisions: [
           {
             options: ["Tap anywhere", "Hold a button", "Hold the mic"], chose: 2,
-            sketch: { src: utterSketchV1, label: "v1 · idle screen" },
+            sketch: { src: utterSketchV1, bare: utterSketchV1Bare, label: "v1 · idle screen" },
             why: "Press to talk, let go to finish. The most natural gesture on a watch.",
           },
           {
             options: ["Timer ring", "Pulsing dot", "Waveform bars"], chose: 2,
-            sketch: { src: utterSketchV2, label: "v2 · recording state" },
+            drawn: [2, 0, 1], // the sketch draws them waveform, ring, dot (left to right)
+            sketch: { src: utterSketchV2, bare: utterSketchV2Bare, label: "v2 · recording state" },
             why: "The bars move with your voice, so you can see it hears you.",
           },
           {
             options: ["Swipe to decide", "No review", "Play, trash or send"], chose: 2,
-            sketch: { src: utterSketchV3, label: "v3 · review screen" },
+            drawn: [2, 0, 1], // the sketch draws them review buttons, swipe ("Keep it?"), sent with no review
+            sketch: { src: utterSketchV3, bare: utterSketchV3Bare, label: "v3 · review screen" },
             why: "One glance to catch a bad take before it sends.",
           },
         ],
@@ -540,6 +547,7 @@ export const projects = [
   {
     slug: "layer",
     name: "Layer",
+    mother: true, // Mother-style case study (CaseMother.jsx); drop stays as the fallback
     drop: true, // told as one continuous scroll (CaseDrop.jsx) instead of the chaptered case study
     tagline: "Ingredient-smart skincare planner",
     featured: true,
@@ -682,6 +690,7 @@ export const projects = [
   {
     slug: "bound",
     name: "Bound",
+    mother: true, // Mother-style case study (CaseMother.jsx); drop stays as the fallback
     drop: true, // the drop-style case study (CaseDrop.jsx), like Layer
     tagline: "A book club app with spoiler-safe notes",
     featured: true,
@@ -904,6 +913,7 @@ export const projects = [
   {
     slug: "even",
     name: "Even",
+    mother: true, // Mother-style case study (CaseMother.jsx); drop stays as the fallback
     drop: true, // the drop-style case study (CaseDrop.jsx), like Layer and Bound
     tagline: "Directions that know the hills",
     featured: true,
@@ -1065,6 +1075,7 @@ export const projects = [
   {
     slug: "cellscope",
     name: "CellScope",
+    mother: true, // Mother-style case study (CaseMother.jsx); drop stays as the fallback
     drop: true, // the drop-style case study (CaseDrop.jsx)
     tagline: "Live battery telemetry over SMBus",
     featured: true,
@@ -1501,6 +1512,7 @@ let jumpGroup = SKAction.group([jumpAnimation, .sequence([moveUp, moveDown])])`,
   {
     slug: "lumon",
     name: "Lumon Interface",
+    mother: true, // Mother-style case study (CaseMother.jsx); drop stays as the fallback
     drop: true, // the drop-style case study (CaseDrop.jsx)
     tagline: "Find the scary numbers",
     tags: ["HTML", "CSS", "JavaScript"],

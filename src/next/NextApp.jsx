@@ -16,6 +16,7 @@ import Contact from "./pages/Contact";
 import "../styles/themeToggle.css";
 import Case from "./pages/Case";
 import CaseDrop from "./pages/CaseDrop";
+import CaseMother from "./pages/CaseMother";
 // the little glass bot along the bottom edge; lazy, so three.js loads after the page
 const Bot = lazy(() => import("./bot/Bot"));
 import NameLoader from "./NameLoader"; // initials opening into my name as the site loads (SignatureLoader.jsx is the older one)
@@ -473,7 +474,7 @@ export default function NextApp() {
     return () => window.removeEventListener("hashchange", onHash);
   }, [lenis]);
 
-  const pageFor = ({ page, slug }) => (page === "work" && slug ? (findProject(slug)?.drop ? CaseDrop : Case) : page === "work" ? Work : page === "about" ? About : page === "resume" ? Resume : page === "contact" ? Contact : Work);
+  const pageFor = ({ page, slug }) => (page === "work" && slug ? (findProject(slug)?.mother ? CaseMother : findProject(slug)?.drop ? CaseDrop : Case) : page === "work" ? Work : page === "about" ? About : page === "resume" ? Resume : page === "contact" ? Contact : Work);
   const current = pages[pages.length - 1].route;
 
   return (

@@ -4,7 +4,7 @@
 //         except the wide screen projects that need the room.
 //   List: one tall row per project. Left half is a spec sheet (name + discipline, platform,
 //         year, [ view project ]); right half is a strip of its screens running off the edge.
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { featured, selected } from "../../revamp/data/projects";
 import { CardVisual, Clip, Device, Grain, Roll, go, getSettled, usePageMotion } from "../shared";
 import { gsap } from "../motion";
@@ -119,6 +119,8 @@ const CARD_BG = {
 };
 const FULLBLEED = ["even", "utter", "iphone-duo", "zoomies", "bound", "joydrop", "layer", "lumon"]; // no colour panel, the content fills the card
 const FLOW = { layer: 1, bound: 1 }; // which of the Solution flows to show
+// the panel behind a project's cover (none when the art fills it); the case page uses it too
+export const coverTone = (p) => FULLBLEED.includes(p.slug) ? undefined : (CARD_BG[p.slug] || appClip(p)?.tone) || p.grain || CARD_TONE[p.slug] || "neutral";
 const appClip = (p) => {
   const sol = p.sections?.[0] || {};
   if (p.slug in FLOW && sol.flows?.[FLOW[p.slug]]) { const f = sol.flows[FLOW[p.slug]]; return { kind: f.kind || "phone", frame: f.frame, mp4: f.mp4, poster: f.poster, tone: f.tone }; }
@@ -195,6 +197,100 @@ const ListRow = ({ p }) => (
   </a>
 );
 
+// The hover note (shared by both views): point at a project and it stays strong while the rest
+// fade, and a bordered, frosted note follows the cursor with the project's summary.
+const useHoverNote = () => {
+  const [on, setOn] = useState(null);
+  const note = useRef(null);
+  const at = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0, live: false });
+
+  // the note eases after the pointer instead of sticking to it, and flips left near the right edge
+  const tick = () => {
+    const a = at.current;
+    a.x += (a.tx - a.x) * 0.2;
+    a.y += (a.ty - a.y) * 0.2;
+    if (note.current) note.current.style.transform = `translate3d(${a.x}px, ${a.y}px, 0)`;
+    a.raf = Math.abs(a.tx - a.x) + Math.abs(a.ty - a.y) > 0.3 ? requestAnimationFrame(tick) : 0;
+  };
+  const place = (x, y, snap) => {
+    const a = at.current;
+    const w = note.current?.offsetWidth || 0;
+    const h = note.current?.offsetHeight || 0;
+    a.tx = x + 24 + w > window.innerWidth - 12 ? x - w - 24 : x + 24;
+    a.ty = Math.min(y + 20, window.innerHeight - h - 12);
+    if (snap || !a.live) { a.x = a.tx; a.y = a.ty; a.live = true; }
+    if (!a.raf) a.raf = requestAnimationFrame(tick);
+  };
+  useEffect(() => () => cancelAnimationFrame(at.current.raf), []);
+  const leave = () => { setOn(null); at.current.live = false; };
+
+  // spread onto each project link
+  const bind = (q) => ({
+    onPointerEnter: (e) => { setOn(q.slug); if (e.pointerType === "mouse") place(e.clientX, e.clientY); },
+    onPointerMove: (e) => e.pointerType === "mouse" && place(e.clientX, e.clientY),
+    onFocus: (e) => { const r = e.currentTarget.getBoundingClientRect(); setOn(q.slug); place(r.left + r.width * 0.5, r.top + r.height * 0.3, true); },
+    onBlur: leave,
+  });
+  const p = all.find((q) => q.slug === on);
+  const Note = (
+    <div ref={note} aria-hidden className={`work-note${p ? " is-on" : ""}`}>
+      {p && <p>{p.summary || p.tagline}</p>}
+    </div>
+  );
+  return { on, bind, leave, Note };
+};
+
+// List view (after motherdesign.com/work): the names set huge, one per line, each over a rule as
+// long as the word.
+const short = (p) => p.name.replace(/\s+Case Study$/i, "");
+const NameList = () => {
+  const { on, bind, leave, Note } = useHoverNote();
+  return (
+    <div className="work-list" data-active={on || undefined} onPointerLeave={leave}>
+      {ordered.map((q) => (
+        <a key={q.slug} {...open(q)} {...bind(q)} data-item data-slug={q.slug}
+          className={`work-name${q.slug === on ? " is-on" : ""}`} aria-label={`${q.name}: ${q.tagline}`}>
+          <span className="work-word">{short(q)}</span>
+          {/* on touch screens there's no hover, so the one-liner sits under the name instead */}
+          <span className="work-tag">{q.tagline}</span>
+        </a>
+      ))}
+      {Note}
+    </div>
+  );
+};
+
+// Image view, exactly after motherdesign.com/work (measured at 1440): one landscape shape for every
+// card (335 x 258, about 1.3 : 1), two sizes, a quarter or a half of the 12-column grid, 20px apart,
+// in Mother's row patterns: small small big, big big, four small, big small small, and so on.
+// The name in 16px semibold, the one-liner in 16px grey, 12px under the picture.
+// the image view's own order and sizes (picked by hand): Joydrop big with Utter and Layer small beside
+// it, Even and Lumon side by side, then four small. Anything new goes small, at the end.
+const GRID = [["joydrop", 6], ["utter", 3], ["layer", 3], ["even", 6], ["lumon", 6], ["bound", 3], ["cellscope", 3], ["iphone-duo", 3], ["zoomies", 3]];
+const gridOrder = [...GRID.map(([slug]) => ordered.find((q) => q.slug === slug)).filter(Boolean), ...ordered.filter((q) => !GRID.some(([slug]) => slug === q.slug))];
+const span = (q) => GRID.find(([slug]) => slug === q.slug)?.[1] || 3;
+const ImageGrid = () => {
+  return (
+    <div className="work-grid">
+      {gridOrder.map((q) => (
+        <a key={q.slug} {...open(q)} data-item data-slug={q.slug}
+          className={`work-tile ${span(q) === 6 ? "is-big" : "is-small"}`} style={{ "--c": `span ${span(q)}` }}>
+          <Grain tone={coverTone(q)}
+            className="work-tile-art relative overflow-hidden">
+            {/* darkens on hover (the veil is the ::after on the tile) */}
+            <div className="work-tile-zoom absolute inset-0" style={{ "--s": q.slug === "utter" ? 1.18 : 1 }}>
+              <CardArt p={q} />
+            </div>
+          </Grain>
+          {/* the name draws an underline in from the left on hover, and lets it go to the right */}
+          <p className="work-tile-name"><span className="work-ul">{q.name}</span></p>
+          <p className="work-tile-tag">{q.tagline}</p>
+        </a>
+      ))}
+    </div>
+  );
+};
+
 // small square-glyph toggles instead of words
 const GridIcon = () => (
   <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden><rect x="1" y="1" width="7" height="7" /><rect x="10" y="1" width="7" height="7" /><rect x="1" y="10" width="7" height="7" /><rect x="10" y="10" width="7" height="7" /></svg>
@@ -205,8 +301,8 @@ const ListIcon = () => (
 
 export default function Work() {
   const root = useRef(null);
-  const items = useRef(null);
-  const [view, setView] = useState("grid");
+  const [view, setViewState] = useState(() => { try { return sessionStorage.getItem("work-view") || "grid"; } catch { return "grid"; } });
+  const setView = (v) => { setViewState(v); try { sessionStorage.setItem("work-view", v); } catch { /* private mode */ } };
   usePageMotion(root);
 
   // switching views: the new layout's items rise in one after another. On arrival they wait
@@ -216,15 +312,24 @@ export default function Work() {
   // the cards are simply there with the page (no staggered rise)
 
   return (
-    <main ref={root} className="px-5 md:px-10 pt-[7.5rem] md:pt-[10rem]">
-      {/* the site's shared column (home, resume and contact use the same width) */}
-      <div className="max-w-[48rem] mx-auto">
-        {/* the title on the left (styled like the Resume page's), and the Wall of Portfolios badge
-            pinned on the right like a sticker on a board: tilted a little, it straightens and lifts
-            when you point at it. Raised above the cards so its tooltip isn't hidden under them. */}
-        <header className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-4 pb-12 md:pb-14">
+    <main ref={root} className="pt-[7.5rem] md:pt-[10rem]">
+      {/* full width, like Mother's index: the page runs edge to edge with a small gutter */}
+      <div className="px-4 md:px-5">
+        {/* the title on the left (styled like the Resume page's) with the Image / List switch under
+            it, and the Wall of Portfolios badge pinned on the right like a sticker on a board.
+            Raised above the work so its tooltip isn't hidden under it. */}
+        <header className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-4 pb-10 md:pb-14">
           <div>
             <h1 className="res-title">Works</h1>
+            <div className="work-view mt-3" role="group" aria-label="View">
+              <span>View:</span>
+              {[["grid", "Image"], ["list", "List"]].map(([v, label], k) => (
+                <span key={v}>
+                  {k > 0 && <span aria-hidden> / </span>}
+                  <button type="button" aria-pressed={view === v} onClick={() => setView(v)}>{label}</button>
+                </span>
+              ))}
+            </div>
           </div>
           <a href="https://www.wallofportfolios.in/portfolios/ritika-joshi/" target="_blank" rel="noopener noreferrer"
             className="wop-badge" aria-label="Featured on Wall of Portfolios, 2026">
@@ -233,20 +338,10 @@ export default function Work() {
             <span aria-hidden className="wop-tip">Featured on Wall of Portfolios</span>
           </a>
         </header>
-        {/* the work, as a grid only */}
-        <div ref={items}>
-          {/* two columns that stack independently, so tall and wide cards stagger (after rachelchen.tech) */}
-          <div className="sm:hidden space-y-10">{ordered.map((p, i) => <GridCard key={p.slug} p={p} i={i} />)}</div>
-          <div className="hidden sm:grid grid-cols-2 gap-x-4 md:gap-x-6 items-start">
-            {[0, 1].map((col) => (
-              <div key={col} className="space-y-10 md:space-y-14">
-                {ordered.map((p, i) => ((LEFT.includes(p.slug) ? 0 : 1) === col ? <GridCard key={p.slug} p={p} i={i} /> : null))}
-              </div>
-            ))}
-          </div>
-        </div>
-      <Footer />
+        {view === "list" ? <NameList /> : <ImageGrid />}
       </div>
+      {/* the footer runs the full width, on the same gutter as the grid */}
+      <div className="px-4 md:px-5 work-foot"><Footer /></div>
     </main>
   );
 }

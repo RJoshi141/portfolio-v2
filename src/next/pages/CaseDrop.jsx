@@ -11,10 +11,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { featured, selected, findProject } from "../../revamp/data/projects";
 
 const all = [...featured, ...selected];
-import { Device, Clip, go, getSettled } from "../shared";
+import { Device, Clip, Grain, go, getSettled } from "../shared";
 import { gsap, ScrollTrigger, SplitText } from "../motion";
 import { Footer } from "../NextApp";
-import { CardArt } from "./Work";
+import { CardArt, coverTone } from "./Work";
 import { LOGOS, INK, GroupChat } from "./Case";
 import { Sprites, AssetShelf } from "../../revamp/pages/CaseStudy";
 import { TILES } from "../../revamp/components/CaseExtras";
@@ -154,35 +154,24 @@ const ToolIcons = ({ tools }) => (
 
 const bgOf = (tone) => tone?.match(/url\(([^)]+)\)/)?.[1];
 
-// ---------------------------------------------------------------- more works
-// the other case studies, plain (the art in colour on hover), three across on wide screens and one on
-// phones, with ‹ › to page through (the arrows match the Work back button)
-const MoreWorks = ({ current }) => {
+// ---------------------------------------------------------------- next project
+// after Mother: one full-width "Next project", its name big beside the one-liner, the cover under it
+const NextProject = ({ current }) => {
   const idx = all.findIndex((x) => x.slug === current);
-  const others = [...all.slice(idx + 1), ...all.slice(0, idx)];
-  const [start, setStart] = useState(0);
-  const per = typeof window !== "undefined" && window.innerWidth < 768 ? 1 : 3;
-  const last = Math.max(0, others.length - per);
-  const move = (d) => { setStart((s) => Math.min(last, Math.max(0, s + d))); play("tap", false, 0.35); };
+  const next = [...all.slice(idx + 1), ...all.slice(0, idx)].find((o) => !o.link);
+  if (!next) return null;
   return (
-    <section className="drop-more mt-32 md:mt-48">
-      <Letters text="More works" className="drop-title drop-title-sm" />
-      <div className="drop-more-view mt-16 md:mt-28">
-        <ul className="drop-more-track" style={{ "--start": start, "--per": per }}>
-          {others.map((o) => (
-            <li key={o.slug} className="drop-more-item">
-              <a href={o.link || `#/work/${o.slug}`} onClick={o.link ? undefined : go(`#/work/${o.slug}`)} target={o.link ? "_blank" : undefined} rel={o.link ? "noopener noreferrer" : undefined} className="drop-print group">
-                <div data-curtain className="drop-print-art"><CardArt p={o} /></div>
-                <p className="drop-print-name"><span>{o.name}</span><span className="text-[var(--muted)]">{o.tags.slice(0, 2).join(", ")}</span></p>
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-      <div className="drop-more-nav mt-12 md:mt-16">
-        <button type="button" onClick={() => move(-1)} disabled={start === 0} aria-label="Previous projects" className="res-format drop-more-arrow no-red"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M15 6l-6 6 6 6" /></svg></button>
-        <button type="button" onClick={() => move(1)} disabled={start >= last} aria-label="Next projects" className="res-format drop-more-arrow no-red"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M9 6l6 6-6 6" /></svg></button>
-      </div>
+    <section className="drop-next">
+      <a href={`#/work/${next.slug}`} onClick={go(`#/work/${next.slug}`)} className="drop-next-link group">
+        <p className="drop-next-label">Next project</p>
+        <div className="drop-next-row">
+          <p className="drop-next-name">{next.name}</p>
+          <p className="drop-next-tag">{next.tagline}</p>
+        </div>
+        <div data-curtain className="drop-next-art">
+          <Grain tone={coverTone(next)} className="absolute inset-0"><CardArt p={next} /></Grain>
+        </div>
+      </a>
     </section>
   );
 };
@@ -506,28 +495,27 @@ const Band = ({ tone, flip, children, mark, title, text, list, className = "" })
 const paras = (b) => (b ? (Array.isArray(b) ? b : [b]) : []);
 const Opening = ({ p, problem, solution, heroBg, hero }) => (
   <>
-    {/* the work first: the app drops onto a wide band of landscape */}
-    <section className="px-4 md:px-6">
-      <Curtain src={heroBg || (hero ? undefined : bgOf(solution.flows[0].tone))} className="drop-hero relative mx-auto overflow-hidden grid place-items-center">
-        {hero || <img data-fall data-delay="0.35" src={p.hero} alt={`${p.name}: the app`} className="absolute inset-0 m-auto w-auto h-auto max-w-[82%] md:max-w-[62%] max-h-[88%] drop-shadow-[0_40px_50px_rgba(40,25,10,0.35)]" />}
-      </Curtain>
-    </section>
-
-    {/* the name, falling into place, and the facts in a row */}
-    <section className="drop-top mt-12 md:mt-16">
+    {/* after motherdesign.com/work/m-and-s-packaging: the name huge on the left, the one-liner as a
+        big lead, the facts in columns under a rule, then the work across the full width */}
+    <section className="drop-top">
       <Letters as="h1" text={p.name} className="drop-title" />
-      <p data-lines className="mt-5 md:mt-6 mx-auto max-w-[34rem] text-[1.05rem] md:text-[1.25rem] leading-[1.45] text-[var(--muted)]">{p.tagline.replace(/\.$/, "")}. {p.summary.split(". ")[0].replace(/\.$/, "")}.</p>
-      <ul className="drop-meta mt-16 md:mt-20">
+      <p data-lines className="drop-lead">{p.tagline.replace(/\.$/, "")}</p>
+      <ul className="drop-meta">
         {[["Role", p.role], ["Platform", p.platform], ["Built with", p.stack.slice(0, 3).join(", ")], ["Year", p.year]].filter(([, v]) => v).map(([l, v], i) => (
           <li key={l} data-fall data-delay={i * 0.08}><Label>{l}</Label><p className="drop-value">{v}</p></li>
         ))}
+        {(p.site || p.github) && (
+          <li data-fall data-delay="0.32">
+            <Label>Links</Label>
+            <p className="drop-value flex flex-col items-start gap-1">
+              {p.site && <a href={p.site} target="_blank" rel="noopener noreferrer" className="drop-inline">Try it live <span aria-hidden>↗</span></a>}
+              {p.github && <a href={p.github} target="_blank" rel="noopener noreferrer" className="drop-inline">View the code <span aria-hidden>↗</span></a>}
+            </p>
+          </li>
+        )}
       </ul>
-      <div className="mt-12 md:mt-16 flex flex-wrap justify-center gap-x-10 gap-y-4">
-        {p.site && <a data-fall href={p.site} target="_blank" rel="noopener noreferrer" className="drop-link">Try it live <span aria-hidden>↗</span></a>}
-        {p.github && <a data-fall data-delay="0.08" href={p.github} target="_blank" rel="noopener noreferrer" className="drop-link">View the code <span aria-hidden>↗</span></a>}
-      </div>
       {p.team && (
-        <p data-fall data-delay="0.16" className="drop-team mt-10">
+        <p data-fall data-delay="0.16" className="drop-team mt-6">
           With{" "}
           {p.team.map((t, i) => (
             <span key={t.name}>
@@ -537,6 +525,13 @@ const Opening = ({ p, problem, solution, heroBg, hero }) => (
           ))}
         </p>
       )}
+    </section>
+
+    {/* the work: the app drops onto a band of landscape running the width of the screen */}
+    <section className="mt-10 md:mt-14">
+      <Curtain src={heroBg || (hero ? undefined : bgOf(solution.flows[0].tone))} className="drop-hero relative mx-auto overflow-hidden grid place-items-center">
+        {hero || <img data-fall data-delay="0.35" src={p.hero} alt={`${p.name}: the app`} className="absolute inset-0 m-auto w-auto h-auto max-w-[82%] md:max-w-[52%] max-h-[84%] drop-shadow-[0_40px_50px_rgba(40,25,10,0.35)]" />}
+      </Curtain>
     </section>
 
     {/* overview and the problem, as two quiet centred blocks */}
@@ -568,7 +563,7 @@ const Closing = ({ p, next, className = "mt-10 md:mt-20" }) => (
       {next && <Row label="What's next">{next.list.map((l) => <p key={l} data-lines>{l}</p>)}</Row>}
       <Row label="Tools"><ToolIcons tools={p.tools} /></Row>
     </section>
-    <MoreWorks current={p.slug} />
+    <NextProject current={p.slug} />
     <Footer />
   </>
 );
