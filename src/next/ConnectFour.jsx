@@ -1,5 +1,5 @@
-// Connect four against Pip, the other game at the end of the About page. Same table as air hockey:
-// a white board on the grey game box, you in ink, Pip in its own pink.
+// Connect four against Pip, at the end of the About page: a white plate with punched holes on a soft
+// panel, the pieces behind it (you in ink, Pip in its own pink), and a scoreboard beside it.
 //   point at a column and your next piece waits above it; click (or tap) to drop it, and it falls
 //   into place with a small bounce
 //   Pip thinks for a moment, then plays: it looks a few moves ahead (minimax), so it takes a win,
@@ -87,7 +87,7 @@ export default function ConnectFour() {
   const [first, setFirst] = useState(ME);
   const [hover, setHover] = useState(-1);
   const [last, setLast] = useState(null); // the piece that just landed, so only it falls
-  const [score, setScore] = useState({ me: 0, pip: 0 });
+  const [score, setScore] = useState({ me: 0, pip: 0, draw: 0 });
   const win = winner(board), draw = !win && full(board), over = !!win || draw;
   const thinking = useRef(null);
 
@@ -99,6 +99,7 @@ export default function ConnectFour() {
     clack(who === ME ? 1 : 1.1, 0.36); // as it lands
     const w = winner(next);
     if (w) setScore((s) => (w.p === ME ? { ...s, me: s.me + 1 } : { ...s, pip: s.pip + 1 }));
+    else if (full(next)) setScore((s) => ({ ...s, draw: s.draw + 1 }));
     setTurn(who === ME ? PIP : ME);
   }, []);
 
@@ -120,41 +121,67 @@ export default function ConnectFour() {
   const winning = new Set(win ? win.cells.map(([r, c]) => `${r}-${c}`) : []);
   const msg = win ? (win.p === ME ? "Four in a row. You win!" : "Pip got four in a row.")
     : draw ? "The board's full. A draw."
-    : turn === ME ? "Your move. Drop a piece in any column." : "Pip is thinking…";
+    : turn === ME ? "Pick a column and drop a piece." : "Pip is picking a column.";
 
   return (
-    // laid out across the home page's grid: the board on the left, the score at 60px on the right with
-    // whose move it is and the reset under it
+    // laid out across the page's grid: the rack on a soft panel on the left; on the right the scoreboard
+    // (two rows on hairlines, the score at 60px, a tag on whoever's move it is), the round, and the button
     <div className="c4-split">
-      <div className="c4" onPointerLeave={() => setHover(-1)} role="grid" aria-label="Connect four board">
-        {/* your next piece, waiting above the column you're pointing at */}
-        <div className="c4-ghosts" aria-hidden style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, padding: "0 10px 8px" }}>
-          {Array.from({ length: COLS }, (_, c) => (
-            <span key={c} className={`c4-ghost ${mine && hover === c && dropRow(board, c) >= 0 ? "is-on" : ""}`} style={{ aspectRatio: "1", borderRadius: 999 }} />
-          ))}
-        </div>
-        <div className={`c4-board ${over ? "is-over" : ""}`} style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 6, padding: 10, borderRadius: 16, background: "var(--c4-board, #fff)" }}>
-          {Array.from({ length: COLS }, (_, c) => (
-            <button key={c} type="button" className="c4-col no-red" style={{ display: "grid", gap: 6, borderRadius: 999 }} disabled={!mine || dropRow(board, c) < 0}
-              onPointerEnter={() => setHover(c)} onFocus={() => setHover(c)} onClick={() => click(c)} aria-label={`Drop in column ${c + 1}`}>
-              {Array.from({ length: ROWS }, (_, r) => {
-                const v = board[r][c], key = `${r}-${c}`;
+      <div className={`c4-stage ${over ? "is-over" : ""}`} onPointerLeave={() => setHover(-1)}>
+        <div className="c4">
+          {/* your next piece, waiting above the column you're pointing at */}
+          <div className="c4-ghosts" aria-hidden>
+            {Array.from({ length: COLS }, (_, c) => (
+              <span key={c} className={`c4-ghost ${mine && hover === c && dropRow(board, c) >= 0 ? "is-on" : ""}`} />
+            ))}
+          </div>
+          <div className="c4-rack">
+            {/* the pieces sit behind the plate, so a falling one shows through each hole on the way down */}
+            <div className="c4-layer c4-pieces" aria-hidden>
+              {board.flatMap((row, r) => row.map((v, c) => {
+                if (!v) return null;
                 const fresh = last && last.r === r && last.c === c;
                 return (
-                  <span key={r} className="c4-hole" style={{ position: "relative", display: "block", aspectRatio: "1", borderRadius: 999, background: "var(--c4-hole, #f1f0ed)" }}>
-                    {v ? <i key={fresh ? last.id : "p"} className={`c4-piece ${v === ME ? "is-me" : "is-pip"} ${fresh ? "is-new" : ""} ${winning.has(key) ? "is-win" : ""}`} style={{ position: "absolute", inset: 0, borderRadius: 999, background: v === ME ? "var(--c4-me, #141413)" : PINK, ...(fresh ? { "--fall": `${(r + 1) * -100}%` } : {}) }} /> : null}
-                  </span>
+                  <i key={fresh ? last.id : `${r}-${c}`}
+                    className={`c4-piece ${v === ME ? "is-me" : "is-pip"} ${fresh ? "is-new" : ""} ${winning.has(`${r}-${c}`) ? "is-win" : ""}`}
+                    style={{ gridRow: r + 1, gridColumn: c + 1, ...(fresh ? { "--rows": r + 1 } : {}) }} />
                 );
-              })}
-            </button>
-          ))}
+              }))}
+            </div>
+            <div className="c4-layer c4-plate" aria-hidden>
+              {Array.from({ length: ROWS * COLS }, (_, i) => <span key={i} className="c4-hole" />)}
+            </div>
+            <div className="c4-layer c4-hits" role="group" aria-label="Connect four board">
+              {Array.from({ length: COLS }, (_, c) => (
+                <button key={c} type="button" className="c4-col no-red" disabled={!mine || dropRow(board, c) < 0}
+                  onPointerEnter={() => setHover(c)} onFocus={() => setHover(c)} onClick={() => click(c)}
+                  aria-label={`Drop in column ${c + 1}`} />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
+
       <div className="c4-side">
-        <p className="c4-score m-xl" aria-label={`You ${score.me}, Pip ${score.pip}`}>
-          <span className="c4-score-row"><i className="c4-chip is-me" style={{ background: "var(--c4-me, #141413)" }} />You {score.me}</span>
-          <span className="c4-score-row m-grey"><i className="c4-chip is-pip" style={{ background: PINK }} />Pip {score.pip}</span>
-        </p>
+        <dl className="c4-table" aria-label={`Score: you ${score.me}, Pip ${score.pip}`}>
+          {[
+            ["You", ME, score.me, win?.p === ME ? "Won" : "Your move"],
+            ["Pip", PIP, score.pip, win?.p === PIP ? "Won" : "Thinking"],
+          ].map(([name, who, n, tag]) => {
+            const on = over ? win?.p === who : turn === who;
+            return (
+              <div key={name} className={`c4-row ${on ? "is-on" : ""}`}>
+                <dt>
+                  <i className={`c4-chip ${who === ME ? "is-me" : "is-pip"}`} />
+                  {name}
+                  <span className={`c4-tag ${who === PIP && !over ? "is-thinking" : ""}`}>{tag}</span>
+                </dt>
+                <dd key={n} className="c4-num m-xl">{n}</dd>
+              </div>
+            );
+          })}
+        </dl>
+        <p className="c4-meta m-grey">Round {score.me + score.pip + score.draw + 1}{score.draw ? ` · ${score.draw} drawn` : ""} · {first === ME ? "You" : "Pip"} went first</p>
         <p className="c4-msg" aria-live="polite">{msg}</p>
         <div className="c4-actions">
           {over

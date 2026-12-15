@@ -1315,6 +1315,7 @@ def read_battery(bus, addr=0x0B):
   {
     slug: "zoomies",
     name: "Zoomies",
+    mother: true, // Mother-style case study (CaseMother.jsx); drop stays as the fallback
     drop: true, // the drop-style case study (CaseDrop.jsx)
     tagline: "Pixel-art endless runner",
     featured: true,

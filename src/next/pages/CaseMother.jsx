@@ -893,15 +893,24 @@ const LayerPage = ({ p }) => {
         intro={[p.summary, problem.body]}
       />
 
-      {/* three flows, three phones, each on the blurred photo the app pairs it with */}
+      {/* three flows, three phones, each on the blurred photo the app pairs it with: one to a row,
+          zigzagging (phone left and words right, then the other way round), so each gets its own room */}
       <Section title={solution.heading} body={solution.body}>
-        <Grid className="m-gap m-top">
-          {solution.flows.map((f, i) => (
-            <Fig key={f.label} col={`${1 + i * 4} / span 4`} caption={<><span className="m-ink">{f.label}.</span> {f.text}</>}>
-              <PhonePanel bg={f.tone} frame={f.frame} mp4={f.mp4} poster={f.poster} />
-            </Fig>
-          ))}
-        </Grid>
+        {solution.flows.map((f, i) => {
+          const flip = i % 2 === 1;
+          return (
+            <Grid key={f.label} className={`${i ? "m-gap" : "m-gap m-top"} ly-zig`}>
+              <Fig col={flip ? "7 / span 6" : "1 / span 6"}>
+                <PhonePanel bg={f.tone} ratio="4 / 3" frame={f.frame} mp4={f.mp4} poster={f.poster} h="h-[86%]" />
+              </Fig>
+              <div data-fade className="ly-zig-text" style={at(flip ? "2 / span 4" : "8 / span 4")}>
+                <p className="m-num">{String(i + 1).padStart(2, "0")}</p>
+                <p className="m-h">{f.label}</p>
+                <p className="m-grey">{f.text}</p>
+              </div>
+            </Grid>
+          );
+        })}
       </Section>
 
       {/* the type and the colour, early, because every screen after this is set in them */}
@@ -949,12 +958,12 @@ const LayerPage = ({ p }) => {
         </Grid>
       </Section>
 
-      <Section title={goodPhoto.heading} body={goodPhoto.body}>
+      <Section title={goodPhoto.heading} body="Everything Layer knows about a product comes from this one photo, so the screen coaches the shot before the camera opens.">
+        {/* one phone, centred on the page at the same size as the flows above, the caption under it */}
         <Grid className="m-gap m-top">
-          <Fig col="1 / span 8">
-            <PhonePanel bg={goodPhoto.phones[0].tone} ratio="3 / 2" frame={goodPhoto.phones[0].frame} poster={goodPhoto.phones[0].poster} h="h-[86%]" />
+          <Fig col="4 / span 6" caption={goodPhoto.phones[0].caption}>
+            <PhonePanel bg={goodPhoto.phones[0].tone} ratio="4 / 3" frame={goodPhoto.phones[0].frame} poster={goodPhoto.phones[0].poster} h="h-[86%]" />
           </Fig>
-          <p className="m-cap m-side" style={at("10 / span 3")}>{goodPhoto.phones[0].caption}</p>
         </Grid>
       </Section>
 
@@ -1546,7 +1555,9 @@ const Code = ({ src, title }) => (
     {title && <figcaption className="cs-mono">{title}</figcaption>}
     <pre className="cs-mono">
       {src.split("\n").map((ln, i) => {
-        const at_ = ln.indexOf("  # ") >= 0 ? ln.indexOf("  # ") : ln.trimStart().startsWith("#") ? 0 : -1;
+        // a trailing or whole-line comment: "#" for Python, "//" for Swift
+        const tail = ["  # ", "  // "].map((m) => ln.indexOf(m)).find((i) => i >= 0);
+        const at_ = tail != null ? tail : /^\s*(#|\/\/)/.test(ln) ? 0 : -1;
         return <span key={i}>{at_ < 0 ? ln : <>{ln.slice(0, at_)}<em>{ln.slice(at_)}</em></>}{"\n"}</span>;
       })}
     </pre>
@@ -1931,7 +1942,158 @@ const LumonPage = ({ p }) => {
     </div>
   );
 };
-const PAGES = { lumon: LumonPage, utter: UtterPage, joydrop: JoydropPage, layer: LayerPage, bound: BoundPage, even: EvenPage, cellscope: CellScopePage };
+// ---------------------------------------------------------------- Zoomies
+// the game's own world: one flat sky, a black road, three clouds, everything drawn on a pixel grid
+// and scaled up crisp (image-rendering: pixelated, like .nearest filtering in SpriteKit)
+const ZM = { sky: "#87CFFA" };
+
+// the cover: the game running by itself. Clouds drift at their own speeds, a log rolls in, the dog clears it
+const ZmScene = ({ run, clouds, log }) => (
+  <div className="zm-scene" role="img" aria-label="The Zoomies dog running under drifting pixel clouds and jumping a log">
+    {clouds.map((c, i) => <img key={c.label} src={c.src} alt="" className={`zm-px zm-cloud zm-cloud-${i + 1}`} />)}
+    <div className="zm-road" />
+    <div className="zm-jump"><div className="zm-dog sprite-run" style={{ backgroundImage: `url(${run})`, "--frames": 8 }} /></div>
+    <img src={log} alt="" className="zm-px zm-log" />
+  </div>
+);
+
+// one sprite strip, playing at the game's own timing (hold: ms to sit on the last frame before looping)
+const ZmSprite = ({ s, ratio = "1 / 1", col }) => {
+  const play = s.frames * s.ms, total = play + (s.hold || 0);
+  const id = `zm-${s.name.toLowerCase()}`;
+  return (
+    <figure data-fade className="m-fig" style={at(col)}>
+      {s.hold > 0 && (
+        <style>{`@keyframes ${id} { 0% { background-position-x: 0%; animation-timing-function: steps(${s.frames}, jump-none); } ${((play / total) * 100).toFixed(2)}% { background-position-x: 100%; } 100% { background-position-x: 100%; } }`}</style>
+      )}
+      <div className={`m-panel ${ratio === "wide" ? "zm-wide" : ""}`} style={{ background: ZM.sky, aspectRatio: ratio === "wide" ? "2 / 1" : ratio }}>
+        <div role="img" aria-label={`${s.name} animation`} className="zm-sprite"
+          style={{ backgroundImage: `url(${s.src})`, backgroundSize: `${s.frames * 100}% 100%`, animation: s.hold ? `${id} ${total}ms linear infinite` : `sprite-play ${play}ms steps(${s.frames}, jump-none) infinite` }} />
+      </div>
+      <figcaption className="m-cap"><span className="m-ink">{s.name}.</span> {s.frames} frames at {s.ms}ms. {s.note}</figcaption>
+    </figure>
+  );
+};
+
+// pixel pieces on the sky, each at the same integer-ish scale (k: the game's own extra scale, for the clouds)
+const ZmShelf = ({ items, k = [], className = "" }) => (
+  <ul className={`zm-shelf ${className}`} style={{ "--n": items.length }}>
+    {items.map((a, i) => (
+      <li key={a.label} data-fade>
+        <div className="zm-tile"><img src={a.src} alt={a.label} className="zm-px zm-piece" style={{ "--k": k[i] || 1 }} /></div>
+        <p className="m-h">{a.label}</p>
+        <p className="m-grey">{a.note}</p>
+      </li>
+    ))}
+  </ul>
+);
+
+const ZoomiesPage = ({ p }) => {
+  const S = (h) => p.sections.filter((s) => s.nav === h || s.heading === h || s.eyebrow === h);
+  const [solution] = S("Solution"), [why] = S("Why I made it"), [sprites] = S("Process");
+  const [sky, things, colours] = S("Visual design"), [decision] = S("Design decision");
+  const by = (n) => sprites.sprites.find((s) => s.name === n);
+  const [splash, start, menu] = solution.flows;
+  const d = p.landscapeDemo;
+  return (
+    <>
+      <Opening
+        p={p}
+        cover={<ZmScene run={by("Run").src} clouds={sky.assets} log={things.assets[0].src} />}
+        lead={`${solution.heading}.`}
+        aside={<Panel bg={ZM.sky} ratio="4 / 3"><Device kind="landscape" frame={d.frame} mp4={d.mp4} poster={d.poster} className="w-[86%] drop-shadow-[0_24px_30px_rgba(20,60,90,0.3)]" /></Panel>}
+        facts={[
+          ["What I did", "Art, design, engineering"],
+          ["Platform", p.platform],
+          ["Built with", p.stack.join(", ")],
+          ["Code", <a key="gh" href={p.github} target="_blank" rel="noopener noreferrer" className="m-link">GitHub</a>],
+        ]}
+        intro={[p.summary, why.body]}
+      />
+
+      {/* the three screens you see before and around a run */}
+      <Section title={solution.heading} body={solution.body}>
+        <Grid className="m-gap m-top">
+          <Fig col="1 / span 12" caption={<><span className="m-ink">{splash.label}.</span> {splash.text}</>}>
+            <Panel bg={splash.tone} ratio="21 / 9"><Device kind="landscape" frame={splash.frame} mp4={splash.mp4} poster={splash.poster} className="w-[58%] drop-shadow-[0_30px_40px_rgba(0,0,0,0.25)]" /></Panel>
+          </Fig>
+        </Grid>
+        <Grid className="m-gap">
+          {[start, menu].map((f, i) => (
+            <Fig key={f.label} col={i ? "7 / span 6" : "1 / span 6"} caption={<><span className="m-ink">{f.label}.</span> {f.text}</>}>
+              <Panel bg={f.tone} ratio="4 / 3"><Device kind="landscape" frame={f.frame} mp4={f.mp4} poster={f.poster} className="w-[84%] drop-shadow-[0_24px_30px_rgba(0,0,0,0.25)]" /></Panel>
+            </Fig>
+          ))}
+        </Grid>
+      </Section>
+
+      <Statement text={`${why.heading}. Every frame drawn by hand, every one played at the game's own speed.`} />
+
+      {/* drawing them in Pixilart, then every strip playing */}
+      <Section title={sprites.heading} body={sprites.body}>
+        <Grid className="m-gap m-top">
+          <Fig col="1 / span 12" caption={sprites.mac.caption}>
+            <Panel bg={sprites.mac.tone} ratio="16 / 9"><Device kind="laptop" frame={sprites.mac.frame} mp4={sprites.mac.mp4} poster={sprites.mac.poster} className="w-[72%] drop-shadow-[0_30px_40px_rgba(0,0,0,0.25)]" /></Panel>
+          </Fig>
+        </Grid>
+        <Grid className="m-gap zm-sprites">
+          <ZmSprite s={by("Run")} col="1 / span 6" ratio="wide" />
+          <ZmSprite s={by("Jump")} col="7 / span 3" />
+          <ZmSprite s={by("Idle")} col="10 / span 3" />
+        </Grid>
+        <Grid className="m-gap-sm zm-sprites">
+          {["Bark", "Hurt", "Die", "Sit"].map((n, i) => <ZmSprite key={n} s={by(n)} col={`${1 + i * 3} / span 3`} />)}
+        </Grid>
+      </Section>
+
+      {/* the world: the clouds, the things on the road, then the colours */}
+      <Section title={sky.heading} body={sky.body}>
+        <Grid className="m-gap m-top">
+          <div style={at("1 / span 12")}><ZmShelf items={sky.assets} k={[1.8, 2.3, 2.8]} className="is-sky" /></div>
+        </Grid>
+      </Section>
+
+      <Section title={things.heading} body={things.body}>
+        <Grid className="m-gap m-top">
+          <div style={at("1 / span 12")}><ZmShelf items={things.assets} /></div>
+        </Grid>
+      </Section>
+
+      <Section title={colours.heading} body={colours.body}>
+        <Grid className="m-gap m-top">
+          <ul className="zm-swatches" style={at("1 / span 12")}>
+            {colours.brand.colors.map((c) => (
+              <li key={c.hex} data-fade>
+                <i style={{ background: c.hex }} />
+                <p className="m-h">{c.name}</p>
+                <p className="m-grey cs-mono">{c.hex}</p>
+              </li>
+            ))}
+          </ul>
+        </Grid>
+      </Section>
+
+      {/* the physics call: the options, then each piece of it beside the Swift that does it */}
+      <Section title="Design decision" body={decision.decision.why}>
+        <Choice d={decision.decision} />
+        {decision.steps.map((st, i) => (
+          <Grid key={st.label} className={`${i ? "m-gap-sm" : "m-gap"} zm-step`}>
+            <div style={at("1 / span 3")}>
+              <p className="m-num">{String(i + 1).padStart(2, "0")}</p>
+              <p className="m-h">{st.label}</p>
+              <p className="m-grey">{st.text}</p>
+            </div>
+            <div style={at("4 / span 9")}><Code src={st.code} title="GameScene.swift" /></div>
+          </Grid>
+        ))}
+      </Section>
+
+      <Section title="Tools" body={p.tools.map((t) => t.name).join(", ")} />
+    </>
+  );
+};
+
+const PAGES = { lumon: LumonPage, utter: UtterPage, joydrop: JoydropPage, layer: LayerPage, bound: BoundPage, even: EvenPage, cellscope: CellScopePage, zoomies: ZoomiesPage };
 
 export default function CaseMother({ slug }) {
   const root = useRef(null);
