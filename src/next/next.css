@@ -2126,3 +2126,126 @@ a.foot-book:active { transform: scale(.94); transition-duration: .12s; }
 @media (max-width: 767px) { .case-mother .ly-zig-text { margin-top: .75rem; } }
 .case-mother .ly-zig-text .m-h { margin-bottom: .3rem; }
 
+
+/* Utter: the shipped app. Phones are frameless screens with a thin bezel ring; watches sit in the Ultra face */
+.case-mother .ut-grain { border: 0; }
+.case-mother .ut-black { background: #0b0b0c; }
+.case-mother .ut-phone { filter: drop-shadow(0 26px 30px rgba(0,0,0,.28)); }
+.case-mother .ut-pair { display: flex; gap: 7%; justify-content: center; }
+.case-mother .ut-round { border-radius: 18px; }
+.case-mother .ut-watch { position: relative; aspect-ratio: 1347 / 1496; filter: drop-shadow(0 22px 28px rgba(0,0,0,.3)); }
+.case-mother .ut-watch-frame { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.case-mother .ut-watch-screen { position: absolute; left: 10.17%; top: 9.16%; width: 73.94%; height: 81.55%; border-radius: 24.7% / 20.2%; overflow: hidden; background: #000; z-index: 1; }
+.case-mother .ut-watch-screen > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* a row of watches on a band: black for capture, mist for browsing */
+.case-mother .ut-band { display: flex; justify-content: center; align-items: center; gap: 4%; padding: 6% 5%; }
+.case-mother .ut-band .ut-watch { flex: 0 1 21%; }
+@media (max-width: 767px) { .case-mother .ut-band { flex-wrap: wrap; gap: 6%; row-gap: 1.25rem; } .case-mother .ut-band .ut-watch { flex-basis: 40%; } }
+/* the four kind colours as tall strips, a thought at the top of each like a card, the name and hex below */
+.case-mother .ut-strips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px; aspect-ratio: 7 / 7; }
+.case-mother .ut-strips > div { display: flex; flex-direction: column; justify-content: space-between; padding: 1.1rem; color: #fff; }
+.case-mother .ut-strip-said { font-size: clamp(13px, 1.15vw, 17px); line-height: 1.3; font-weight: 500; text-shadow: 0 1px 8px rgba(0,0,0,.08); }
+.case-mother .ut-strip-name { font: 12px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: rgba(22,22,26,.72); }
+@media (max-width: 767px) { .case-mother .ut-strips { aspect-ratio: 4 / 5; } .case-mother .ut-strips > div { padding: .7rem; } }
+/* the working filter: the app's pills over a phone whose screenshots crossfade */
+.case-mother .ut-filter { display: flex; flex-direction: column; align-items: center; gap: 5%; height: 88%; width: 100%; }
+.case-mother .ut-pills { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 0 6%; }
+.case-mother .ut-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 13px; border-radius: 999px; font-size: 13px; color: #fff;
+  border: 1px solid rgba(255,255,255,.55); background: rgba(255,255,255,.06); transition: background .3s, color .3s, transform .15s; cursor: pointer; }
+.case-mother .ut-pill:hover { background: rgba(255,255,255,.16); }
+.case-mother .ut-pill:active { transform: scale(.95); }
+.case-mother .ut-pill.is-on { background: #fff; color: #16161a; border-color: #fff; }
+.case-mother .ut-pill:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.case-mother .ut-pill i { width: 10px; height: 10px; border-radius: 999px; }
+.case-mother .ut-stack { flex: none; height: 82%; width: auto; }
+.case-mother .ut-stack > div img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; transition: opacity .5s ease; }
+.case-mother .ut-stack > div img.is-on { opacity: 1; }
+/* the brand */
+.case-mother .ut-icons { display: flex; gap: 6%; justify-content: center; }
+.case-mother .ut-icons img { width: 22%; border-radius: 22.5%; box-shadow: 0 18px 30px -10px rgba(0,0,0,.35); }
+/* the orb on its own: cut out of the watch clip, a circle with a soft glow in its own colours */
+.case-mother .ut-orb { width: 52%; aspect-ratio: 1; border-radius: 50%; overflow: hidden; isolation: isolate;
+  box-shadow: 0 24px 50px -14px rgba(138,111,224,.45), 0 10px 30px -10px rgba(229,138,107,.35); }
+.case-mother .ut-orb video { display: block; width: 100%; height: 100%; object-fit: cover; transform: scale(1.03); }
+.case-mother .ut-word { position: relative; color: #fff; font: 600 clamp(64px, 13vw, 200px)/1 -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", "Helvetica Neue", sans-serif; letter-spacing: -0.055em; }
+.case-mother .ut-dot { display: inline-block; width: .17em; height: .17em; margin-left: .04em; border-radius: 999px;
+  background: conic-gradient(from 0deg, #4E9C8F, #8DB2D6, #8A6FE0, #E58A6B, #F6D29B, #4E9C8F); animation: ut-swirl 6s linear infinite;
+  box-shadow: inset -.02em -.02em .05em rgba(0,0,0,.25), inset .02em .02em .04em rgba(255,255,255,.5); }
+@keyframes ut-swirl { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) { .case-mother .ut-dot { animation: none; } .case-mother .ut-stack > div img { transition: none; } }
+.case-mother .m-era { margin-top: -.25rem; }
+
+
+/* Utter: the design calls, three watches in the shipped design; dropped ones fade back */
+@media (min-width: 768px) { .case-mother .m-slide .ut-trio { grid-column: 5 / span 7; } }
+.case-mother .ut-trio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7%; }
+.case-mother .ut-trio .ut-watch { filter: none; }
+.case-mother .ut-trio-cell { display: flex; flex-direction: column; align-items: center; transition: opacity .4s, filter .4s; }
+.case-mother .ut-trio-cell .ut-watch { width: 100%; }
+.case-mother .ut-trio-label { margin-top: 1rem; text-align: center; color: var(--m-grey); }
+.case-mother .ut-trio-cell.is-kept .ut-trio-label { color: var(--ink); font-weight: 600; }
+@media (max-width: 767px) { .case-mother .ut-trio-label { font-size: .75rem; } }
+/* the drawn options: the watch's own black, SF type, white; sized off the screen with container units */
+.case-mother .ut-watch-screen { container-type: inline-size; }
+.case-mother .ut-mock { position: absolute; inset: 0; background: #000; color: #fff; display: flex; flex-direction: column; align-items: center; padding: 9cqw 8cqw 8cqw;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", sans-serif; }
+.case-mother .ut-mock-top { font-size: 8cqw; font-weight: 600; letter-spacing: -.02em; }
+.case-mother .ut-mock-mid { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqw; }
+.case-mother .ut-mock-foot { font-size: 6.5cqw; color: rgba(255,255,255,.6); }
+.case-mother .ut-mock-big { font-size: 13cqw; font-weight: 700; line-height: 1.05; text-align: center; letter-spacing: -.03em; }
+.case-mother .ut-mock-pill { padding: 6cqw 9cqw; border-radius: 999px; background: #fff; color: #111; font-size: 8cqw; font-weight: 600; }
+.case-mother .ut-mock-ring { display: grid; place-items: center; width: 58cqw; aspect-ratio: 1; border-radius: 50%; border: 1.6cqw solid rgba(255,255,255,.2); border-top-color: #fff; border-right-color: #fff; font-size: 11cqw; font-weight: 600; }
+.case-mother .ut-mock-rec { display: inline-flex; align-items: center; gap: 3cqw; font-size: 8cqw; }
+.case-mother .ut-mock-rec i { width: 5cqw; height: 5cqw; border-radius: 50%; background: #DA544F; box-shadow: 0 0 0 3cqw rgba(218,84,79,.25); }
+.case-mother .ut-mock-check { display: grid; place-items: center; width: 40cqw; aspect-ratio: 1; border-radius: 50%; background: #1c1c1e; font-size: 20cqw; }
+.case-mother .ut-mock-card { width: 100%; padding: 6cqw; border-radius: 6cqw; background: #1c1c1e; font-size: 7cqw; line-height: 1.25; transform: rotate(-4deg) translateX(6cqw); }
+.case-mother .ut-mock-orb { width: 58cqw; aspect-ratio: 1; border-radius: 50%; filter: blur(.3cqw); }
+.case-mother .ut-mock-orb.is-small { width: 44cqw; }
+.case-mother .ut-mock-orb.is-dim { opacity: .55; }
+.case-mother .ut-mock-buzz { font-size: 12cqw; color: rgba(255,255,255,.7); margin-top: -2cqw; }
+.case-mother .ut-mock-toast { display: inline-block; padding: 3cqw 6cqw; border-radius: 999px; background: #2c2c2e; font-size: 6.5cqw; font-weight: 500; }
+.case-mother .ut-mock-row { display: flex; flex-direction: column; gap: 2cqw; width: 100%; padding: 4.5cqw 5cqw; border-radius: 5cqw; background: #1c1c1e; }
+.case-mother .ut-mock-row i { height: 2.6cqw; border-radius: 2cqw; background: rgba(255,255,255,.55); }
+.case-mother .ut-mock-row i + i { background: rgba(255,255,255,.22); }
+.case-mother .ut-mock-tabs { display: flex; gap: 2cqw; font-size: 6cqw; }
+.case-mother .ut-mock-tabs > * { padding: 2cqw 4cqw; border-radius: 999px; background: #2c2c2e; font-weight: 500; }
+.case-mother .ut-mock-tabs b { background: #fff; color: #111; }
+.case-mother .ut-mock-menu { display: flex; flex-direction: column; gap: 2.5cqw; width: 100%; font-size: 7.5cqw; }
+.case-mother .ut-mock-menu > span { padding: 4.5cqw 5cqw; border-radius: 5cqw; background: #1c1c1e; }
+.case-mother .ut-mock-menu .is-red { color: #DA544F; }
+.case-mother .ut-mock-num { font-size: 30cqw; font-weight: 700; line-height: 1; text-align: center; letter-spacing: -.04em; }
+.case-mother .ut-mock-num small { display: block; font-size: 7cqw; font-weight: 400; letter-spacing: 0; color: rgba(255,255,255,.6); margin-top: 2cqw; }
+.case-mother .ut-mock-donut { width: 58cqw; aspect-ratio: 1; border-radius: 50%; background: conic-gradient(#4E9C8F 0 30%, #E58A6B 0 60%, #8A6FE0 0 90%, #5C86B8 0);
+  -webkit-mask: radial-gradient(circle, transparent 56%, #000 57%); mask: radial-gradient(circle, transparent 56%, #000 57%); }
+/* the user flows: a list to pick from, then the steps in their devices with the gesture on each arrow */
+.case-mother .ut-flows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.case-mother .ut-flows button { display: flex; gap: .9rem; width: 100%; text-align: left; padding: .8rem 0; border-top: 1px solid var(--m-line, #e4e4e1); opacity: .45; transition: opacity .25s; cursor: pointer; }
+.case-mother .ut-flows button > span:last-child { display: flex; flex-direction: column; gap: .15rem; }
+.case-mother .ut-flows button:hover, .case-mother .ut-flows button.is-on { opacity: 1; }
+.case-mother .ut-flows button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.case-mother .ut-flow { display: flex; align-items: center; justify-content: center; gap: 0; padding: 2.5rem 1.5rem; background: #efeee9; min-height: 100%; }
+.case-mother .ut-flow-step { flex: 0 1 var(--w); display: flex; flex-direction: column; align-items: center; gap: .9rem; animation: ut-in .5s both; animation-delay: calc(var(--i) * 90ms); }
+.case-mother .ut-flow-step > p { font-size: 13px; text-align: center; white-space: nowrap; }
+.case-mother .ut-flow-step > p .m-num { color: var(--m-grey); margin-right: .25rem; }
+.case-mother .ut-flow-step > .ut-phone, .case-mother .ut-flow-step > .ut-watch { width: 100%; }
+.case-mother .ut-flow.is-phone { --w: 21%; }
+.case-mother .ut-flow.is-phone.n-2 { --w: 19%; }
+.case-mother .ut-flow.is-phone.n-3 { --w: 20%; }
+.case-mother .ut-flow.is-watch { --w: 20%; }
+.case-mother .ut-flow.is-watch.n-5 { --w: 16.5%; }
+/* the arrow: a line with a head, the gesture written over it */
+.case-mother .ut-flow-act { flex: 1 1 0; min-width: 2.5rem; max-width: 9rem; align-self: center; margin-bottom: 2.2rem; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: 0 .5rem; animation: ut-in .5s both; animation-delay: calc(var(--i) * 90ms); }
+.case-mother .ut-flow-act em { font-style: normal; font-size: 12px; color: var(--m-grey); text-align: center; line-height: 1.25; }
+.case-mother .ut-flow-act i { position: relative; display: block; width: 100%; height: 1px; background: currentColor; opacity: .6; }
+.case-mother .ut-flow-act i::after { content: ""; position: absolute; right: -1px; top: -3.5px; width: 7px; height: 7px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; transform: rotate(45deg); }
+@keyframes ut-in { from { opacity: 0; transform: translateY(10px); } }
+@media (max-width: 767px) {
+  .case-mother .ut-flow { padding: 1.5rem .75rem; }
+  .case-mother .ut-flow-act { min-width: 1.25rem; padding: 0 .2rem; } .case-mother .ut-flow-act em { display: none; }
+  .case-mother .ut-flow-step > p { font-size: 11px; white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) { .case-mother .ut-flow-step, .case-mother .ut-flow-act { animation: none; } }
+/* line the screenshot's own island up under the frame's: pin to the top, then down a hair */
+.case-mother .ut-phone img, .case-mother .ut-phone video { object-position: 50% 0 !important; transform: translateY(.45%); }
+/* the screen's own corners tighter than the frame's opening, so the picture runs into the corners under the bezel */
+.case-mother .ut-phone > div { border-radius: 12% / 5.6% !important; }

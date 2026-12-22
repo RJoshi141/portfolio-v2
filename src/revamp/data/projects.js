@@ -89,8 +89,6 @@ import evenIosReach from "../../assets/case-studies/even/ios-reach.jpg";
 import evenBgBay from "../../assets/case-studies/even/bg-bay.jpg"; // looking down to the bay and Alcatraz
 import evenBgHill from "../../assets/case-studies/even/bg-hill.jpg"; // a street climbing toward Russian Hill
 import evenBgStreet from "../../assets/case-studies/even/bg-street.jpg"; // a steep block of bay windows
-import utterHeroMp4 from "../../assets/case-studies/utter/hero-watch-3.mp4";
-import utterHeroWrist from "../../assets/case-studies/utter/hero-wrist.jpg"; // the welcome screen on a wrist
 import lumonTerminal from "../../assets/case-studies/lumon/terminal.webp";
 import lumonRefiningMp4 from "../../assets/case-studies/lumon/refining.mp4";
 import lumonRefiningPoster from "../../assets/case-studies/lumon/refining-poster.jpg";
@@ -115,18 +113,21 @@ import utterSketchV2Bare from "../../assets/case-studies/utter/sketch-v2-recordi
 import utterSketchV3 from "../../assets/case-studies/utter/sketch-v3-review.png";
 import utterSketchV3Bare from "../../assets/case-studies/utter/sketch-v3-review-bare.png"; // the same drawing cropped above its white labels
 import watchUltraFrame from "../../assets/case-studies/watch-ultra-frame.png";
-import utterDemoMp4 from "../../assets/case-studies/utter/watch-demo.mp4";
-import utterDemoWebm from "../../assets/case-studies/utter/watch-demo.webm";
-import utterPhoneOnboarding from "../../assets/case-studies/utter/iphone-onboarding.png";
-import utterPhoneRecord from "../../assets/case-studies/utter/iphone-record.png";
-import utterPhoneInbox from "../../assets/case-studies/utter/iphone-inbox.png";
-import utterWatchRecordReview from "../../assets/case-studies/utter/watch-final-record-review.png";
-import utterWatchSyncConfirm from "../../assets/case-studies/utter/watch-final-sync-confirm.png";
-// the two exploration boards: sketches, and the app on real devices
+// the redesign's calls, sketched in the same Ultra outline as v1 to v3 (cropped, no labels)
+import utterSketchR1 from "../../assets/case-studies/utter/sketch-r1-mark-bare.png";
+import utterSketchR2 from "../../assets/case-studies/utter/sketch-r2-recording-bare.png";
+import utterSketchR3 from "../../assets/case-studies/utter/sketch-r3-sorting-bare.png";
+import utterSketchR4 from "../../assets/case-studies/utter/sketch-r4-today-bare.png";
+// Utter: the shipped app (the redesign branch), its screens and the four screen recordings
+import utterHeroWrist from "../../assets/case-studies/utter/v2/hero-wrist.jpg"; // the wrist, the app recording on its screen
+import utterHeroMp4 from "../../assets/case-studies/utter/v2/hero-wrist.mp4";
+import utterHeroWebm from "../../assets/case-studies/utter/v2/hero-wrist.webm";
+import utterWatchRecMp4 from "../../assets/case-studies/utter/v2/watch-record.mp4";
+import utterWatchRecWebm from "../../assets/case-studies/utter/v2/watch-record.webm";
+import utterPhoneArrivesMp4 from "../../assets/case-studies/utter/v2/phone-arrives.mp4";
+import utterPhoneArrivesWebm from "../../assets/case-studies/utter/v2/phone-arrives.webm";
+import utterPhoneArrivesPoster from "../../assets/case-studies/utter/v2/phone-arrives.jpg";
 import utterBoardSketches from "../../assets/case-studies/utter/utter-board-sketches.webp";
-import utterBoardDevice from "../../assets/case-studies/utter/utter-board-device.webp";
-import utterBgTown from "../../assets/case-studies/utter/bg-town.jpg";
-import utterBgButterfly from "../../assets/case-studies/utter/bg-butterfly.jpg";
 import joydropLoginBefore from "../../assets/case-studies/joydrop/login-before-web.png";
 import joydropLoginAfter from "../../assets/case-studies/joydrop/login-after-ios.png";
 import joydropCommunitiesBefore from "../../assets/case-studies/joydrop/communities-before.png";
@@ -200,8 +201,6 @@ import joydropBgHands from "../../assets/case-studies/joydrop/bg-hands.jpg";
 import joydropBgCrowd from "../../assets/case-studies/joydrop/bg-crowd.jpg";
 import joydropBgDance from "../../assets/case-studies/joydrop/bg-dance.jpg";
 import iphoneFrame from "../../assets/case-studies/iphone-frame.png";
-import utterPhoneMp4 from "../../assets/case-studies/utter/iphone-demo.mp4";
-import utterPhoneWebm from "../../assets/case-studies/utter/iphone-demo.webm";
 import zoomiesFrame from "../../assets/project-frames/zoomies-iphone.png";
 import cinemateFrame from "../../assets/project-frames/cinemate-ipad.png";
 import harmoniFrame from "../../assets/project-frames/harmoni-frames.png";
@@ -422,21 +421,20 @@ export const projects = [
     featured: true,
     tags: ["watchOS", "iOS", "Swift"],
     frame: utterFrame,
-    // work card: the watch recording playing inside the Watch Ultra frame
-    cardDemo: { kind: "watch", frame: watchUltraCase, mp4: utterDemoMp4, webm: utterDemoWebm },
+    // work card: the watch recording a thought, inside the Watch Ultra frame
+    cardDemo: { kind: "watch", frame: watchUltraCase, mp4: utterWatchRecMp4, webm: utterWatchRecWebm },
     tint: "#1b1712", // card background behind the device frame
     github: "https://github.com/RJoshi141/utter",
     summary:
       "Speak a thought on your Apple Watch, then find it transcribed and sorted on your iPhone.",
     role: "Solo: design, engineering",
     platform: "watchOS, iOS",
-    // looping screen recording shown in a Watch Ultra frame at the top of the case study
-    // still shown first, before the looping demos
-    // hero: the watch turning on its band, looping (replaces the three-watch intro still)
-    // recording at its own near-square shape, centered, no extra background around it
+    // the wrist photo, with the shipped app's capture flow (a real screen recording) warped onto the
+    // watch screen and baked in, so it holds at any crop; the still is the work card and the cover's poster
     heroImage: utterHeroWrist,
+    heroVideo: { mp4: utterHeroMp4, webm: utterHeroWebm, poster: utterHeroWrist },
     year: "", // TODO
-    stack: ["Swift", "SwiftUI", "WatchConnectivity", "AVFoundation", "SFSpeechRecognizer"],
+    stack: ["Swift", "SwiftUI", "Swift Charts", "WatchConnectivity", "AVFoundation", "Speech"],
     layout: "story",
     accent: "#C99A1E",
     sections: [
@@ -444,10 +442,10 @@ export const projects = [
         eyebrow: "Solution", nav: "Solution",
         heading: "Say it on your wrist, read it on your phone",
         body: "Hold to talk on the watch. It lands on the iPhone transcribed and sorted.",
-        // the watch and the phone, each in its own square on a blurred photo
+        // the two real recordings, made one after the other: the watch sends, the phone receives
         duo: {
-          watch: { frame: watchUltraFrame, mp4: utterDemoMp4, webm: utterDemoWebm, tone: `center / cover no-repeat url(${utterBgTown})`, caption: "Hold to talk on the watch." },
-          phone: { frame: iphoneFrame, mp4: utterPhoneMp4, webm: utterPhoneWebm, tone: `center / cover no-repeat url(${utterBgButterfly})`, caption: "It lands on the iPhone, transcribed." },
+          watch: { frame: watchUltraFrame, mp4: utterWatchRecMp4, webm: utterWatchRecWebm, caption: "On the watch: hold to talk, let go, keep it, sent." },
+          phone: { mp4: utterPhoneArrivesMp4, webm: utterPhoneArrivesWebm, poster: utterPhoneArrivesPoster, caption: "On the iPhone, a moment later: transcribing, then a card to review and file." },
         },
         // how a memo gets from the wrist to the inbox
         steps: [
@@ -455,7 +453,7 @@ export const projects = [
           { label: "Send", text: "WatchConnectivity delivers it in the background. Drop your wrist and move on." },
           { label: "Receive", text: "The iPhone moves the file into its own folder before the system cleans it up." },
           { label: "Transcribe", text: "The Speech framework waits for the final result, not partials." },
-          { label: "Sort", text: "A keyword pass picks Reminder, Todo, Idea or Note. You can change it." },
+          { label: "Sort", text: "A keyword pass guesses todo, reminder, idea or note, and pulls out a time if you said one. You can change it." },
         ],
       },
       {
@@ -466,19 +464,15 @@ export const projects = [
       {
         eyebrow: "Exploration", nav: "Exploration",
         heading: "From sketch to wrist",
-        body: "Paper and Figma first, then the real thing on a real watch.",
-        // one panel, two loose clusters, like a moodboard (after the Tomo case study)
+        body: "Paper first: every state of the watch drawn out, three ways each, before any code.",
         board: {
-          label: "Sketch to device explorations",
-          clusters: [
-            { src: utterBoardSketches, label: "Sketches" },
-            { src: utterBoardDevice, label: "On the device" },
-          ],
+          label: "Sketch explorations",
+          clusters: [{ src: utterBoardSketches, label: "Sketches" }],
         },
       },
       {
         eyebrow: "Design decisions", nav: "Design decisions",
-        heading: "Three small calls on the wrist",
+        heading: "Small calls on the wrist",
         // one chapter: each call is its options in a line, then the sketch it came from
         decisions: [
           {
@@ -498,37 +492,40 @@ export const projects = [
             sketch: { src: utterSketchV3, bare: utterSketchV3Bare, label: "v3 · review screen" },
             why: "One glance to catch a bad take before it sends.",
           },
+          {
+            era: "Redesign",
+            options: ["A mic icon", "Waveform bars", "An orb"], chose: 2,
+            sketch: { src: utterSketchR1, label: "redesign · the mark" },
+            why: "A round, liquid gradient that drifts when idle and ripples when you talk. It's the button, the logo's colours and the loading state at once.",
+          },
+          {
+            era: "Redesign",
+            options: ["A recording dot", "Bars on black", "Flip to white"], chose: 1,
+            sketch: { src: utterSketchR2, label: "redesign · recording" },
+            why: "The watch stays true black so the orb is all you see, and the mic inside it turns into voice bars that follow your pitch.",
+          },
+          {
+            era: "Redesign",
+            options: ["A spinner", "A category label", "The orb guesses"], chose: 2,
+            sketch: { src: utterSketchR3, label: "redesign · sorting" },
+            why: "While you talk, the orb leans toward the colour of the kind it hears: violet for an idea, coral for a reminder.",
+          },
+          {
+            era: "Redesign",
+            options: ["One inbox list", "Filter pills", "A look per kind"], chose: 1,
+            sketch: { src: utterSketchR4, label: "redesign · today" },
+            why: "I built the paper look per kind (calendar pages, sticky notes) and it was too loud. One list, each card in its kind's colour, with pills to narrow it, reads faster.",
+          },
         ],
-      },
-      {
-        eyebrow: "Visual design", nav: "Visual design",
-        heading: "One amber accent on black",
-        body: "If it's yellow, it's the thing to tap. Each category gets its own colour: green Todo, orange Reminder, purple Idea, blue Note.",
-        carousel: [
-          { src: utterPhoneOnboarding, tall: true, caption: "Onboarding: record on your wrist, read on your phone, four categories." },
-          { src: utterPhoneRecord, tall: true, caption: "Record: hold the mic, or import the latest watch recording." },
-          { src: utterPhoneInbox, tall: true, caption: "Inbox: sorted into Todo, Reminder, Idea and Note." },
-        ],
-      },
-      {
-        eyebrow: "Final", nav: "Final app",
-        heading: "Four states, one gesture",
-        body: "Hold to talk, let go to review, tap to send.",
-        images: [
-          { src: utterWatchRecordReview, w: "w-[73%] md:w-[55%]", caption: "Record and review: a mic that breathes, a live waveform, then play, trash or send." },
-          { src: utterWatchSyncConfirm, w: "w-[47%] md:w-[35%]", caption: "Sync and confirm: a spinner during the handoff, then Sent to iPhone." },
-        ],
-        // the watch turning on its band, closing the case study
-        video: { src: utterHeroMp4, w: "w-[70%] md:w-[44%]", caption: "The finished watch app." },
       },
       {
         tag: "Impact",
         eyebrow: "Impact", nav: "Impact",
         heading: "A thought saved in one gesture",
         stats: [
-          { value: "1", label: "Gesture: hold, let go, send" },
-          { value: "4", label: "Categories every memo sorts into" },
-          { value: "12 kHz", label: "Mono audio, light enough to send" },
+          { value: "1", label: "Gesture: hold, let go, keep" },
+          { value: "4", label: "Kinds, each with its own colour" },
+          { value: "2", label: "Devices, one design language" },
         ],
       },
     ],
@@ -540,6 +537,7 @@ export const projects = [
       { name: "WatchConnectivity", icon: "sync" },
       { name: "AVFoundation", icon: "audio" },
       { name: "Speech", icon: "mic", note: "SFSpeechRecognizer" },
+      { name: "Swift Charts", icon: "chart" },
     ],
     metrics: [], // shown as the Impact chapter instead
     gallery: [], // extra full-width screenshots, shown numbered

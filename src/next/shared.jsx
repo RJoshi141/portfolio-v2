@@ -26,7 +26,7 @@ const BOX = {
   phone17: { aspect: "aspect-[450/920]", screen: { left: "5.2%", top: "2.4%", width: "89.6%", height: "95.2%" }, round: "rounded-[15%/7%]", under: true },
   landscape: { aspect: "aspect-[895/438]", screen: { left: "2.46%", top: "5.48%", width: "94.97%", height: "89.27%" }, round: "rounded-[7%/15%]", under: true },
   laptop: { aspect: "aspect-[1400/846]", screen: { left: "10.8%", top: "2.8%", width: "78.5%", height: "84.4%" }, round: "", under: true },
-  watch: { aspect: "aspect-[1347/1496]", screen: { left: "9.5%", top: "9.1%", width: "75.3%", height: "81.6%" }, round: "rounded-[14%/11.5%]", under: false },
+  watch: { aspect: "aspect-[1347/1496]", screen: { left: "9.5%", top: "9.1%", width: "75.3%", height: "81.6%" }, round: "rounded-[24%/20%]", under: false },
 };
 
 // a looping muted clip that always starts: React doesn't write the muted attribute, which can

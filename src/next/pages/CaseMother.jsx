@@ -8,15 +8,70 @@
 //     with grey captions under or beside them
 //   - the end: "Next project" on a black band, its cover running the full width
 // Used for projects with `mother: true` (Utter first); the rest keep CaseDrop or Case.
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { featured, selected, findProject } from "../../revamp/data/projects";
 import { Clip, Device, DragStrip, Grain, go, usePageMotion } from "../shared";
 import { Footer } from "../NextApp";
 import { CardArt, coverTone } from "./Work";
 import { GroupChat } from "./Case";
-// the watch turning on its band, keyed out of its flat grey backdrop (transparent)
-import welcomeWebm from "../../assets/case-studies/utter/hero-watch-3-alpha.webm";
-import welcomeMov from "../../assets/case-studies/utter/hero-watch-3-alpha.mov";
+// Utter: the shipped app (the redesign branch): real screen recordings, screenshots and the icon
+import utPhoneOnboardMp4 from "../../assets/case-studies/utter/v2/phone-onboarding.mp4";
+import utPhoneOnboardWebm from "../../assets/case-studies/utter/v2/phone-onboarding.webm";
+import utPhoneOnboardPoster from "../../assets/case-studies/utter/v2/phone-onboarding.jpg";
+import utPhoneTalkMp4 from "../../assets/case-studies/utter/v2/phone-transcribe.mp4";
+import utPhoneTalkWebm from "../../assets/case-studies/utter/v2/phone-transcribe.webm";
+import utPhoneTalkPoster from "../../assets/case-studies/utter/v2/phone-transcribe.jpg";
+import utWatchIntroMp4 from "../../assets/case-studies/utter/v2/watch-intro.mp4";
+import utWatchIntroWebm from "../../assets/case-studies/utter/v2/watch-intro.webm";
+import utWatchOrbMp4 from "../../assets/case-studies/utter/v2/watch-orb-idle.mp4";
+import utWatchOrbWebm from "../../assets/case-studies/utter/v2/watch-orb-idle.webm";
+import utInbox from "../../assets/case-studies/utter/v2/inbox.webp";
+import utInboxTodo from "../../assets/case-studies/utter/v2/inbox-todo.webp";
+import utInboxReminder from "../../assets/case-studies/utter/v2/inbox-reminder.webp";
+import utInboxIdea from "../../assets/case-studies/utter/v2/inbox-idea.webp";
+import utInboxNote from "../../assets/case-studies/utter/v2/inbox-note.webp";
+import utReview from "../../assets/case-studies/utter/v2/review.webp";
+import utEdit from "../../assets/case-studies/utter/v2/edit.webp";
+import utDelete from "../../assets/case-studies/utter/v2/delete.webp";
+import utInsightsCharts from "../../assets/case-studies/utter/v2/insights-charts.webp";
+import utSettings from "../../assets/case-studies/utter/v2/settings.webp";
+import utPills from "../../assets/case-studies/utter/v2/filter-pills-outlined-vs-selected.webp";
+import utPickers from "../../assets/case-studies/utter/v2/pickers-days-times-alerts.webp";
+import utOrbVoice from "../../assets/case-studies/utter/v2/orb-voice.webp";
+import utWatchKeep from "../../assets/case-studies/utter/v2/watch-2-review-keep-it.webp";
+import utWatchToday from "../../assets/case-studies/utter/v2/watch-3-today-list.webp";
+import utWatchEdit from "../../assets/case-studies/utter/v2/watch-4-thought-edit.webp";
+import utWatchFile from "../../assets/case-studies/utter/v2/watch-4b-thought-file-under.webp";
+import utWatchPie from "../../assets/case-studies/utter/v2/watch-6-your-week-pie.webp";
+import utIcon from "../../assets/case-studies/utter/v2/app-icon.webp";
+import utIconDark from "../../assets/case-studies/utter/v2/app-icon-dark.webp";
+import utIconTinted from "../../assets/case-studies/utter/v2/app-icon-tinted.webp";
+import utWatchCapture from "../../assets/case-studies/utter/v2/watch-1-capture-hold-to-talk.webp";
+import utWatchListening from "../../assets/case-studies/utter/v2/watch-listening.webp";
+import utWatchSent from "../../assets/case-studies/utter/v2/watch-sent.webp";
+// the user flows, one screen each (cut from the flow strips; the iPhone capture from your recording)
+import utCap1 from "../../assets/case-studies/utter/v2/flow/cap-1.webp";
+import utCap2 from "../../assets/case-studies/utter/v2/flow/cap-2.webp";
+import utCap3 from "../../assets/case-studies/utter/v2/flow/cap-3.webp";
+import utCap4 from "../../assets/case-studies/utter/v2/flow/cap-4.webp";
+import utWf6b from "../../assets/case-studies/utter/v2/flow/6-watch-capture-and-send-2.webp";
+import utWf6c from "../../assets/case-studies/utter/v2/flow/6-watch-capture-and-send-3.webp";
+import utFl3a from "../../assets/case-studies/utter/v2/flow/3-edit-and-refile-1.webp";
+import utFl3b from "../../assets/case-studies/utter/v2/flow/3-edit-and-refile-2.webp";
+import utFl3c from "../../assets/case-studies/utter/v2/flow/3-edit-and-refile-3.webp";
+import utFl4a from "../../assets/case-studies/utter/v2/flow/4-reminder-to-calendar-1.webp";
+import utFl4b from "../../assets/case-studies/utter/v2/flow/4-reminder-to-calendar-2.webp";
+import utFl5a from "../../assets/case-studies/utter/v2/flow/5-delete-with-confirm-1.webp";
+import utFl5b from "../../assets/case-studies/utter/v2/flow/5-delete-with-confirm-2.webp";
+import utFl7a from "../../assets/case-studies/utter/v2/flow/7-watch-browse-and-edit-1.webp";
+import utFl7b from "../../assets/case-studies/utter/v2/flow/7-watch-browse-and-edit-2.webp";
+import utFl7c from "../../assets/case-studies/utter/v2/flow/7-watch-browse-and-edit-3.webp";
+import utFl7d from "../../assets/case-studies/utter/v2/flow/7-watch-browse-and-edit-4.webp";
+import utFl7e from "../../assets/case-studies/utter/v2/flow/7-watch-browse-and-edit-5.webp";
+import utIphone from "../../assets/case-studies/iphone-frame.png";
+import utOrbMp4 from "../../assets/case-studies/utter/v2/orb-loop.mp4";
+import utOrbWebm from "../../assets/case-studies/utter/v2/orb-loop.webm";
+import utWatchFace from "../../assets/case-studies/utter/watch-ultra-face.webp"; // the Ultra face, no band
 // Joydrop: soft violet backdrops (made from the brand colours), the phone in a hand, the app icon
 import jdHandSearch from "../../assets/case-studies/joydrop/joydrop-iphone-search-hand.jpg";
 import jdBlurViolet from "../../assets/case-studies/joydrop/blur-violet.jpg";
@@ -198,6 +253,7 @@ const DecisionSlide = ({ d, k }) => (
   <div className="m-slide">
     <div className="m-slide-text">
       <p className="m-xl m-index">{String(k + 1).padStart(2, "0")}</p>
+      {d.era && <p className="m-grey m-era">{d.era}</p>}
       <p className="m-h">{d.options[d.chose]}</p>
       <p className="m-grey m-why">{d.why}</p>
     </div>
@@ -220,7 +276,7 @@ const DecisionSlide = ({ d, k }) => (
   </div>
 );
 
-const DecisionCarousel = ({ items, every = 5000 }) => {
+const DecisionCarousel = ({ items, every = 5000, Slide = DecisionSlide }) => {
   const n = items.length;
   const [at_, setAt] = useState(0); // 0..n, where n is the copy of the first slide
   const [snap, setSnap] = useState(false); // true for the one frame we jump without animating
@@ -255,7 +311,7 @@ const DecisionCarousel = ({ items, every = 5000 }) => {
         <div className={`m-car-track ${snap ? "is-snap" : ""}`} style={{ transform: `translateX(${-at_ * 100}%)` }} onTransitionEnd={settle}>
           {[...items, items[0]].map((d, k) => (
             <div key={k} className="m-car-cell" aria-hidden={k % n !== shown || (k === n && at_ !== n)}>
-              <DecisionSlide d={d} k={k % n} />
+              {Slide({ d, k: k % n }) /* both slides are plain, hook-free renders */}
             </div>
           ))}
         </div>
@@ -273,17 +329,239 @@ const DecisionCarousel = ({ items, every = 5000 }) => {
   );
 };
 
+// the shipped app's own colours: the four kinds (card gradient, dark stop to light), and the misty
+// slate backdrop the iPhone sits on (Theme.swift on the redesign branch)
+const UT_KINDS = [
+  { k: "todo", hex: "#7FBA9C", from: "#4E9C8F", to: "#B8D8A8", src: utInboxTodo, said: "buy oat milk and coffee beans" },
+  { k: "reminder", hex: "#EDA97F", from: "#E58A6B", to: "#F6D29B", src: utInboxReminder, said: "call mom about the weekend at 6pm" },
+  { k: "idea", hex: "#AE98EA", from: "#8A6FE0", to: "#D6C6F5", src: utInboxIdea, said: "a widget on the home screen" },
+  { k: "note", hex: "#8DB2D6", from: "#5C86B8", to: "#CFE6F2", src: utInboxNote, said: "that song from the café" },
+];
+const MIST = "radial-gradient(90% 60% at 50% 0%, rgba(255,255,255,.38), transparent 70%), linear-gradient(180deg, #A7B2C3 0%, #71819A 55%, #4A586F 100%)";
+// the onboarding's two colour fields: todo green into reminder coral, idea violet into coral
+const FIELD_GREEN = "radial-gradient(80% 70% at 15% 20%, #B8D8A8 0%, transparent 60%), radial-gradient(90% 80% at 90% 90%, #E58A6B 0%, transparent 65%), linear-gradient(160deg, #4E9C8F, #F6D29B)";
+const FIELD_VIOLET = "radial-gradient(80% 70% at 85% 15%, #D6C6F5 0%, transparent 60%), radial-gradient(90% 80% at 10% 95%, #E58A6B 0%, transparent 65%), linear-gradient(200deg, #8A6FE0, #F6D29B)";
+
+// an iPhone: the screen (a recording or a screenshot) inside the iPhone frame the case studies share
+const Phone = ({ src, mp4, webm, poster, alt = "", className = "", children }) => (
+  <Device kind="phone" frame={utIphone} className={`ut-phone ${className}`}>
+    {children || (mp4 ? <div role="img" aria-label={alt} className="w-full h-full"><Clip mp4={mp4} webm={webm} poster={poster} className="w-full h-full object-cover" /></div>
+      : <img src={src} alt={alt} loading="lazy" draggable={false} className="w-full h-full object-cover object-top" />)}
+  </Device>
+);
+
+// a watch screen inside the Ultra face (no band): a still or a loop
+const WatchFace = ({ src, mp4, webm, alt = "", className = "", children }) => (
+  <div className={`ut-watch ${className}`}>
+    <img src={utWatchFace} alt="" className="ut-watch-frame" />
+    <div className="ut-watch-screen" role={mp4 ? "img" : undefined} aria-label={mp4 ? alt : undefined}>
+      {children || (mp4 ? <Clip mp4={mp4} webm={webm} /> : <img src={src} alt={alt} loading="lazy" draggable={false} />)}
+    </div>
+  </div>
+);
+
+// the inbox's own filter pills, working: tap one and the phone shows the inbox filtered to it.
+// It steps through the kinds on its own until you pick one, and holds still if you prefer less motion.
+const KindFilter = () => {
+  const pills = [{ k: "all", src: utInbox }, ...UT_KINDS];
+  const [on, setOn] = useState(0);
+  const [mine, setMine] = useState(false);
+  const [seen, setSeen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: 0.4 });
+    io.observe(ref.current);
+    return () => io.disconnect();
+  }, []);
+  useEffect(() => {
+    if (mine || !seen || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setOn((i) => (i + 1) % pills.length), 2400);
+    return () => clearInterval(t);
+  }, [mine, seen, pills.length]);
+  return (
+    <div ref={ref} className="ut-filter">
+      <div className="ut-pills" role="group" aria-label="Filter the inbox by kind">
+        {pills.map((p, i) => (
+          <button key={p.k} type="button" aria-pressed={on === i} className={`ut-pill ${on === i ? "is-on" : ""}`}
+            onClick={() => { setMine(true); setOn(i); }}>
+            {p.from && <i style={{ background: `radial-gradient(circle at 35% 30%, ${p.to}, ${p.from})` }} />}{p.k}
+          </button>
+        ))}
+      </div>
+      <Phone className="ut-stack">
+        {pills.map((p, i) => <img key={p.k} src={p.src} alt={i === on ? `The inbox, showing ${p.k === "all" ? "every thought" : `only ${p.k}s`}` : ""} loading="lazy" className={i === on ? "is-on" : ""} />)}
+      </Phone>
+    </div>
+  );
+};
+
+// ---- the design calls, redrawn in the shipped design: three watches each, in the app's own black,
+// type and orb. The kept one is a real screen from the app; the two dropped ones are drawn in the same
+// style, so the choice is between finished-looking options, then fade back.
+const ORB = "radial-gradient(circle at 30% 25%, #CFE6F2 0%, transparent 45%), radial-gradient(circle at 75% 30%, #E58A6B 0%, transparent 50%), radial-gradient(circle at 40% 85%, #8A6FE0 0%, transparent 55%), radial-gradient(circle at 20% 70%, #4E9C8F 0%, transparent 50%), #9CC6EA";
+const Mk = ({ top, children, foot }) => (
+  <div className="ut-mock">
+    {top && <p className="ut-mock-top">{top}</p>}
+    <div className="ut-mock-mid">{children}</div>
+    {foot && <p className="ut-mock-foot">{foot}</p>}
+  </div>
+);
+const Rows = ({ n = 3 }) => Array.from({ length: n }, (_, i) => <span key={i} className="ut-mock-row"><i style={{ width: `${70 - i * 12}%` }} /><i style={{ width: "34%" }} /></span>);
+const UT_CALLS = [
+  {
+    q: "Starting a thought", options: ["Tap anywhere", "Hold a button", "Hold the orb"], chose: 2,
+    art: [
+      <Mk key="a" top="utter."><p className="ut-mock-big">tap<br />anywhere</p></Mk>,
+      <Mk key="b" top="utter." foot="release to stop"><span className="ut-mock-pill">hold to record</span></Mk>,
+      utWatchCapture,
+    ],
+    why: "Press to talk, let go to finish: the most natural gesture on a watch. The orb is big enough to find without looking.",
+  },
+  {
+    q: "Showing it's listening", options: ["Timer ring", "Pulsing dot", "Bars in the orb"], chose: 2,
+    art: [
+      <Mk key="a" foot="listening"><span className="ut-mock-ring">0:03</span></Mk>,
+      <Mk key="b"><span className="ut-mock-rec"><i />recording 0:03</span></Mk>,
+      utWatchListening,
+    ],
+    why: "The mic inside the orb turns into voice bars that follow your pitch, so you can see it hears you. The screen stays true black around it.",
+  },
+  {
+    q: "Before it sends", options: ["Send straight away", "Swipe to decide", "Keep it?"], chose: 2,
+    art: [
+      <Mk key="a" foot="sent to iPhone"><span className="ut-mock-check">✓</span></Mk>,
+      <Mk key="b" foot="← toss · keep →"><span className="ut-mock-card">remind me to call the dentist…</span></Mk>,
+      utWatchKeep,
+    ],
+    why: "One glance to play back a bad take before it goes: toss it, or send it to the phone.",
+  },
+  {
+    q: "After it's sent", options: ["Just a buzz", "A toast", "Sent, and what's next"], chose: 2,
+    art: [
+      <Mk key="a" top="utter." foot="hold to talk"><span className="ut-mock-orb is-small" style={{ background: ORB }} /><span className="ut-mock-buzz">≋</span></Mk>,
+      <Mk key="b" top={<span className="ut-mock-toast">✓ sent to iPhone</span>}><span className="ut-mock-orb is-dim" style={{ background: ORB }} /></Mk>,
+      utWatchSent,
+    ],
+    why: "“sent. your phone will sort it” says it worked and where to look, then the watch goes back to listening.",
+  },
+  {
+    q: "Browsing on the wrist", options: ["A black list", "Category tabs", "Kind-coloured cards"], chose: 2,
+    art: [
+      <Mk key="a" top="inbox"><Rows /></Mk>,
+      <Mk key="b"><span className="ut-mock-tabs"><b>todo</b><span>reminder</span><span>idea</span></span><Rows n={2} /></Mk>,
+      utWatchToday,
+    ],
+    why: "The same misty slate and the same card colours as the iPhone: a coral card is a reminder on both, no reading needed.",
+  },
+  {
+    q: "Fixing a thought", options: ["Say it again", "A menu", "The iPhone's edit sheet"], chose: 2,
+    art: [
+      <Mk key="a" foot="say it again"><span className="ut-mock-orb" style={{ background: ORB }} /></Mk>,
+      <Mk key="b" top="options"><span className="ut-mock-menu"><span>change kind ›</span><span>set a time ›</span><span className="is-red">delete</span></span></Mk>,
+      utWatchFile,
+    ],
+    why: "The text in a white card, then the same file-under pills as the phone. One way to edit, wherever you are.",
+  },
+  {
+    q: "Your week", options: ["Just a number", "An activity ring", "A small pie"], chose: 2,
+    art: [
+      <Mk key="a" top="your week."><p className="ut-mock-num">12<small>thoughts</small></p></Mk>,
+      <Mk key="b" top="your week."><span className="ut-mock-donut" /></Mk>,
+      utWatchPie,
+    ],
+    why: "A ring hid which kind was which. A pie with a legend reads at a glance, and it's the same chart as the iPhone's.",
+  },
+];
+const UtCallSlide = ({ d, k }) => (
+  <div className="m-slide">
+    <div className="m-slide-text">
+      <p className="m-xl m-index">{String(k + 1).padStart(2, "0")}</p>
+      <p className="m-grey m-era">{d.q}</p>
+      <p className="m-h">{d.options[d.chose]}</p>
+      <p className="m-grey m-why">{d.why}</p>
+    </div>
+    <figure className="m-fig m-trio ut-trio">
+      {d.art.map((a, i) => (
+        <div key={i} className={`ut-trio-cell ${i === d.chose ? "is-kept" : ""}`}>
+          {typeof a === "string" ? <WatchFace src={a} alt={d.options[i]} /> : <WatchFace alt="">{a}</WatchFace>}
+          <p className="ut-trio-label">{i === d.chose ? <><span className="m-kept-tag">Kept</span> {d.options[i]}</> : <span className="m-strike">{d.options[i]}</span>}</p>
+        </div>
+      ))}
+    </figure>
+  </div>
+);
+
+// the user flows as flows: each screen in its device, the gesture that moves you on written over the
+// arrow between them. Pick a flow on the left; its steps come in one after another.
+const UT_FLOWS = [
+  { t: "Capture on the iPhone", d: "Hold the orb, talk, let go, save.", kind: "phone",
+    steps: [[utCap1, "Inbox"], [utCap2, "Listening"], [utCap3, "got it."], [utCap4, "Filed as an idea"]], acts: ["hold the orb", "let go", "save"] },
+  { t: "Capture on the watch", d: "Hold, talk, keep it, sent.", kind: "watch",
+    steps: [[utWf6b, "Hold to talk"], [utWatchListening, "Listening"], [utWf6c, "keep it?"], [utWatchSent, "sent."]], acts: ["hold", "let go", "send"] },
+  { t: "Edit and re-file", d: "Open a thought, change it, back to the list.", kind: "phone",
+    steps: [[utFl3a, "A todo"], [utFl3b, "edit."], [utFl3c, "Back in the inbox"]], acts: ["tap it", "save"] },
+  { t: "Reminder to Calendar", d: "From a reminder card into Calendar.", kind: "phone",
+    steps: [[utFl4a, "A reminder"], [utFl4b, "add to calendar."]], acts: ["tap the calendar button"] },
+  { t: "Delete, safely", d: "Swipe, then confirm.", kind: "phone",
+    steps: [[utFl5a, "Swipe a card"], [utFl5b, "delete this thought?"]], acts: ["swipe left"] },
+  { t: "Browse on the watch", d: "Recent, edit, file under, your week.", kind: "watch",
+    steps: [[utFl7a, "recent."], [utFl7b, "edit."], [utFl7c, "file under"], [utFl7d, "your week."], [utFl7e, "The pie"]], acts: ["tap a card", "scroll", "swipe across", "scroll"] },
+];
+const UtFlows = () => {
+  const [on, setOn] = useState(0);
+  const f = UT_FLOWS[on];
+  return (
+    <Grid className="m-gap m-top">
+      <ol className="ut-flows" style={at("1 / span 3")}>
+        {UT_FLOWS.map((x, i) => (
+          <li key={x.t}>
+            <button type="button" aria-pressed={on === i} className={on === i ? "is-on" : ""} onClick={() => setOn(i)}>
+              <span className="m-num">{String(i + 1).padStart(2, "0")}</span>
+              <span><span className="m-h">{x.t}</span><span className="m-grey">{x.d}</span></span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <Fig col="4 / span 9">
+        <div className={`ut-flow is-${f.kind} n-${f.steps.length}`} key={on} role="list" aria-label={`User flow: ${f.t}`}>
+          {f.steps.map(([src, label], i) => (
+            <Fragment key={label}>
+              {i > 0 && <span className="ut-flow-act" style={{ "--i": i * 2 - 1 }} aria-hidden><em>{f.acts[i - 1]}</em><i /></span>}
+              <div className="ut-flow-step" role="listitem" style={{ "--i": i * 2 }}>
+                {f.kind === "phone" ? <Phone src={src} alt={label} /> : <WatchFace src={src} alt={label} />}
+                <p><span className="m-num">{String(i + 1).padStart(2, "0")}</span> {label}</p>
+              </div>
+            </Fragment>
+          ))}
+        </div>
+      </Fig>
+    </Grid>
+  );
+};
+
+// the wordmark, set live: "utter" and a full stop that is a tiny swirling orb
+const Wordmark = () => (
+  <p className="ut-word" aria-label="utter.">utter<span className="ut-dot" aria-hidden /></p>
+);
+
 const UtterPage = ({ p }) => {
   const S = (e) => p.sections.find((s) => s.eyebrow === e);
   const solution = S("Solution"), problem = S("Problem"), exploration = S("Exploration");
-  const decisions = S("Design decisions"), visual = S("Visual design"), final = S("Final"), impact = S("Impact");
+  const decisions = S("Design decisions"), impact = S("Impact");
   const { watch, phone } = solution.duo;
-  const [sketches, device] = exploration.board.clusters;
+  const [sketches] = exploration.board.clusters;
   return (
-    <>
+    <div className="ut">
       <Opening
         p={p}
-        cover={<img src={p.heroImage} alt="Utter's welcome screen on an Apple Watch, on a wrist" className="m-cover-img" />}
+        cover={
+          // the wrist photo, with the shipped app recording a thought on the watch screen
+          <video autoPlay muted loop playsInline poster={p.heroVideo.poster} className="m-cover-img" style={{ objectPosition: "50% 50%" }}
+            ref={(v) => v && (v.muted = true)} aria-label="Utter on an Apple Watch, on a wrist: hold to talk, the orb listens, the thought is sent">
+            <source src={p.heroVideo.webm} type="video/webm" />
+            <source src={p.heroVideo.mp4} type="video/mp4" />
+          </video>
+        }
         lead={`${p.tagline}.`}
         facts={[
           ["What I did", p.role.replace(/^Solo:\s*/i, "").replace(/^./, (c) => c.toUpperCase())],
@@ -291,38 +569,36 @@ const UtterPage = ({ p }) => {
           ["Built with", p.stack.join(", ")],
           ...(p.github ? [["Code", <a key="gh" href={p.github} target="_blank" rel="noopener noreferrer" className="m-link">GitHub</a>]] : []),
         ]}
-        intro={[p.summary, problem.body, solution.body]}
+        intro={[p.summary, problem.body, "So the whole app is one gesture: hold, say it, let go. It works out whether you said a todo, a reminder, an idea or a note, and gives each kind its own colour so you can tell them apart at a glance."]}
       />
 
-      {/* the welcome screen, cut out of its grey backdrop and floating off to the right, its three
-          lines set big down the left, stepping in as they go */}
+      {/* the promise in three lines down the left; the onboarding (a real recording) plays beside them */}
       <Grid className="m-gap m-welcome">
         <ol className="m-welcome-lines" style={at("1 / span 7")}>
-          {["Hold to record a thought.", "Send it to your iPhone.", "It's transcribed and sorted."].map((t, i) => (
+          {["Hold the orb and say it.", "Let go. It's transcribed.", "It sorts itself into a kind."].map((t, i) => (
             <li key={t} data-fade style={{ "--i": i }}>
               <span className="m-num">{String(i + 1).padStart(2, "0")}</span>
               <span className="m-xl">{t}</span>
             </li>
           ))}
         </ol>
-        <figure data-fade className="m-fig m-welcome-watch" style={at("8 / span 5")}>
-          <video autoPlay muted loop playsInline className="w-full h-auto" ref={(v) => v && (v.muted = true)}>
-            {/* Safari: HEVC with alpha; others: VP9 with alpha */}
-            <source src={welcomeMov} type='video/mp4; codecs="hvc1"' />
-            <source src={welcomeWebm} type="video/webm" />
-          </video>
-          <figcaption className="m-cap">The welcome screen, in three lines.</figcaption>
-        </figure>
+        <Fig col="8 / span 5" caption="The onboarding, all three screens: say it, hold to talk, sorted for you.">
+          <Panel bg={FIELD_GREEN} ratio="4 / 5" className="grain ut-grain">
+            <Phone mp4={utPhoneOnboardMp4} webm={utPhoneOnboardWebm} poster={utPhoneOnboardPoster} alt="Utter's onboarding on an iPhone" className="h-[84%]" />
+          </Panel>
+        </Fig>
       </Grid>
 
-      <Section title={solution.heading} body="Two apps, one job each. The watch only listens; the phone does the reading and the sorting.">
+      <Section title={solution.heading} body="Two apps, one job each. The watch only listens; the phone does the reading and the sorting. Both recordings below are one take: a thought said into the watch, then the same thought arriving on the phone.">
         {/* the pair: four columns on the left, seven on the right (Mother's 453 + 808) */}
         <Grid className="m-gap m-top">
           <Fig col="1 / span 4" caption={watch.caption}>
-            <Panel bg={watch.tone}><Watch w={watch} className="w-[46%]" /></Panel>
+            <Panel bg="#0b0b0c" className="ut-black"><Watch w={watch} className="w-[50%]" /></Panel>
           </Fig>
           <Fig col="6 / span 7" caption={phone.caption}>
-            <Panel bg={phone.tone}><Device kind="phone" frame={phone.frame} mp4={phone.mp4} webm={phone.webm} className="h-[84%] drop-shadow-[0_30px_40px_rgba(0,0,0,0.3)]" /></Panel>
+            <Panel bg={FIELD_VIOLET} ratio="7 / 4" className="grain ut-grain">
+              <Phone mp4={phone.mp4} webm={phone.webm} poster={phone.poster} alt="A thought from the watch arriving on the iPhone, transcribed" className="h-[86%]" />
+            </Panel>
           </Fig>
         </Grid>
       </Section>
@@ -342,48 +618,131 @@ const UtterPage = ({ p }) => {
       </Section>
 
       <Section title={exploration.heading} body={exploration.body}>
-        {/* the sketches across all twelve columns, then the device board in nine with its note beside */}
         <Grid className="m-gap m-top">
           <Fig col="1 / span 12" caption="Sketches: the phone screen and the watch states, drawn and labelled before any code." capCol="28rem">
             <img src={sketches.src} alt="Sketches of Utter's iPhone and watch screens" loading="lazy" className="m-img" />
           </Fig>
         </Grid>
-        <Grid className="m-gap">
-          <p className="m-cap m-side" style={at("1 / span 3")}>On the device: the same screens on a real watch, to check sizes, contrast and reach.</p>
-          <Fig col="4 / span 9">
-            <img src={device.src} alt="Utter's screens tried on a real Apple Watch" loading="lazy" className="m-img" />
-          </Fig>
-        </Grid>
       </Section>
 
-      <Section title={decisions.heading} body="Each one started as three options on paper. The one I kept stays in ink; the two I dropped fade back.">
-        <DecisionCarousel items={decisions.decisions} />
+      <Section title={decisions.heading} body="Seven calls, each one made between three options. The one I kept is the real screen from the app; the two I dropped are drawn in the same style, and fade back.">
+        <DecisionCarousel items={UT_CALLS} Slide={UtCallSlide} every={6000} />
       </Section>
 
       <Statement text={`${problem.heading}. By the time you unlock your phone, the thought is gone.`} />
 
-      <Section title={visual.heading} body={visual.body}>
-        {/* three squares in a row, four columns each (Mother's 1 /3 strip) */}
+      <Section title="One colour per kind" body={[
+        "Four kinds, four colours: todo green, reminder coral, idea violet, note blue. They come back everywhere: the cards, the pills, the charts, the app icon and the orb itself.",
+        "Once a card is filled with its kind's colour, a tag and an icon have nothing left to say, so they went. The cards sit on a misty, grainy slate with white type, and white is kept for what you can tap.",
+      ]}>
         <Grid className="m-gap m-top">
-          {visual.carousel.map((c, i) => (
-            <Fig key={c.src} col={`${1 + i * 4} / span 4`} caption={c.caption}>
-              <Panel bg="#efeee9"><img src={c.src} alt="" loading="lazy" className="h-[82%] w-auto drop-shadow-[0_24px_30px_rgba(0,0,0,0.22)]" /></Panel>
+          {/* the palette as tall strips (each a card's own gradient), a thought in each like the inbox */}
+          <Fig col="1 / span 7" caption="The four kind colours, each the gradient its cards are filled with.">
+            <div className="ut-strips">
+              {UT_KINDS.map((c) => (
+                <div key={c.k} className="grain ut-grain" style={{ background: `linear-gradient(170deg, ${c.from}, ${c.to})` }}>
+                  <p className="ut-strip-said">{c.said}</p>
+                  <p className="ut-strip-name">{c.k}<br />{c.hex}</p>
+                </div>
+              ))}
+            </div>
+          </Fig>
+          <Fig col="8 / span 5" caption="Tap a pill: the inbox's own filters. Outlined until chosen, then solid white.">
+            <Panel bg={MIST} ratio="5 / 7" className="grain ut-grain"><KindFilter /></Panel>
+          </Fig>
+        </Grid>
+        <Grid className="m-gap">
+          <p className="m-cap m-side" style={at("1 / span 3")}>The same pill everywhere a choice is made: filters, kinds, days, times and alerts.</p>
+          <Fig col="4 / span 9">
+            <img src={utPills} alt="The filter pills: all selected in solid white, todo, reminder and idea outlined" loading="lazy" className="m-img ut-round" />
+          </Fig>
+        </Grid>
+      </Section>
+
+      <Section title="Say it, see it" body={[
+        "Hold the orb anywhere in the app. The mic gives way to voice bars that follow your pitch, your words appear above it as you speak, and the orb drifts toward the colour of the kind it hears.",
+        "Let go and one sheet opens. Fix a word, change the kind, give a reminder a day, a time and an alert. Editing an old thought opens the same sheet, so it always works the same way.",
+      ]}>
+        <Grid className="m-gap m-top">
+          <Fig col="1 / span 5" caption="Recorded on the iPhone: “sounds like an idea”, then filed as one.">
+            <Panel bg={MIST} ratio="4 / 5" className="grain ut-grain">
+              <Phone mp4={utPhoneTalkMp4} webm={utPhoneTalkWebm} poster={utPhoneTalkPoster} alt="Recording an idea on the iPhone: live words, the orb turning violet, the review sheet" className="h-[86%]" />
+            </Panel>
+          </Fig>
+          <Fig col="6 / span 7" caption="got it. for a new thought, edit. for an old one: the same sheet. The kind is guessed (✦ guessed) and stays one tap from changing.">
+            <Panel bg="#efeee9" ratio="7 / 5" className="grain ut-grain ut-pair">
+              <Phone src={utReview} alt="The got it sheet: the words, file under reminder, a date, a time and an alert" className="h-[80%]" />
+              <Phone src={utEdit} alt="The edit sheet for an existing todo" className="h-[80%]" />
+            </Panel>
+          </Fig>
+        </Grid>
+        <Grid className="m-gap">
+          <Fig col="2 / span 4" caption="While you talk, the mic becomes live voice bars.">
+            <Panel bg="#fff" ratio="1 / 1" className="grain ut-grain"><img src={utOrbVoice} alt="The orb with white voice bars in its middle" loading="lazy" className="w-[78%] h-auto" /></Panel>
+          </Fig>
+          <Fig col="7 / span 5" caption="When: day tiles, times and alerts, in the same pills.">
+            <img src={utPickers} alt="The when picker: file under, day tiles, times and alerts" loading="lazy" className="m-img ut-round" />
+          </Fig>
+        </Grid>
+      </Section>
+
+      <Section title="User flows" body="Six paths through the app, step by step, with the gesture that moves you on. Pick one.">
+        <UtFlows />
+      </Section>
+
+      <Section title="The rest of the app" body="Insights for the week (what you talk about, and when you think out loud), and settings in grouped white cards with no dividers. Deleting always asks first, with one solid red button.">
+        <Grid className="m-gap m-top">
+          {[
+            [utInsightsCharts, "Insights: the last seven days, a pie of the kinds, the hours you talk.", "Insights charts"],
+            [utSettings, "Settings: is the watch paired, export, replay the intro.", "Settings"],
+            [utDelete, "Delete asks first.", "The delete confirmation"],
+          ].map(([src, cap, alt], i) => (
+            <Fig key={alt} col={`${1 + i * 4} / span 4`} caption={cap}>
+              <Panel bg="#efeee9" ratio="4 / 5" className="grain ut-grain"><Phone src={src} alt={alt} className="h-[84%]" /></Panel>
             </Fig>
           ))}
         </Grid>
       </Section>
 
-      <Section title={final.heading} body={final.body}>
-        {/* the watch states on the page itself (transparent pngs), eight columns, then the handoff in five */}
+      <Section title="On the watch" body={[
+        "The capture screen stays true black, so the orb is the only thing on it (and it's kinder to the battery). Hold, talk, keep it.",
+        "Swipe across and the watch takes on the iPhone's look: the same misty slate, the same kind-coloured cards, the same edit screen and the same pie.",
+      ]}>
         <Grid className="m-gap m-top">
-          <Fig col="3 / span 8" caption={final.images[0].caption}>
-            <img src={final.images[0].src} alt="The watch app recording, then reviewing" loading="lazy" className="m-img" />
+          <Fig col="1 / span 12" caption="Capture: the intro, hold to talk, keep it?">
+            <div className="ut-band grain ut-grain" style={{ background: "#efeee9" }}>
+              <WatchFace mp4={utWatchIntroMp4} webm={utWatchIntroWebm} alt="The watch intro: thought pills drifting over a green and coral field" />
+              <WatchFace mp4={utWatchOrbMp4} webm={utWatchOrbWebm} alt="The watch home screen: the orb, hold to talk" />
+              <WatchFace src={utWatchKeep} alt="Keep it? Play back, toss or send" />
+            </div>
           </Fig>
         </Grid>
         <Grid className="m-gap">
-          <p className="m-cap m-side" style={at("1 / span 4")}>{final.images[1].caption}</p>
-          <Fig col="6 / span 5">
-            <img src={final.images[1].src} alt="The watch syncing, then confirming Sent to iPhone" loading="lazy" className="m-img" />
+          <Fig col="1 / span 12" caption="Browsing: recent thoughts, editing one, filing it, your week.">
+            <div className="ut-band ut-black">
+              <WatchFace src={utWatchToday} alt="Recent thoughts on the watch, a coral reminder card" />
+              <WatchFace src={utWatchEdit} alt="The watch edit screen" />
+              <WatchFace src={utWatchFile} alt="File under: todo, reminder, idea, note" />
+              <WatchFace src={utWatchPie} alt="Your week: streak, peak hour and a pie of the kinds" />
+            </div>
+          </Fig>
+        </Grid>
+      </Section>
+
+      <Section title="The orb is the brand" body="One shape does three jobs: the button you hold, the mark in the wordmark, and the colours of the app icon. The icon is a lowercase u over the four kind colours, in light, dark and tinted.">
+        <Grid className="m-gap m-top">
+          <Fig col="1 / span 8" caption="The app icon, light, dark and tinted.">
+            <Panel bg={MIST} ratio="2 / 1" className="grain ut-grain ut-icons">
+              {[[utIcon, "light"], [utIconDark, "dark"], [utIconTinted, "tinted"]].map(([src, n]) => <img key={n} src={src} alt={`The Utter app icon, ${n}`} loading="lazy" />)}
+            </Panel>
+          </Fig>
+          <Fig col="9 / span 4" caption="The orb at rest: it never quite sits still.">
+            <Panel bg="#efeee9" ratio="1 / 1" className="grain ut-grain"><div className="ut-orb"><Clip mp4={utOrbMp4} webm={utOrbWebm} /></div></Panel>
+          </Fig>
+        </Grid>
+        <Grid className="m-gap">
+          <Fig col="1 / span 12" caption="The wordmark: SF Pro, lowercase, and a full stop that is a tiny orb.">
+            <Panel bg={MIST} ratio="12 / 4" className="grain ut-grain"><Wordmark /></Panel>
           </Fig>
         </Grid>
       </Section>
@@ -400,7 +759,7 @@ const UtterPage = ({ p }) => {
       </Section>
 
       <Section title="Tools" body={p.tools.map((t) => (t.note ? `${t.name} (${t.note})` : t.name)).join(", ")} />
-    </>
+    </div>
   );
 };
 
