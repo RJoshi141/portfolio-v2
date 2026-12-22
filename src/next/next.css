@@ -2249,3 +2249,59 @@ a.foot-book:active { transform: scale(.94); transition-duration: .12s; }
 .case-mother .ut-phone img, .case-mother .ut-phone video { object-position: 50% 0 !important; transform: translateY(.45%); }
 /* the screen's own corners tighter than the frame's opening, so the picture runs into the corners under the bezel */
 .case-mother .ut-phone > div { border-radius: 12% / 5.6% !important; }
+
+/* ---------------------------------------------------------------- Utter: the design ideas, as hairline drawings */
+.case-mother .ut-strip .strip { padding: 0 20px; margin: 0 -20px; scrollbar-width: none; }
+.case-mother .ut-strip .strip::-webkit-scrollbar { display: none; }
+.case-mother .ut-sketch { flex: 0 0 min(64vw, 60rem); margin: 0; }
+@media (max-width: 767px) { .case-mother .ut-sketch { flex-basis: 88vw; } }
+.case-mother .ut-sketch .m-num { display: inline; margin-right: .4rem; color: #16161a; }
+.ut-sk { display: block; width: 100%; height: auto; border: 1px solid rgba(22, 22, 26, .08); font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
+.ut-sk .d { fill: none; stroke: #16161a; stroke-width: calc(2.4px / var(--s, 1)); stroke-linecap: round; stroke-linejoin: round; }
+.ut-sk .d.thin { stroke-width: calc(1.5px / var(--s, 1)); }
+.ut-sk .d.faint { stroke-width: calc(1.5px / var(--s, 1)); stroke: rgba(22, 22, 26, .34); }
+.ut-sk .d.dash { stroke-width: calc(1.5px / var(--s, 1)); stroke: rgba(22, 22, 26, .4); stroke-dasharray: 4 7; }
+.ut-sk .d.lead { stroke-width: 1.5px; stroke: rgba(22, 22, 26, .55); }
+.ut-sk .d.dash-lead { stroke-width: 2px; stroke-dasharray: 2 10; }
+.ut-sk text { fill: #8a8984; font-size: 21px; }
+.ut-sk .sk-title { fill: #16161a; font-size: 42px; font-weight: 500; letter-spacing: -.02em; }
+.ut-sk .sk-num { font-size: 24px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.ut-sk .sk-sub { font-size: 22px; }
+.ut-sk .sk-h { fill: #16161a; font-size: 26px; font-weight: 500; letter-spacing: -.01em; }
+.ut-sk .sk-h.soft { fill: #8a8984; }
+.ut-sk .sk-n { fill: #16161a; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ut-sk .sk-p { font-size: 21px; }
+.ut-sk .sk-in { font-size: 14px; }
+.ut-sk .sk-in.ink, .ut-sk .sk-in.strong { fill: #16161a; }
+.ut-sk .sk-in.strong { font-size: 22px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.ut-sk .sk-in.big { font-size: 19px; font-weight: 500; }
+.ut-sk .sk-mark { fill: #16161a; font-size: 26px; font-weight: 600; letter-spacing: -.03em; }
+/* traced in once on screen: strokes draw, words and dots fade after them */
+.ut-sk .d, .ut-sk .f { opacity: 0; }
+.ut-sk.on .d { opacity: 1; animation: ut-draw 1.1s cubic-bezier(.6, 0, .2, 1) var(--d, 0s) backwards; }
+.ut-sk.on .f { opacity: 1; transition: opacity .6s ease calc(var(--d, 0s) + .2s); }
+.ut-sk.on .d.dash, .ut-sk.on .d.dash-lead { animation-name: ut-fade; }
+@keyframes ut-draw { from { opacity: 1; stroke-dasharray: 1 1; stroke-dashoffset: 1; } to { opacity: 1; stroke-dasharray: 1 1; stroke-dashoffset: 0; } }
+@keyframes ut-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ut-sk .d, .ut-sk .f { opacity: 1; animation: none !important; transition: none !important; } }
+/* the solution pair: strapless watch and a larger phone, side by side in one panel */
+.case-mother .ut-duo { display: flex; align-items: center; justify-content: center; gap: 7%; width: 100%; height: 100%; }
+.case-mother .ut-duo > .ut-watch { flex: none; width: 18%; }
+.case-mother .ut-duo > .ut-phone { flex: none; height: 92%; width: auto; }
+/* the decision watches: a little smaller, with room under the labels so the Kept pill isn't clipped by the carousel */
+@media (min-width: 768px) { .case-mother .m-slide .ut-trio { grid-column: 5 / span 6; } }
+.case-mother .ut-trio { gap: 9%; padding-bottom: .75rem; }
+.case-mother .ut-trio-label { line-height: 1.6; }
+/* the origin beats: a big line, then a short grey paragraph under it */
+.case-mother .ut-origin .m-xl { display: block; }
+.case-mother .ut-origin-p { display: block; max-width: 34rem; margin-top: .75rem; }
+/* the pair with no backdrop: the devices sit straight on the page */
+.case-mother .ut-duo-plain { aspect-ratio: 2 / 1; }
+@media (max-width: 767px) { .case-mother .ut-duo-plain { aspect-ratio: 5 / 4; } }
+/* the filter now sits on warm white, so its pills turn to ink: outlined until chosen, then solid black */
+.case-mother .ut-filter .ut-pill { color: #16161a; border-color: rgba(22,22,26,.28); background: rgba(255,255,255,.5); }
+.case-mother .ut-filter .ut-pill:hover { background: rgba(22,22,26,.06); }
+.case-mother .ut-filter .ut-pill.is-on { background: #16161a; color: #fff; border-color: #16161a; }
+.case-mother .ut-filter .ut-pill:focus-visible { outline-color: #16161a; }
+/* the drag strips sit in a full-width row already, so they pad to the gutter instead of pulling past it (that made the page scroll sideways) */
+.case-mother .ut-strip .strip, .case-mother .ev-strip .strip { margin-left: 0 !important; margin-right: 0 !important; padding-left: var(--m-gut, 20px) !important; padding-right: var(--m-gut, 20px) !important; }

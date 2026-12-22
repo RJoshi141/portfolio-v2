@@ -14,6 +14,7 @@ import { Clip, Device, DragStrip, Grain, go, usePageMotion } from "../shared";
 import { Footer } from "../NextApp";
 import { CardArt, coverTone } from "./Work";
 import { GroupChat } from "./Case";
+import { UtSketches } from "./UtterSketches";
 // Utter: the shipped app (the redesign branch): real screen recordings, screenshots and the icon
 import utPhoneOnboardMp4 from "../../assets/case-studies/utter/v2/phone-onboarding.mp4";
 import utPhoneOnboardWebm from "../../assets/case-studies/utter/v2/phone-onboarding.webm";
@@ -71,6 +72,7 @@ import utFl7e from "../../assets/case-studies/utter/v2/flow/7-watch-browse-and-e
 import utIphone from "../../assets/case-studies/iphone-frame.png";
 import utOrbMp4 from "../../assets/case-studies/utter/v2/orb-loop.mp4";
 import utOrbWebm from "../../assets/case-studies/utter/v2/orb-loop.webm";
+import utBrandWrist from "../../assets/case-studies/utter/v2/brand-wrist.webp"; // the icon as a full watch face, on a wrist
 import utWatchFace from "../../assets/case-studies/utter/watch-ultra-face.webp"; // the Ultra face, no band
 // Joydrop: soft violet backdrops (made from the brand colours), the phone in a hand, the app icon
 import jdHandSearch from "../../assets/case-studies/joydrop/joydrop-iphone-search-hand.jpg";
@@ -337,6 +339,8 @@ const UT_KINDS = [
   { k: "idea", hex: "#AE98EA", from: "#8A6FE0", to: "#D6C6F5", src: utInboxIdea, said: "a widget on the home screen" },
   { k: "note", hex: "#8DB2D6", from: "#5C86B8", to: "#CFE6F2", src: utInboxNote, said: "that song from the café" },
 ];
+// idea lilac into note sky: two kind colours, soft, for the recording that ends up filed as an idea
+const FIELD_LILAC = "radial-gradient(70% 60% at 15% 10%, #E4D8FA 0%, transparent 70%), linear-gradient(160deg, #CDBDF3 0%, #C9DDF0 100%)";
 const MIST = "radial-gradient(90% 60% at 50% 0%, rgba(255,255,255,.38), transparent 70%), linear-gradient(180deg, #A7B2C3 0%, #71819A 55%, #4A586F 100%)";
 // the onboarding's two colour fields: todo green into reminder coral, idea violet into coral
 const FIELD_GREEN = "radial-gradient(80% 70% at 15% 20%, #B8D8A8 0%, transparent 60%), radial-gradient(90% 80% at 90% 90%, #E58A6B 0%, transparent 65%), linear-gradient(160deg, #4E9C8F, #F6D29B)";
@@ -572,13 +576,17 @@ const UtterPage = ({ p }) => {
         intro={[p.summary, problem.body, "So the whole app is one gesture: hold, say it, let go. It works out whether you said a todo, a reminder, an idea or a note, and gives each kind its own colour so you can tell them apart at a glance."]}
       />
 
-      {/* the promise in three lines down the left; the onboarding (a real recording) plays beside them */}
+      {/* how the idea came to be, in three beats down the left; the onboarding (a real recording) plays beside them */}
       <Grid className="m-gap m-welcome">
-        <ol className="m-welcome-lines" style={at("1 / span 7")}>
-          {["Hold the orb and say it.", "Let go. It's transcribed.", "It sorts itself into a kind."].map((t, i) => (
-            <li key={t} data-fade style={{ "--i": i }}>
+        <ol className="m-welcome-lines ut-origin" style={at("1 / span 7")}>
+          {[
+            ["It started with a lost thought.", "Ideas kept turning up on walks, in the car, mid-workout, and were gone by the time a notes app opened. The one thing always within reach was the watch."],
+            ["Paper first, then the wrist.", "I drew every watch state three ways before any code, then built it in SwiftUI: the watch only listens, and the iPhone does the transcribing and sorting."],
+            ["Then I made it calm.", "The first build gave every kind its own paper look, and it was loud. The redesign kept one orb, four colours and very little else."],
+          ].map(([h, t], i) => (
+            <li key={h} data-fade style={{ "--i": i }}>
               <span className="m-num">{String(i + 1).padStart(2, "0")}</span>
-              <span className="m-xl">{t}</span>
+              <span><span className="m-xl">{h}</span><span className="m-grey ut-origin-p">{t}</span></span>
             </li>
           ))}
         </ol>
@@ -590,15 +598,15 @@ const UtterPage = ({ p }) => {
       </Grid>
 
       <Section title={solution.heading} body="Two apps, one job each. The watch only listens; the phone does the reading and the sorting. Both recordings below are one take: a thought said into the watch, then the same thought arriving on the phone.">
-        {/* the pair: four columns on the left, seven on the right (Mother's 453 + 808) */}
+        {/* the pair in one frame: the watch that sends beside the phone that receives */}
         <Grid className="m-gap m-top">
-          <Fig col="1 / span 4" caption={watch.caption}>
-            <Panel bg="#0b0b0c" className="ut-black"><Watch w={watch} className="w-[50%]" /></Panel>
-          </Fig>
-          <Fig col="6 / span 7" caption={phone.caption}>
-            <Panel bg={FIELD_VIOLET} ratio="7 / 4" className="grain ut-grain">
-              <Phone mp4={phone.mp4} webm={phone.webm} poster={phone.poster} alt="A thought from the watch arriving on the iPhone, transcribed" className="h-[86%]" />
-            </Panel>
+          <Fig col="1 / span 12" caption={`${watch.caption} ${phone.caption}`} capCol="34rem">
+            <div className="ut-duo-plain">
+              <div className="ut-duo">
+                <WatchFace mp4={watch.mp4} webm={watch.webm} alt="Utter on the watch: hold to talk, let go, keep it, sent" />
+                <Phone mp4={phone.mp4} webm={phone.webm} poster={phone.poster} alt="A thought from the watch arriving on the iPhone, transcribed" />
+              </div>
+            </div>
           </Fig>
         </Grid>
       </Section>
@@ -625,7 +633,13 @@ const UtterPage = ({ p }) => {
         </Grid>
       </Section>
 
-      <Section title={decisions.heading} body="Seven calls, each one made between three options. The one I kept is the real screen from the app; the two I dropped are drawn in the same style, and fade back.">
+      <Section title="Ideas, drawn" body="Before the screens, the ideas behind them: drawn out in one line weight, with a note on what each part does and why it is there.">
+        <div className="m-gap m-top ut-strip">
+          <UtSketches />
+        </div>
+      </Section>
+
+      <Section title={decisions.heading} body="Seven calls, each one made between three options. The one I kept is the real screen from the app; the two I dropped are drawn in the same style and struck through.">
         <DecisionCarousel items={UT_CALLS} Slide={UtCallSlide} every={6000} />
       </Section>
 
@@ -647,8 +661,8 @@ const UtterPage = ({ p }) => {
               ))}
             </div>
           </Fig>
-          <Fig col="8 / span 5" caption="Tap a pill: the inbox's own filters. Outlined until chosen, then solid white.">
-            <Panel bg={MIST} ratio="5 / 7" className="grain ut-grain"><KindFilter /></Panel>
+          <Fig col="8 / span 5" caption="Tap a pill: the inbox's own filters. Outlined until chosen, then solid.">
+            <Panel bg="#efeee9" ratio="5 / 7" className="grain ut-grain"><KindFilter /></Panel>
           </Fig>
         </Grid>
         <Grid className="m-gap">
@@ -665,7 +679,7 @@ const UtterPage = ({ p }) => {
       ]}>
         <Grid className="m-gap m-top">
           <Fig col="1 / span 5" caption="Recorded on the iPhone: “sounds like an idea”, then filed as one.">
-            <Panel bg={MIST} ratio="4 / 5" className="grain ut-grain">
+            <Panel bg={FIELD_LILAC} ratio="4 / 5" className="grain ut-grain">
               <Phone mp4={utPhoneTalkMp4} webm={utPhoneTalkWebm} poster={utPhoneTalkPoster} alt="Recording an idea on the iPhone: live words, the orb turning violet, the review sheet" className="h-[86%]" />
             </Panel>
           </Fig>
@@ -738,6 +752,12 @@ const UtterPage = ({ p }) => {
           </Fig>
           <Fig col="9 / span 4" caption="The orb at rest: it never quite sits still.">
             <Panel bg="#efeee9" ratio="1 / 1" className="grain ut-grain"><div className="ut-orb"><Clip mp4={utOrbMp4} webm={utOrbWebm} /></div></Panel>
+          </Fig>
+        </Grid>
+        <Grid className="m-gap">
+          <p className="m-cap m-side" style={at("1 / span 3")}>The icon worn: the u and its four colours fill the whole watch face.</p>
+          <Fig col="5 / span 7">
+            <img src={utBrandWrist} alt="An Apple Watch Ultra on a wrist, its face filled with the Utter icon: a white u over the kind colours" loading="lazy" className="m-img" />
           </Fig>
         </Grid>
         <Grid className="m-gap">
