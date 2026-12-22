@@ -18,8 +18,8 @@ import landscapeFrame from "../../assets/case-studies/iphone-landscape-frame.png
 import zMenu from "../../assets/case-studies/zoomies/menu-poster.jpg";
 import zStart from "../../assets/case-studies/zoomies/start-poster.jpg";
 import zRun from "../../assets/case-studies/zoomies/sprite-run.png";
-import uRecord from "../../assets/case-studies/utter/iphone-record.png";
-import uInbox from "../../assets/case-studies/utter/iphone-inbox.png";
+import uRecord from "../../assets/case-studies/utter/v2/onboarding-1.webp";
+import uInbox from "../../assets/case-studies/utter/v2/inbox.webp";
 import iphone from "../../assets/case-studies/iphone-frame.png";
 import bShelves from "../../assets/case-studies/bound/shelves.jpg";
 import bWire from "../../assets/case-studies/bound/wireframes.jpg";
