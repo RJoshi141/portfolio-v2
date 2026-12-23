@@ -23,7 +23,6 @@ import uInbox from "../../assets/case-studies/utter/v2/inbox.webp";
 import iphone from "../../assets/case-studies/iphone-frame.png";
 import bShelves from "../../assets/case-studies/bound/shelves.jpg";
 import bWire from "../../assets/case-studies/bound/wireframes.jpg";
-import wopBadge from "../../assets/wop-badge.svg";
 import bLedger from "../../assets/case-studies/bound/club-ledger.jpg";
 
 // hand-picked strips where the automatic pick isn't the best look
@@ -197,65 +196,86 @@ const ListRow = ({ p }) => (
   </a>
 );
 
-// The hover note (shared by both views): point at a project and it stays strong while the rest
-// fade, and a bordered, frosted note follows the cursor with the project's summary.
-const useHoverNote = () => {
+// List view: one row per project, numbered, with its one-liner, tags and year. Pointing at a row
+// tints it, nudges the name along and turns the arrow; a small window with the project's cover
+// follows the cursor, leaning into the movement, and its covers roll up and down like a reel as you
+// move from row to row, so you always see what you're about to open.
+const short = (p) => p.name.replace(/\s+Case Study$/i, "");
+// a soft wash per project for the hovered row
+const WASH = {
+  joydrop: "#F4E7FF", utter: "#F6EEDD", layer: "#F1ECE4", even: "#E6EDFF", lumon: "#E2ECF1",
+  bound: "#F3E9E1", cellscope: "#E5EFFB", "iphone-duo": "#ECECEA", zoomies: "#E1F2FC",
+};
+const useTouch = () => {
+  const [touch, setTouch] = useState(() => typeof window !== "undefined" && window.matchMedia("(hover: none)").matches);
+  useEffect(() => {
+    const m = window.matchMedia("(hover: none)");
+    const f = () => setTouch(m.matches);
+    m.addEventListener("change", f);
+    return () => m.removeEventListener("change", f);
+  }, []);
+  return touch;
+};
+const Cover = ({ q }) => (
+  <Grain tone={coverTone(q)} className="relative overflow-hidden w-full h-full">
+    <div className="absolute inset-0" style={q.slug === "utter" ? { transform: "scale(1.18)" } : undefined}><CardArt p={q} /></div>
+  </Grain>
+);
+const Arrow = () => (
+  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+const NameList = () => {
+  const touch = useTouch();
   const [on, setOn] = useState(null);
-  const note = useRef(null);
-  const at = useRef({ x: 0, y: 0, tx: 0, ty: 0, raf: 0, live: false });
-
-  // the note eases after the pointer instead of sticking to it, and flips left near the right edge
+  const peek = useRef(null);
+  const at = useRef({ x: 0, y: 0, tx: 0, ty: 0, r: 0, raf: 0, live: false });
+  // the window eases after the pointer and leans into the direction it's moving
   const tick = () => {
     const a = at.current;
-    a.x += (a.tx - a.x) * 0.2;
-    a.y += (a.ty - a.y) * 0.2;
-    if (note.current) note.current.style.transform = `translate3d(${a.x}px, ${a.y}px, 0)`;
-    a.raf = Math.abs(a.tx - a.x) + Math.abs(a.ty - a.y) > 0.3 ? requestAnimationFrame(tick) : 0;
+    const dx = (a.tx - a.x) * 0.16;
+    a.x += dx; a.y += (a.ty - a.y) * 0.16;
+    a.r += (Math.max(-10, Math.min(10, dx * 0.6)) - a.r) * 0.2;
+    if (peek.current) peek.current.style.transform = `translate3d(${a.x}px, ${a.y}px, 0) rotate(${a.r}deg)`;
+    a.raf = Math.abs(a.tx - a.x) + Math.abs(a.ty - a.y) + Math.abs(a.r) > 0.2 ? requestAnimationFrame(tick) : 0;
   };
-  const place = (x, y, snap) => {
-    const a = at.current;
-    const w = note.current?.offsetWidth || 0;
-    const h = note.current?.offsetHeight || 0;
-    a.tx = x + 24 + w > window.innerWidth - 12 ? x - w - 24 : x + 24;
-    a.ty = Math.min(y + 20, window.innerHeight - h - 12);
-    if (snap || !a.live) { a.x = a.tx; a.y = a.ty; a.live = true; }
+  const place = (x, y) => {
+    const a = at.current, el = peek.current;
+    const w = el?.offsetWidth || 0, h = el?.offsetHeight || 0;
+    // centred on the cursor, kept inside the window
+    a.tx = Math.max(12, Math.min(x - w / 2, window.innerWidth - w - 12));
+    a.ty = Math.max(12, Math.min(y - h / 2, window.innerHeight - h - 12));
+    if (!a.live) { a.x = a.tx; a.y = a.ty; a.r = 0; a.live = true; }
     if (!a.raf) a.raf = requestAnimationFrame(tick);
   };
   useEffect(() => () => cancelAnimationFrame(at.current.raf), []);
   const leave = () => { setOn(null); at.current.live = false; };
-
-  // spread onto each project link
-  const bind = (q) => ({
-    onPointerEnter: (e) => { setOn(q.slug); if (e.pointerType === "mouse") place(e.clientX, e.clientY); },
-    onPointerMove: (e) => e.pointerType === "mouse" && place(e.clientX, e.clientY),
-    onFocus: (e) => { const r = e.currentTarget.getBoundingClientRect(); setOn(q.slug); place(r.left + r.width * 0.5, r.top + r.height * 0.3, true); },
-    onBlur: leave,
-  });
-  const p = all.find((q) => q.slug === on);
-  const Note = (
-    <div ref={note} aria-hidden className={`work-note${p ? " is-on" : ""}`}>
-      {p && <p>{p.summary || p.tagline}</p>}
-    </div>
-  );
-  return { on, bind, leave, Note };
-};
-
-// List view (after motherdesign.com/work): the names set huge, one per line, each over a rule as
-// long as the word.
-const short = (p) => p.name.replace(/\s+Case Study$/i, "");
-const NameList = () => {
-  const { on, bind, leave, Note } = useHoverNote();
+  const idx = ordered.findIndex((q) => q.slug === on);
   return (
-    <div className="work-list" data-active={on || undefined} onPointerLeave={leave}>
-      {ordered.map((q) => (
-        <a key={q.slug} {...open(q)} {...bind(q)} data-item data-slug={q.slug}
-          className={`work-name${q.slug === on ? " is-on" : ""}`} aria-label={`${q.name}: ${q.tagline}`}>
-          <span className="work-word">{short(q)}</span>
-          {/* on touch screens there's no hover, so the one-liner sits under the name instead */}
-          <span className="work-tag">{q.tagline}</span>
+    <div className="wl" data-active={on || undefined} onPointerLeave={leave}>
+      {ordered.map((q, k) => (
+        <a key={q.slug} {...open(q)} data-item data-slug={q.slug}
+          className={`wl-row${q.slug === on ? " is-on" : ""}`} style={{ "--wash": WASH[q.slug] || "#EFEEE9" }}
+          onPointerEnter={(e) => { setOn(q.slug); if (e.pointerType === "mouse") place(e.clientX, e.clientY); }}
+          onPointerMove={(e) => e.pointerType === "mouse" && place(e.clientX, e.clientY)}
+          onFocus={() => setOn(q.slug)} onBlur={leave}>
+          <span className="wl-num">{String(k + 1).padStart(2, "0")}</span>
+          {touch && <span className="wl-thumb" aria-hidden><Cover q={q} /></span>}
+          <span className="wl-main">
+            <span className="wl-name">{short(q)}</span>
+            <span className="wl-tag">{q.tagline}</span>
+          </span>
+          <span className="wl-chips">{(q.tags || []).slice(0, 3).map((t) => <span key={t}>{t}</span>)}</span>
+          <span className="wl-year">{q.year || ""}</span>
+          <span className="wl-go"><Arrow /></span>
         </a>
       ))}
-      {Note}
+      {!touch && (
+        <div ref={peek} aria-hidden className={`wl-peek${on ? " is-on" : ""}`}>
+          <div className="wl-reel" style={{ transform: `translateY(${-Math.max(0, idx) * 100}%)` }}>
+            {ordered.map((q) => <div key={q.slug} className="wl-frame"><Cover q={q} /></div>)}
+          </div>
+        </div>
+      )}
     </div>
   );
 };
@@ -314,29 +334,17 @@ export default function Work() {
   return (
     <main ref={root} className="pt-[7.5rem] md:pt-[10rem]">
       {/* full width, like Mother's index: the page runs edge to edge with a small gutter */}
-      <div className="px-4 md:px-5">
-        {/* the title on the left (styled like the Resume page's) with the Image / List switch under
-            it, and the Wall of Portfolios badge pinned on the right like a sticker on a board.
-            Raised above the work so its tooltip isn't hidden under it. */}
+      <div className="px-5">
+        {/* the title on the left (styled like the Resume page's) with the Image / List switch under it */}
         <header className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-4 pb-10 md:pb-14">
           <div>
             <h1 className="res-title">Works</h1>
             <div className="work-view mt-3" role="group" aria-label="View">
-              <span>View:</span>
-              {[["grid", "Image"], ["list", "List"]].map(([v, label], k) => (
-                <span key={v}>
-                  {k > 0 && <span aria-hidden> / </span>}
-                  <button type="button" aria-pressed={view === v} onClick={() => setView(v)}>{label}</button>
-                </span>
+              {[["grid", "Image view", GridIcon], ["list", "List view", ListIcon]].map(([v, label, Icon]) => (
+                <button key={v} type="button" aria-pressed={view === v} aria-label={label} title={label} onClick={() => setView(v)}>{Icon()}</button>
               ))}
             </div>
           </div>
-          <a href="https://www.wallofportfolios.in/portfolios/ritika-joshi/" target="_blank" rel="noopener noreferrer"
-            className="wop-badge" aria-label="Featured on Wall of Portfolios, 2026">
-            <img src={wopBadge} alt="Featured on Wall of Portfolios, 2026 badge" width="52" height="96" draggable={false} />
-            {/* a label above it on hover, in the dock's tooltip style */}
-            <span aria-hidden className="wop-tip">Featured on Wall of Portfolios</span>
-          </a>
         </header>
         {view === "list" ? <NameList /> : <ImageGrid />}
       </div>
