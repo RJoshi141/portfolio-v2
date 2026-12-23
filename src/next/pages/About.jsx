@@ -2,7 +2,7 @@
 // motherdesign.com: a 12-column grid, two type sizes. My name and local time across the top, the
 // statement at 60px, then sections that each open on a hairline with the name in columns 1 to 3:
 // About, Selected work as a grid of tiles, Writing as rows, Off the clock, and a game to end on.
-import { Children, cloneElement, isValidElement, lazy, Suspense, useCallback, useLayoutEffect, useRef, useState } from "react";
+import { Children, cloneElement, isValidElement, lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { featured, selected } from "../../revamp/data/projects";
 import { CardArt } from "./Work";
@@ -23,6 +23,7 @@ const Games = () => <Suspense fallback={<div className="game-box h-[30rem]" />}>
 // gallery: one row of photos, all the same width (each keeps its own shape)
 import galMe from "../../assets/gallery/me.jpg";
 import joyShot from "../../assets/case-studies/joydrop/web-shot-feed.jpg";
+import wopBadge from "../../assets/wop-badge.svg";
 import galZip from "../../assets/gallery/zipline.jpg";
 import galGame from "../../assets/gallery/game-night.jpg";
 import galBridge from "../../assets/gallery/golden-gate.jpg";
@@ -311,8 +312,22 @@ const INFLUENCES = [];
 // a link marked with a highlighter stroke; hovering it (or tabbing to it) pops up a little browser window
 // showing the site. The preview is a screenshot, so it opens instantly and never trips over a site that
 // refuses to be framed.
+// the window is centred over the word, then nudged sideways so it never runs off either edge of the screen
+const fitPeek = (e) => {
+  const a = e.currentTarget, peek = a.querySelector(".hl-peek");
+  if (!peek) return;
+  const r = a.getBoundingClientRect(), w = peek.offsetWidth, pad = 16;
+  const vw = document.documentElement.clientWidth, mid = r.left + r.width / 2;
+  const lo = pad + w / 2, hi = vw - pad - w / 2;
+  const centre = hi < lo ? vw / 2 : Math.min(Math.max(mid, lo), hi);
+  const shift = centre - mid;
+  a.style.setProperty("--peek-x", `${Math.round(shift)}px`);
+  // and it opens under the word when there isn't room for it above
+  a.classList.toggle("peek-below", r.top - peek.offsetHeight - 12 < pad);
+};
+
 const PeekLink = ({ href, shot, children }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" className="hl-link no-red">
+  <a href={href} target="_blank" rel="noopener noreferrer" className="hl-link no-red" onPointerEnter={fitPeek} onFocus={fitPeek}>
     <span className="hl-mark">{children}</span>
     <span className="hl-peek" aria-hidden>
       <span className="hl-peek-bar"><i /><i /><i /><span className="hl-peek-url">{href.replace(/^https?:\/\//, "").replace(/\/$/, "")}</span></span>
@@ -321,6 +336,200 @@ const PeekLink = ({ href, shot, children }) => (
     </span>
   </a>
 );
+
+// the Wall of Portfolios badge, pinned beside the statement like a foil sticker: pointing at it
+// tilts it toward the cursor in 3D while a silver glint slides across, and a label pops up above
+const tiltWop = (e) => {
+  const a = e.currentTarget, r = a.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+  a.style.setProperty("--rx", `${((0.5 - y) * 26).toFixed(1)}deg`);
+  a.style.setProperty("--ry", `${((x - 0.5) * 30).toFixed(1)}deg`);
+  a.style.setProperty("--gx", `${(x * 100).toFixed(0)}%`);
+  a.style.setProperty("--gy", `${(y * 100).toFixed(0)}%`);
+};
+const untiltWop = (e) => ["--rx", "--ry", "--gx", "--gy"].forEach((k) => e.currentTarget.style.removeProperty(k));
+const WopBadge = () => (
+  <a href="https://www.wallofportfolios.in/portfolios/ritika-joshi/" target="_blank" rel="noopener noreferrer"
+    className="wop-badge no-red" aria-label="Featured on Wall of Portfolios, 2026" onPointerMove={tiltWop} onPointerLeave={untiltWop}>
+    <span className="wop-card">
+      <img src={wopBadge} alt="" width="52" height="96" draggable={false} />
+      <span className="wop-glint" aria-hidden />
+    </span>
+    <span aria-hidden className="wop-tip">Featured on Wall of Portfolios</span>
+  </a>
+);
+
+// little pictures set into the statement, at the size of the type:
+// after "products", one ink mark per project, each handing a piece of itself on to the next, then
+// doing its own little thing while it stays.
+// Joydrop's umbrella turned up catching drops, Utter's orb with sound rings, Layer's dropper dripping,
+// Even's hills with a dot on the route, Bound's book spines shifting along the shelf, Lumon's terminal typing, and
+// Zoomies' dog running. Ink colour, so black on the light theme and light on the dark one.
+const drop = (x, d) => <path key={x} d={`M${x} 2 C${x + 4} 8 ${x + 4} 12 ${x} 12 C${x - 4} 12 ${x - 4} 8 ${x} 2 Z`} style={{ animationDelay: `${d}s` }} />;
+const MARKS = [
+  ["Joydrop", <>
+    <path transform="translate(0 100) scale(1 -1)" d="M8 54 A42 42 0 0 1 92 54 Q85 47 78 54 Q71 47 64 54 Q58 48 53 53 L53 80 Q53 90 44 90 Q36 90 36 82 L41 82 Q41 85 44 85 Q48 85 48 80 L48 53 Q43 48 36 54 Q29 47 22 54 Q15 47 8 54 Z" />
+    <g className="say-bits bit-catch">{[[22, 0], [78, .3], [34, .55], [66, .8]].map(([x, d]) => drop(x, d))}</g>
+  </>],
+  ["Utter", <>
+    <circle cx="50" cy="50" r="32" />
+    <g className="say-bits bit-ring">{[0, .45, .9].map((d) => <circle key={d} cx="50" cy="50" r="32" style={{ animationDelay: `${d}s` }} />)}</g>
+  </>],
+  ["Layer", <>
+    {/* a serum dropper, a drop swelling at its tip and falling */}
+    <rect x="40" y="4" width="20" height="26" rx="10" />
+    <rect x="35" y="27" width="30" height="8" rx="4" />
+    <path d="M43 35 L57 35 L53.5 70 Q50 75 46.5 70 Z" />
+    <g className="say-bits bit-drip"><path d="M50 73 C54 79 54 83 50 83 C46 83 46 79 50 73 Z" /></g>
+  </>],
+  ["Even", <>
+    <path d="M4 82 Q14 70 24 56 Q34 40 40 40 Q46 40 54 52 Q60 30 70 30 Q80 30 88 56 Q93 70 96 82 Z" />
+    <g className="say-bits bit-route"><circle r="4.5" /></g>
+  </>],
+  ["Bound", <>
+    {/* three book spines on the ground line; while they stay they lean and shift along the shelf */}
+    <g className="book book-a"><rect x="16" y="16" width="20" height="66" rx="3" /><rect x="16" y="26" width="20" height="3" className="book-band" /><rect x="16" y="68" width="20" height="3" className="book-band" /></g>
+    <g className="book book-b"><rect x="40" y="26" width="17" height="56" rx="3" /><rect x="40" y="36" width="17" height="3" className="book-band" /></g>
+    <g className="book book-c"><rect x="61" y="8" width="22" height="74" rx="3" /><rect x="61" y="20" width="22" height="3" className="book-band" /><rect x="61" y="64" width="22" height="3" className="book-band" /><rect x="61" y="70" width="22" height="3" className="book-band" /></g>
+  </>],
+  ["Lumon", <>
+    <path d="M12 18 Q12 10 20 10 L80 10 Q88 10 88 18 L88 62 Q88 70 80 70 L57 70 L60 82 L72 82 Q76 82 76 86 L76 90 L24 90 L24 86 Q24 82 28 82 L40 82 L43 70 L20 70 Q12 70 12 62 Z" />
+    <g className="say-bits bit-cursor"><rect x="22" y="22" width="12" height="4" rx="1" className="bit-line" /><rect x="22" y="32" width="26" height="4" rx="1" className="bit-line" style={{ animationDelay: ".25s" }} /><rect x="22" y="42" width="8" height="12" rx="1" className="bit-blink" /></g>
+  </>],
+  ["Zoomies", <g className="dog" transform="translate(22 14) scale(.78)">
+    <g className="dog-body">
+      <path className="dog-tail" d="M24 46 Q12 40 12 26" fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
+      <rect className="dog-leg dog-leg-a" x="25" y="54" width="8" height="24" rx="4" />
+      <rect className="dog-leg dog-leg-b" x="36" y="54" width="8" height="24" rx="4" />
+      <rect className="dog-leg dog-leg-b" x="60" y="54" width="8" height="24" rx="4" />
+      <rect className="dog-leg dog-leg-a" x="70" y="54" width="8" height="24" rx="4" />
+      <rect x="20" y="38" width="60" height="24" rx="12" />
+      <circle cx="78" cy="34" r="14" />
+      <rect x="84" y="34" width="15" height="10" rx="5" />
+      <path className="dog-ear" d="M68 26 Q66 12 74 14 Q80 18 76 30 Z" />
+    </g>
+    <g className="say-bits bit-zoom">{[[-20, 34], [-26, 46], [-20, 58]].map(([x, y], k) => <rect key={y} x={x} y={y} width="12" height="4" rx="2" style={{ animationDelay: `${k * .12}s` }} />)}</g>
+  </g>],
+];
+// how each mark becomes the next, planned so one ends where the next begins (all on a 100 x 100 box,
+// the ground line at 82)
+const GROUND = 82;
+const TRANS = [
+  { kind: "point", a: [50, 52], b: [50, 50], r: 9, s0: 0.22, start: 0.3 },  // Joydrop: the umbrella folds into the last drop it caught, which swells into Utter's orb
+  { kind: "point", a: [50, 50], b: [50, 78], r: 6, s0: 0.1, reveal: true }, // Utter: the orb shrinks to a drop, slides to where the dropper's tip will be, and the dropper grows up out of it
+  { kind: "drip", from: [50, 78] },  // Layer: the dropper lifts away, its drop falls to the ground and splats, Even's hills rise there
+  { kind: "ground" },                // Even: the hills sink into the ground, three books rise out of it
+  { kind: "push" },                  // Bound: the books slide on to the side, pushing Lumon's terminal in after them
+  { kind: "zoom", at: [50, 40] },    // Lumon: the screen falls away as the dog runs out of it, toward you
+  { kind: "dash" },                  // Zoomies: the dog dashes off, the umbrella springs up from below to catch the next drop
+];
+const seg = (p, a, b) => Math.max(0, Math.min(1, (p - a) / (b - a)));
+const easeIn = (t) => t * t * t;
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const backOut = (t) => { const c = 1.6; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const scaleAt = (x, y, s) => `translate(${x} ${y}) scale(${s}) translate(${-x} ${-y})`;
+const MorphMark = () => {
+  const groups = useRef([]), outers = useRef([]), piece = useRef(null), clipC = useRef(null), clipR = useRef(null);
+  const [name, setName] = useState(MARKS[0][0]);
+  useEffect(() => {
+    const g = groups.current, o = outers.current, pc = piece.current, cc = clipC.current, cr = clipR.current;
+    // each mark is an inner group (moved and scaled) inside an outer one that stays put and holds
+    // the clip, so the clip stays fixed to the box while the drawing moves through it
+    const show = (k, on) => { o[k].style.display = on ? "" : "none"; };
+    const outer = (el) => o[g.indexOf(el)];
+    const tf = (el, v) => (v ? el.setAttribute("transform", v) : el.removeAttribute("transform"));
+    const op = (el, v) => { el.style.opacity = v; };
+    const clip = (el, which) => (which ? outer(el).setAttribute("clip-path", `url(#say-clip-${which})`) : outer(el).removeAttribute("clip-path"));
+    const box = (h) => { cr.setAttribute("height", h + 30); }; // the clip runs from y -30 down to h
+    const dot = (x, y, r, sx = 1, sy = 1) => { pc.setAttribute("transform", `translate(${x} ${y}) scale(${sx} ${sy})`); pc.setAttribute("r", Math.max(0, r).toFixed(2)); };
+    g.forEach((_, k) => show(k, k === 0));
+    g[0].classList.add("is-live");
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    // one frame of the change from A to B, p from 0 to 1
+    const frame = (t, A, B, p) => {
+      if (t.kind === "point") {
+        const [ax, ay] = t.a, [bx, by] = t.b;
+        const pa = seg(p, 0, 0.42);
+        tf(A, scaleAt(ax, ay, 1 - easeIn(pa))); op(A, 1 - seg(p, 0.28, 0.42));
+        const grow = easeOut(seg(p, 0.12, 0.38)), mv = seg(p, 0.38, 0.62), m = easeInOut(mv), str = Math.sin(Math.PI * mv);
+        const pb = seg(p, t.start ?? 0.5, 1);
+        dot(ax + (bx - ax) * m, ay + (by - ay) * m, t.r * grow * (1 - seg(p, 0.58, 0.72)), 1 - str * 0.25, 1 + str * 0.5);
+        tf(B, scaleAt(bx, by, t.s0 + (1 - t.s0) * backOut(pb))); op(B, pb > 0 ? 1 : 0);
+        if (t.reveal) { cc.setAttribute("cx", bx); cc.setAttribute("cy", by); cc.setAttribute("r", (t.r + 140 * easeOut(pb)).toFixed(2)); clip(B, pb < 1 ? "c" : null); }
+      } else if (t.kind === "drip") {
+        const [fx, fy] = t.from;
+        const up = seg(p, 0, 0.4);
+        tf(A, `translate(0 ${-70 * easeIn(up)})`); op(A, 1 - seg(p, 0.2, 0.4));
+        const fall = seg(p, 0.08, 0.42), splat = seg(p, 0.42, 0.52), gone = seg(p, 0.52, 0.64);
+        const y = fy + (GROUND - 3 - fy) * easeIn(fall);
+        dot(fx, y, 4.5 * (1 - gone), 1 + splat * 1.6 - fall * 0.15 * (1 - splat), 1 + fall * 0.35 * (1 - splat) - splat * 0.7);
+        const pb = seg(p, 0.44, 1);
+        box(GROUND); clip(B, "r");
+        tf(B, `translate(0 ${70 * (1 - backOut(pb))})`); op(B, pb > 0 ? 1 : 0);
+      } else if (t.kind === "ground") {
+        box(GROUND); clip(A, "r"); clip(B, "r");
+        tf(A, `translate(0 ${75 * easeIn(seg(p, 0, 0.4))})`);
+        const pb = seg(p, 0.22, 1);
+        tf(B, `translate(0 ${80 * (1 - backOut(pb))})`); op(B, pb > 0 ? 1 : 0);
+      } else if (t.kind === "push") {
+        box(100); clip(A, "r"); clip(B, "r"); fade(A, true); fade(B, true);
+        const e = easeInOut(seg(p, 0, 0.75)), pb = seg(p, 0.08, 1);
+        tf(A, `translate(${-110 * e} 0)`);
+        tf(B, `translate(${110 * (1 - backOut(pb))} 0)`); op(B, 1);
+      } else if (t.kind === "zoom") {
+        const [zx, zy] = t.at, pa = seg(p, 0.1, 0.55), pb = seg(p, 0.15, 1);
+        tf(A, scaleAt(zx, zy, 1 - 0.45 * easeIn(pa))); op(A, 1 - pa);
+        tf(B, scaleAt(zx, zy, 0.12 + 0.88 * backOut(pb))); op(B, pb > 0 ? 1 : 0);
+      } else if (t.kind === "dash") {
+        // the dog fades away as it runs off
+        box(100); clip(A, "r"); clip(B, "r");
+        const run = seg(p, 0, 0.45);
+        tf(A, `translate(${55 * easeIn(run)} 0)`); op(A, 1 - easeOut(run));
+        const pb = seg(p, 0.35, 1);
+        tf(B, `translate(0 ${80 * (1 - backOut(pb))})`); op(B, pb > 0 ? 1 : 0);
+      }
+    };
+    // soft edges for the sideways moves, so a mark fades out at the side instead of being cut off
+    const fade = (el, on) => (on ? outer(el).setAttribute("mask", "url(#say-fade)") : outer(el).removeAttribute("mask"));
+    const settle = (el) => { tf(el, null); op(el, ""); clip(el, null); fade(el, false); };
+
+    let i = 0, raf = 0, t0 = 0;
+    const HOLD = 1700, T = 1100;
+    const step = (now) => {
+      if (!t0) t0 = now;
+      const t = now - t0;
+      if (t > HOLD) {
+        const p = Math.min(1, (t - HOLD) / T), j = (i + 1) % MARKS.length;
+        if (g[i].classList.contains("is-live")) { g[i].classList.remove("is-live"); op(g[j], 0); show(j, true); g[j].classList.add("is-live"); setName(MARKS[j][0]); }
+        frame(TRANS[i], g[i], g[j], p);
+        if (p === 1) { show(i, false); settle(g[i]); settle(g[j]); dot(0, 0, 0); i = j; t0 = now; }
+      }
+      raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return (
+    <a href="#/work" onClick={go("#/work")} className="say-mark no-red" aria-label="See the work" title={name}>
+      <svg viewBox="0 0 100 100" aria-hidden>
+        <defs>
+          <clipPath id="say-clip-c"><circle ref={clipC} r="140" cx="50" cy="50" /></clipPath>
+          <clipPath id="say-clip-r"><rect ref={clipR} x="-6" y="-30" width="112" height="100" /></clipPath>
+          <linearGradient id="say-fade-g" x1="0" x2="100" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#000" /><stop offset=".16" stopColor="#fff" /><stop offset=".7" stopColor="#fff" /><stop offset="1" stopColor="#000" />
+          </linearGradient>
+          <mask id="say-fade" maskUnits="userSpaceOnUse" x="-10" y="-40" width="120" height="180"><rect x="-10" y="-40" width="120" height="180" fill="url(#say-fade-g)" /></mask>
+        </defs>
+        {MARKS.map(([n, art], k) => (
+          <g key={n} ref={(el) => { outers.current[k] = el; }}><g ref={(el) => { groups.current[k] = el; }} className="say-shape">{art}</g></g>
+        ))}
+        <circle ref={piece} r="0" />
+      </svg>
+    </a>
+  );
+};
 
 export default function About() {
   const root = useRef(null), clock = useRef(null);
@@ -339,13 +548,19 @@ export default function About() {
           <span className="home-top-name">Ritika Joshi<img src={galMe} alt="" aria-hidden className="home-top-face" /></span>
           <span className="home-top-role">Product Engineer</span>
         </button>
-        <p data-blur className="home-top-time mh-time" style={at("7 / span 6")}><span className="home-dot" aria-hidden /><span ref={clock} /> PT</p>
+        <p data-blur className="home-top-time mh-time" style={at("7 / span 6")}><span ref={clock} /> PT</p>
       </Grid>
 
-      {/* the statement, at 60px: what I care about, then where I am now, in grey */}
+      {/* the statement across the top; under it one row: the "Now" note on the left, the badge on the right */}
       <Grid className="mh-lead">
-        <p data-words className="m-xl" style={at("1 / span 10")}><Words>I build products with care and intention, always starting from the people who'll use them.</Words></p>
-        <p data-words className="m-xl m-grey" style={at("1 / span 10")}><Words>I'm the founding product engineer at <PeekLink href="https://app.joydrop.me/joydrop-moments" shot={joyShot}>Joydrop</PeekLink>, building the app across web and iOS.</Words></p>
+        <p data-words className="mh-say" style={at("1 / span 11")}><Words>I build products <span className="say-pic"><MorphMark /></span> with <em className="say-em">care</em> and <em className="say-em">intention,</em> always starting from the people who'll use them.</Words></p>
+      </Grid>
+      <Grid className="mh-foot">
+        <div className="mh-now" style={at("1 / span 4")}>
+          <p data-blur className="mh-now-label">Now</p>
+          <p data-words className="mh-now-text"><Words>Founding product engineer at <PeekLink href="https://app.joydrop.me/joydrop-moments" shot={joyShot}>Joydrop</PeekLink>, building the app across web and iOS.</Words></p>
+        </div>
+        <div data-blur className="mh-wop" style={at("12 / span 1")}><WopBadge /></div>
       </Grid>
 
       <Section title="About" col="4 / span 5">
