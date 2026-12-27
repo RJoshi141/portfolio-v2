@@ -1,13 +1,11 @@
 // The site: smooth velocity scroll (Lenis + GSAP), pages that slide in from the right,
 // ink headings and Pip's loading screen. Served at /portfolio-v2/; the version before
 // it lives on at /portfolio-v2/previous/.
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, createContext, useContext, lazy, Suspense } from "react";
+import { Component, useCallback, useEffect, useLayoutEffect, useRef, useState, createContext, useContext, lazy, Suspense } from "react";
 import { flushSync } from "react-dom";
 import Lenis from "lenis";
 import { gsap, ScrollTrigger, SplitText, makeInk } from "./motion";
 import { findProject, featured, selected } from "../revamp/data/projects";
-import { socials, CALENDLY } from "../revamp/data/content";
-import { openBooking } from "./openBooking";
 import { Roll, go, useClock, setSettled, GridLines } from "./shared";
 import Work from "./pages/Work";
 import About from "./pages/About";
@@ -21,6 +19,7 @@ import CaseMother from "./pages/CaseMother";
 const Bot = lazy(() => import("./bot/Bot"));
 import NameLoader from "./NameLoader"; // initials opening into my name as the site loads (SignatureLoader.jsx is the older one)
 import { play, setSound, soundOn, onSound } from "./sound";
+import { startPastelSelection } from "./selection";
 import Booking from "./Booking";
 
 const parse = () => {
@@ -212,7 +211,7 @@ const Dock = ({ route, theme, setTheme }) => {
     <nav aria-label="Site" className="fixed bottom-8 md:bottom-12 left-1/2 z-[100]"
       style={{ transform: `translate(-50%, ${hidden ? "calc(100% + 7rem)" : "0"})`, transition: hidden ? "transform .35s cubic-bezier(.5,0,.75,0)" : "transform .6s cubic-bezier(.34,1.56,.64,1)" }}>
       <Settings open={open} setOpen={setOpen} theme={theme} setTheme={setTheme} />
-      <ul ref={pill} onMouseLeave={() => setHover(-1)} className="nav-pill">
+      <ul ref={pill} onMouseLeave={() => setHover(-1)} className="nav-pill" data-page={route.page}>
         <li ref={mark} aria-hidden className="nav-mark" />
         {items.map(([l, h, page], i) => {
           const on = route.page === page;
@@ -335,45 +334,32 @@ export const SocialIcon = ({ kind, fill = "#fff" }) => {
   );
 };
 
-// The footer, in the same narrow column as the pages and written like the About page's header, so the
-// page ends the way it starts: my name over a grey line on the left, the one action (Book a call) on the
-// right; underneath, the socials as quiet grey marks with the email, and back to top. Extra room under it
-// so it clears the dock along the bottom edge.
-const email = socials.find((s) => s.label === "Email");
-const toTop = () => { play("tap", false, 0.35); if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.2 }); else window.scrollTo({ top: 0, behavior: "smooth" }); };
-export const Footer = ({ tight }) => (
-  <footer className={`site-foot ${tight ? "mt-10 md:mt-12" : "mt-32 md:mt-48"}`}>
-    <div className="site-foot-row">
-      <p className="site-foot-who">
-        <span className="site-foot-name">Ritika Joshi</span>
-        <span className="site-foot-sub">© {new Date().getFullYear()}</span>
-      </p>
-      <a href={CALENDLY} onClick={openBooking} className="foot-book roll-host no-red">
-        <span className="roll"><span>Book a call</span><span aria-hidden>Find a time</span></span>
-        <svg className="foot-book-arrow" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h13M13 6l6 6-6 6" /></svg>
-      </a>
-    </div>
-    <div className="site-foot-row site-foot-small">
-      <div className="site-foot-reach">
-        <div className="foot-links">
-          {socials.filter((s) => s.label !== "Email").map((s) => (
-            <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label} title={s.label} className="foot-link no-red">
-              <SocialIcon kind={s.label} fill="currentColor" />
-            </a>
-          ))}
-        </div>
-        <a href={email.href} className="site-foot-quiet no-red">{email.href.replace("mailto:", "")}</a>
+// If a page throws while rendering, React would otherwise take the whole site down with it (a blank
+// screen, the nav gone too). This keeps the rest of the site up and offers a reload in its place.
+class PageGuard extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(err, info) { console.error("Page failed to render", err, info?.componentStack); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="page-guard" role="alert">
+        <p>Something went wrong loading this page.</p>
+        <button type="button" onClick={() => window.location.reload()}>Reload</button>
       </div>
-      <button type="button" onClick={toTop} className="site-foot-quiet no-red">Back to top <span aria-hidden>↑</span></button>
-    </div>
-  </footer>
-);
+    );
+  }
+}
+
+// the footer lives in Footer.jsx; pages still import it from here
+export { default as Footer } from "./Footer";
 
 
 // ---------------------------------------------------------------- app
 // warm the About badge (three.js + physics) in the background so opening About doesn't stutter
 // a refresh always starts at the top of the page, not wherever the browser last was
 if (typeof window !== "undefined") {
+  startPastelSelection();
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
   window.scrollTo(0, 0);
 }
@@ -443,27 +429,38 @@ export default function NextApp() {
       lenis?.stop();
       const id = nextId.current++;
       setPages((ps) => [...ps.slice(-1), { id, route: parse(), entering: true }]);
-      // run the slide once both layers are in the DOM
+      // run the fade once both layers are in the DOM
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const inEl = layers.current[id];
         const outId = Object.keys(layers.current).map(Number).find((k) => k !== id && layers.current[k]);
         const outEl = layers.current[outId];
-        const tl = gsap.timeline({
-          onComplete: () => {
-            gsap.set(inEl, { clearProps: "transform,visibility,opacity" });
-            // the new page drops into normal flow at the top; the old one goes away
-            setPages([{ id, route: parse(), entering: false }]);
-            requestAnimationFrame(() => {
+        let finished = false, guard = 0, tl = null;
+        // ends the change however it went: the fade completing, the safety timer, or no layer to fade.
+        // Always frees navigation, so one bad change can't leave the site stuck on a blank layer.
+        const finish = () => {
+          if (finished) return;
+          finished = true;
+          clearTimeout(guard);
+          tl?.kill();
+          if (inEl) gsap.set(inEl, { clearProps: "transform,visibility,opacity" });
+          // the new page drops into normal flow at the top; the old one goes away
+          setPages([{ id, route: parse(), entering: false }]);
+          requestAnimationFrame(() => {
+            try {
               window.scrollTo(0, 0);
               lenis?.scrollTo(0, { immediate: true, force: true });
               lenis?.start();
               ScrollTrigger.refresh();
-              done();
-              busy.current = false;
-              if (queued.current) { queued.current = null; onHash(); }
-            });
-          },
-        });
+            } catch (err) { console.error(err); }
+            done();
+            busy.current = false;
+            if (queued.current) { queued.current = null; onHash(); }
+          });
+        };
+        // the fade takes 0.6s; if it hasn't ended by 1.5s (a background tab, an error mid-fade), end it
+        guard = setTimeout(finish, 1500);
+        if (!inEl || document.hidden) { finish(); return; }
+        tl = gsap.timeline({ onComplete: finish });
         // a quiet cross-fade, after rachelchen.tech: the old page fades out, the new one fades in
         gsap.set(inEl, { opacity: 0, visibility: "visible" });
         if (outEl) tl.to(outEl, { opacity: 0, duration: 0.25, ease: "power1.out" }, 0);
@@ -496,7 +493,7 @@ export default function NextApp() {
             {/* drafting lines behind every page except works, resume and contact */}
             {!((route.page === "work" && (!route.slug || findProject(route.slug)?.layout === "story")) || ["contact", "resume", "about"].includes(route.page)) && <GridLines />}
             {/* every page sits centered; case studies keep equal room on both sides so their fixed legend never overlaps */}
-            <div className={`relative z-10 ${route.page === "work" && route.slug && !findProject(route.slug)?.drop ? "md:px-[11rem]" : ""}`}><Page slug={route.slug} /></div>
+            <div className={`relative z-10 ${route.page === "work" && route.slug && !findProject(route.slug)?.drop ? "md:px-[11rem]" : ""}`}><PageGuard><Page slug={route.slug} /></PageGuard></div>
           </div>
         );
       })}
