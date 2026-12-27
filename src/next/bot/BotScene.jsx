@@ -8,6 +8,10 @@
 // laptop. Reach for it and it puts the prop away.
 // Scroll too fast and it gets dizzy (wobbly head, eyes going round, stars), then shakes it off.
 // Late at night (the visitor's time) it strolls slower and dozes off sooner.
+// You can pick it up and carry it (it dangles, eyes wide) and drop it anywhere: it falls and lands on
+// the first flat surface below (the top of a picture or card, a section's rule, a button, the dock,
+// the footer) and perches there, strolling along it and riding it as the page scrolls. When its
+// perch scrolls away, it drops back down. The whole strip it's drawn in just moves up with it.
 // It never floats under the nav dock while the dock is showing: to get past it, it pops out on one
 // side and back in on the other. When the dock slides away on scroll, the whole edge is its again.
 // Everything it reads or writes per frame lives on the shared `bot` object (see Bot.jsx), so React
@@ -30,6 +34,8 @@ const BPM = 1.8; // bounces per second
 const nextDance = (t) => t + 90 + Math.random() * 90; // every couple of minutes at most, never on a timer you can predict
 const QUIRKS = { stretch: 16, read: 16, code: 16 }; // each idle quirk and how long it lasts, in seconds
 const nextQuirk = (t) => t + 14 + Math.random() * 16;
+const GRAVITY = 2600; // px/s² when dropped
+const HOVER = 5; // px its ring floats above whatever it's standing on
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 // glass with a white-to-pink fade baked into the vertices, like the nav icons' back shapes
@@ -93,8 +99,25 @@ function Bot({ bot }) {
   useFrame((state, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05), t = state.clock.elapsedTime, k = m.current;
     const W = size.width, half = W / 2, edge = Math.min(70, W * 0.12);
-    const lo = -half + edge, hi = half - edge;
+    let lo = -half + edge, hi = half - edge;
     if (bot.x == null) bot.x = W < 640 ? hi : hi - 40; // start near the right edge
+    const H = window.innerHeight;
+    if (bot.lift == null) { bot.lift = 0; bot.vy = 0; bot.state = "floor"; }
+    // how high (px above its spot on the floor) it stands on a surface whose top edge is at `top`
+    const liftAt = (top) => H - top + HOVER - GROUND;
+    // the perch: where its surface is now. Gone, or scrolled out of reach, and it drops.
+    let perch = null;
+    if (bot.state === "perch" || bot.state === "fall") {
+      const el = bot.surface;
+      const r = el?.isConnected ? el.getBoundingClientRect() : null;
+      if (r && r.width > 0 && r.top > 56 && r.top < H - GROUND - 8) perch = r;
+      else if (bot.state === "perch") {
+        // fell off: look for something else below, else the floor
+        bot.surface = r && r.top >= H - GROUND - 8 ? null : bot.findLanding?.(bot.x + half, Math.max(60, H - bot.lift - GROUND)) || null;
+        bot.state = "fall"; bot.vy = 0;
+        const r2 = bot.surface?.getBoundingClientRect(); perch = r2 || null;
+      } else bot.surface = null;
+    }
 
     // ---- sleep: awake -> yawn -> asleep -> (any activity) -> waking -> awake
     const idle = (performance.now() - bot.lastActive) / 1000;
@@ -145,7 +168,7 @@ function Bot({ bot }) {
     k.shake = Math.max(0, k.shake - dt * 2.2);
 
     // ---- idle quirks: when it's resting and left alone, now and then it does a little something
-    const nearP = bot.pointer.active && Math.abs(bot.pointer.x - bot.x) < 170 && bot.pointer.y < 260;
+    const nearP = bot.pointer.active && Math.abs(bot.pointer.x - bot.x) < 170 && Math.abs(bot.pointer.y - (bot.lift || 0)) < 260;
     const calm = k.mode === "awake" && !bot.open && !bot.thinking && !bot.hover && !dancing && !dizzy && k.spin < 0 && k.warp < 0 && !bot.reduced;
     const forced = bot.quirkNow; // set from the console (window.__pip.quirkNow = "read") to try one
     if (forced) bot.quirkNow = null;
@@ -168,10 +191,17 @@ function Bot({ bot }) {
     if (qk === "stretch" && q.t > k.qDur - 1.1 && !k.qHop) { k.qHop = true; k.hop = 1; }
     if (qk === "code" && q.u > 0.78 && !k.qHop) { k.qHop = true; k.hop = 1; } // it compiled
 
-    // ---- where to go
-    const near = bot.pointer.active && Math.abs(bot.pointer.x - bot.x) < 170 && bot.pointer.y < 260;
+    // ---- where to go (on a perch, only along its surface)
+    if (bot.state === "perch" && perch) {
+      lo = Math.min(perch.left + 22, perch.left + perch.width / 2) - half;
+      hi = Math.max(perch.right - 22, perch.left + perch.width / 2) - half;
+    }
+    const aloft = bot.state === "drag" || bot.state === "fall";
+    const near = bot.pointer.active && Math.abs(bot.pointer.x - bot.x) < 170 && Math.abs(bot.pointer.y - bot.lift) < 260;
     // small screens: the dock fills the bottom middle, so the bot keeps to its corner
-    if (bot.reduced || W < 640) bot.target = hi;
+    if (aloft) bot.target = bot.x;
+    else if (bot.state === "perch") { if (bot.hover || near || sleepy || dancing || dizzy || q) bot.target = bot.x; else if (Math.abs((bot.target ?? bot.x) - bot.x) < 2) { k.pause -= dt; if (k.pause <= 0) { bot.target = lo + Math.random() * (hi - lo); k.pause = 2 + Math.random() * 4; } } }
+    else if (bot.reduced || W < 640) bot.target = hi;
     else if (bot.open) bot.target = clamp(bot.openX - half, lo, hi);
     else if (bot.hover || near || sleepy || dancing || dizzy || q || k.mode === "waking") bot.target = bot.x; // stop: to look at you, nap, dance, steady itself or do its thing
     else if (Math.abs(bot.target - bot.x) < 2) {
@@ -187,7 +217,7 @@ function Bot({ bot }) {
     // ---- the dock: while it's on screen, the strip under it (plus a little room) is off limits
     let zone = null;
     const dock = bot.dockEl?.isConnected ? bot.dockEl : (bot.dockEl = document.querySelector('nav[aria-label="Site"] ul'));
-    if (dock) {
+    if (dock && bot.state === "floor") {
       const r = dock.getBoundingClientRect();
       if (r.width && r.top < window.innerHeight - 4) zone = [r.left - half - 30, r.right - half + 30];
     }
@@ -198,7 +228,26 @@ function Bot({ bot }) {
     const want = clamp((bot.target - bot.x) * 1.6, -pace, pace);
     bot.vx = damp(bot.vx || 0, want, 3, dt);
     const prevX = bot.x;
-    if (k.warp < 0) bot.x += bot.vx * dt;
+    if (bot.state === "drag" && bot.drag) {
+      // carried: it trails the pointer a touch, held by the head
+      const nx = damp(bot.x, bot.drag.x - half, 22, dt);
+      bot.vx = (nx - bot.x) / Math.max(dt, 1e-3); bot.x = nx;
+      bot.lift = damp(bot.lift, Math.max(0, H - bot.drag.y - 34), 22, dt);
+      k.wide = 1; // eyes wide, up in the air
+    } else if (k.warp < 0) bot.x += bot.vx * dt;
+    // dropped: fall to the surface below (or the floor), with a small bounce
+    if (bot.state === "fall") {
+      const goal = perch ? liftAt(perch.top) : 0;
+      if (bot.reduced) bot.lift = goal;
+      else { bot.vy -= GRAVITY * dt; bot.lift += bot.vy * dt; }
+      if (bot.lift <= goal) {
+        bot.lift = goal;
+        if (bot.vy < -420 && !bot.reduced) { bot.vy = -bot.vy * 0.28; k.squash = 0.78; } // bounce, squashed
+        else { bot.vy = 0; bot.state = perch ? "perch" : "floor"; k.squash = 0.86; k.hop = 0; bot.target = bot.x; bot.onLand?.(!!perch); }
+      }
+    } else if (bot.state === "perch" && perch) bot.lift = liftAt(perch.top); // rides its surface as the page scrolls
+    else if (bot.state === "floor") bot.lift = 0;
+    if (bot.state !== "drag") bot.x = clamp(bot.x, -half + 24, half - 24);
 
     // reaching the dock: shrink away here, pop back on the far side. Caught under it (the dock just
     // slid back in): pop out at the nearer edge.
@@ -231,7 +280,7 @@ function Bot({ bot }) {
     const y = -size.height / 2 + GROUND + 0.27 * S + bob + hop + dHop - k.sink * 5 + reach * 4 + typing;
     root.current.position.set(bot.x + dX, y, 0);
     root.current.scale.setScalar(Math.max(0.001, pop));
-    lean.current.rotation.z = dancing ? dz : dizzy ? Math.sin(t * 7) * 0.16 : damp(lean.current.rotation.z, clamp(-bot.vx * 0.006, -0.28, 0.28), 6, dt);
+    lean.current.rotation.z = bot.state === "drag" ? damp(lean.current.rotation.z, clamp(-bot.vx * 0.0016, -0.6, 0.6) + Math.sin(t * 5) * 0.05, 8, dt) : dancing ? dz : dizzy ? Math.sin(t * 7) * 0.16 : damp(lean.current.rotation.z, clamp(-bot.vx * 0.006, -0.28, 0.28), 6, dt);
     k.squash = dancing ? 1 + dSq : damp(k.squash, bot.hover ? 1.06 : 1, 10, dt);
     const breathe = asleep ? 1 + Math.sin(k.phase) * 0.025 : 1;
     lean.current.scale.set((2 - k.squash) * (1 - reach * 0.1), k.squash * breathe * (1 + reach * 0.2), 1).multiplyScalar(S);
@@ -303,29 +352,35 @@ function Bot({ bot }) {
     P.visorMat.emissiveIntensity = qk === "code" ? 0.8 * q.e : 0;
     ring.current.scale.setScalar(1 + (bob + hop) * 0.012);
 
-    // ---- keep the DOM bits (click target, speech bubble, shadow) under the bot
-    const px = bot.x + half;
-    if (bot.hitEl) bot.hitEl.style.transform = `translate3d(${px - 28}px, 0, 0)`;
-    if (bot.bubbleEl) bot.bubbleEl.style.transform = `translate3d(${clamp(px, 120, W - 120)}px, 0, 0)`;
+    // ---- the strip it's drawn in rides up with it; the DOM bits (click target, bubble, shadow) follow
+    const px = bot.x + half, L = -bot.lift;
+    // move the fixed container, not the canvas inside it (that wrapper clips its contents)
+    const strip = bot.stripEl?.isConnected ? bot.stripEl : (bot.stripEl = state.gl.domElement.closest('div[style*="fixed"]') || state.gl.domElement);
+    strip.style.transform = `translate3d(0, ${L}px, 0)`;
+    if (bot.hitEl) bot.hitEl.style.transform = `translate3d(${px - 28}px, ${L}px, 0)`;
+    if (bot.bubbleEl) bot.bubbleEl.style.transform = `translate3d(${clamp(px, 120, W - 120)}px, ${Math.max(L, -(H - 130))}px, 0)`;
     if (bot.zzzEl) {
-      bot.zzzEl.style.transform = `translate3d(${px + 10}px, 0, 0)`;
+      bot.zzzEl.style.transform = `translate3d(${px + 10}px, ${L}px, 0)`;
       const on = asleep ? "1" : "0";
       if (bot.zzzEl.dataset.on !== on) bot.zzzEl.dataset.on = on;
     }
     if (bot.starsEl) {
-      bot.starsEl.style.transform = `translate3d(${px}px, 0, 0)`;
+      bot.starsEl.style.transform = `translate3d(${px}px, ${L}px, 0)`;
       const on = dizzy ? "1" : "0";
       if (bot.starsEl.dataset.on !== on) bot.starsEl.dataset.on = on;
     }
     if (bot.notesEl) {
-      bot.notesEl.style.transform = `translate3d(${px - 6}px, 0, 0)`;
+      bot.notesEl.style.transform = `translate3d(${px - 6}px, ${L}px, 0)`;
       const on = dancing ? "1" : "0";
       if (bot.notesEl.dataset.on !== on) bot.notesEl.dataset.on = on;
     }
     if (bot.shadowEl) {
+      // the shadow stays on what's below it, fading the higher it's held
+      const ground = bot.state === "fall" ? (perch ? liftAt(perch.top) : 0) : bot.state === "drag" ? bot.lift : bot.lift;
+      const air = bot.state === "drag" ? 1 : Math.min(1, Math.max(0, (bot.lift - ground) / 160));
       const lift = (bob + hop + dHop + 3) / 16;
-      bot.shadowEl.style.transform = `translate3d(${px + dX - 18}px, 0, 0) scale(${1 - lift * 0.35})`;
-      bot.shadowEl.style.opacity = String((0.55 - lift * 0.3) * Math.min(1, pop));
+      bot.shadowEl.style.transform = `translate3d(${px + dX - 18}px, ${-ground}px, 0) scale(${1 - lift * 0.35})`;
+      bot.shadowEl.style.opacity = String((0.55 - lift * 0.3) * Math.min(1, pop) * (1 - air));
     }
   });
 

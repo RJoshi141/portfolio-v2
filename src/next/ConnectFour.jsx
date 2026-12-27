@@ -119,13 +119,12 @@ export default function ConnectFour() {
     sfx("tap", false, 0.5);
   };
   const winning = new Set(win ? win.cells.map(([r, c]) => `${r}-${c}`) : []);
-  const msg = win ? (win.p === ME ? "Four in a row. You win!" : "Pip got four in a row.")
-    : draw ? "The board's full. A draw."
-    : turn === ME ? "Pick a column and drop a piece." : "Pip is picking a column.";
+  const msg = win ? (win.p === ME ? "Four in a row. You win." : "Pip got four in a row.")
+    : draw ? "A draw."
+    : turn === ME ? "Your move." : "Pip is thinking…";
 
   return (
-    // laid out across the page's grid: the rack on a soft panel on the left; on the right the scoreboard
-    // (two rows on hairlines, the score at 60px, a tag on whoever's move it is), the round, and the button
+    // kept minimal: the board as thin rings with solid pieces, and one line of text underneath
     <div className="c4-split">
       <div className={`c4-stage ${over ? "is-over" : ""}`} onPointerLeave={() => setHover(-1)}>
         <div className="c4">
@@ -162,32 +161,15 @@ export default function ConnectFour() {
         </div>
       </div>
 
-      <div className="c4-side">
-        <dl className="c4-table" aria-label={`Score: you ${score.me}, Pip ${score.pip}`}>
-          {[
-            ["You", ME, score.me, win?.p === ME ? "Won" : "Your move"],
-            ["Pip", PIP, score.pip, win?.p === PIP ? "Won" : "Thinking"],
-          ].map(([name, who, n, tag]) => {
-            const on = over ? win?.p === who : turn === who;
-            return (
-              <div key={name} className={`c4-row ${on ? "is-on" : ""}`}>
-                <dt>
-                  <i className={`c4-chip ${who === ME ? "is-me" : "is-pip"}`} />
-                  {name}
-                  <span className={`c4-tag ${who === PIP && !over ? "is-thinking" : ""}`}>{tag}</span>
-                </dt>
-                <dd key={n} className="c4-num m-xl">{n}</dd>
-              </div>
-            );
-          })}
-        </dl>
-        <p className="c4-meta m-grey">Round {score.me + score.pip + score.draw + 1}{score.draw ? ` · ${score.draw} drawn` : ""} · {first === ME ? "You" : "Pip"} went first</p>
+      {/* one quiet line under the board: what's happening, the score, and a way to start over */}
+      <div className="c4-bar">
         <p className="c4-msg" aria-live="polite">{msg}</p>
-        <div className="c4-actions">
-          {over
-            ? <button type="button" onClick={restart} className="res-download no-red">Play again</button>
-            : <button type="button" onClick={restart} className="res-format no-red">Reset</button>}
-        </div>
+        <p className="c4-score" aria-label={`Score: you ${score.me}, Pip ${score.pip}`}>
+          <i className="c4-chip is-me" aria-hidden />You <b key={`m${score.me}`}>{score.me}</b>
+          <span className="c4-dash" aria-hidden>–</span>
+          <b key={`p${score.pip}`}>{score.pip}</b> Pip<i className="c4-chip is-pip" aria-hidden />
+        </p>
+        <button type="button" onClick={restart} className="c4-reset no-red">{over ? "Play again" : "Reset"}</button>
       </div>
     </div>
   );

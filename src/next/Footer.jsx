@@ -22,6 +22,8 @@ function DotName() {
     const m = { x: -1e4, y: -1e4, px: -1e4, py: -1e4, on: false };
     // sample the name, set in the header serif, on a grid: every grid point inside a letter is a dot
     const build = () => {
+      // gone, or laid out at no width (a page mid-swap, a hidden tab): wait for the next resize
+      if (!alive || !cv.parentElement || cv.parentElement.clientWidth < 20) return;
       const dpr = Math.min(2, window.devicePixelRatio || 1);
       w = cv.parentElement.clientWidth;
       step = w < 700 ? 3.5 : 5;
@@ -39,6 +41,7 @@ function DotName() {
       mt = oc.measureText(NAME);
       const top = mt.actualBoundingBoxAscent, bottom = mt.actualBoundingBoxDescent;
       h = Math.ceil(top + bottom) + 4;
+      if (!(h > 4) || !isFinite(size)) return; // the font measured as nothing: try again on the next resize
       R = Math.max(34, h * 0.28);
       off.width = Math.ceil(w); off.height = h;
       oc.font = font(size); oc.fillStyle = "#000";

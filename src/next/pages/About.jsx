@@ -168,7 +168,7 @@ const WorkRail = () => {
   useEffect(() => {
     const el = root.current, vw = view.current, tr = track.current;
     const pinned = window.matchMedia("(min-width: 768px) and (hover: hover) and (prefers-reduced-motion: no-preference)");
-    let raf = 0, dist = 0, top = 0;
+    let raf = 0, dist = 0, top = 0, alive = true;
     const show = (p) => {
       el.style.setProperty("--p", p.toFixed(4));
       const k = Math.round(p * (WORK.length - 1));
@@ -176,6 +176,7 @@ const WorkRail = () => {
     };
     const frame = () => {
       raf = 0;
+      if (!alive || !el.isConnected) return;
       if (pinned.matches && dist > 0) {
         const p = Math.max(0, Math.min(1, (top - el.getBoundingClientRect().top) / dist));
         tr.style.transform = `translate3d(${(-p * dist).toFixed(1)}px, 0, 0)`;
@@ -185,18 +186,20 @@ const WorkRail = () => {
         show(max > 0 ? vw.scrollLeft / max : 0);
       }
     };
-    const on = () => { if (!raf) raf = requestAnimationFrame(frame); };
+    const on = () => { if (alive && !raf) raf = requestAnimationFrame(frame); };
     const size = () => {
+      const st = stage.current;
+      if (!alive || !st || !el.isConnected) return; // the page is going away
       if (pinned.matches) {
         // the held part is only as tall as what's in it, centred on the screen while it holds, so the
         // next section follows right on when it lets go
-        const st = stage.current, h = st.offsetHeight;
+        const h = st.offsetHeight;
         dist = Math.max(0, tr.scrollWidth - vw.clientWidth);
         top = Math.max(0, (window.innerHeight - h) / 2);
         st.style.top = `${top}px`;
         el.style.height = `${h + dist}px`;
       } else {
-        dist = 0; el.style.height = ""; tr.style.transform = ""; stage.current.style.top = "";
+        dist = 0; el.style.height = ""; tr.style.transform = ""; st.style.top = "";
       }
       on();
     };
@@ -207,7 +210,7 @@ const WorkRail = () => {
     vw.addEventListener("scroll", on, { passive: true });
     pinned.addEventListener("change", size);
     size();
-    return () => { ro.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", size); window.removeEventListener("scroll", on); vw.removeEventListener("scroll", on); pinned.removeEventListener("change", size); };
+    return () => { alive = false; ro.disconnect(); cancelAnimationFrame(raf); window.removeEventListener("resize", size); window.removeEventListener("scroll", on); vw.removeEventListener("scroll", on); pinned.removeEventListener("change", size); };
   }, []);
   return (
     <section ref={root} className="m-section mh-rail">
@@ -225,7 +228,7 @@ const WorkRail = () => {
             {WORK.map((p) => (
               <a key={p.slug} {...toWork(p)} className="mh-tile mh-rail-card" style={{ "--ar": SHAPE[p.slug] || 1 }}>
                 <span className="mh-art">
-                  {p.slug === "even" ? <img src={p.frame} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover" /> : <CardArt p={p} />}
+                  <CardArt p={p} />
                 </span>
                 <span className="mh-tile-name m-h">{p.name.replace(" Case Study", "")}</span>
                 <span className="mh-tile-line m-grey">{p.tagline}</span>
@@ -510,7 +513,7 @@ export default function About() {
 
       <Section title="About" col="4 / span 5">
         <div data-blur className="m-body mh-story">
-          <p>Color and stories found me early: comics, pop culture, plays, even the lessons in a textbook. Somewhere in all that wonder, I started noticing the care behind them and fell for the process of creating. It's most rewarding when it makes someone's life a little easier.</p>
+          <p>I grew up surrounded by color and stories: comics, pop culture, plays, the illustrated pages of my textbooks. Somewhere along the way, I started noticing the care that went into all of it, and fell in love with making things myself. I'm happiest when something I build makes someone's day a little easier.</p>
           <p>I love the problem solving behind a good experience: untangling what's confusing until it feels obvious, and having fun along the way. Every detail is a choice, and the care behind it is what people feel, even when they never see it.</p>
           <p>Making things is fundamental to who we are. It's how we make sense of the world, and how we show up for one another.</p>
           <p>Doing it in tech is a responsibility, because what we build reaches people we might never meet. So I strive to be intentional in my approach, and put my care into the experience.</p>

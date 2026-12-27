@@ -23,6 +23,32 @@ const saveTotal = (n) => { try { localStorage.setItem("pip-pokes", String(n)); }
 
 // a random line, never the one it said last
 let lastLine = "";
+// Where a dropped Pip lands: the first flat top edge below the drop point that's wide enough to
+// stand on. Pictures and videos, cards, buttons, a section's rule, the dock, the footer.
+const SURFACES = "img, video, picture, canvas, button, .mh-art, .ix-fill, .wx-row, .c4-rack, .m-section, .case-mother section, footer, nav[aria-label='Site'] ul, hr, .game-box, .home-board-stack";
+const findLanding = (x, fromY) => {
+  const H = window.innerHeight;
+  let best = null, bestTop = Infinity;
+  for (const el of document.querySelectorAll(SURFACES)) {
+    if (el.closest(".bot-hit, .bot-bubble-track, [data-pip]")) continue;
+    // nothing in a fixed layer (Pip's own canvas, overlays), except the dock
+    if (!el.matches("nav[aria-label='Site'] ul") && el.closest('[style*="position: fixed"], .fixed')) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 56 || r.height < 6 || x < r.left + 14 || x > r.right - 14) continue;
+    if (r.top < fromY - 8 || r.top >= bestTop || r.top < 60 || r.top > H - 40) continue;
+    const cs = getComputedStyle(el);
+    if (cs.visibility !== "visible" || +cs.opacity < 0.2) continue;
+    // something drawn over that edge (a fixed layer, another page fading in) means it isn't really there
+    const top = document.elementFromPoint(Math.min(Math.max(x, r.left + 2), r.right - 2), r.top + 2);
+    if (top && !el.contains(top) && !top.contains(el) && !top.closest(".bot-hit")) continue;
+    best = el; bestTop = r.top;
+  }
+  return best;
+};
+const LANDED = ["Nice view up here.", "I'll just sit here.", "Comfy.", "Ooh, a ledge.", "This is my spot now."];
+const FLOOR = ["Oof.", "Back on the ground.", "Safe landing.", "Ta-da!"];
+const CARRIED = ["Wheee!", "Whoa, where are we going?", "Up we go!", "I can fly!"];
+
 const pickFrom = (arr) => {
   let line;
   do line = arr[Math.floor(Math.random() * arr.length)]; while (line === lastLine && arr.length > 1);
@@ -93,6 +119,44 @@ function BotDock() {
   }, []);
   const [gl] = useState(webgl);
   const hit = useRef(null);
+  // picked up and carried: press, move a few px, and it's in your hand; let go and it drops
+  const grab = useRef(null);
+  useEffect(() => {
+    bot.findLanding = findLanding;
+    bot.onLand = (perched) => { if (!bot.hover) say(pickFrom(perched ? LANDED : FLOOR), "land", 2200); };
+    return () => { bot.findLanding = null; bot.onLand = null; };
+  }, [bot, say]);
+  const down = (e) => {
+    if (!gl || e.button > 0) return;
+    grab.current = { x: e.clientX, y: e.clientY, id: e.pointerId, moved: false };
+    // hold on to the pointer from the start, so a quick flick can't slip off before it counts as a drag
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+  };
+  const move = (e) => {
+    const g = grab.current;
+    if (!g || g.id !== e.pointerId) return;
+    if (!g.moved && Math.hypot(e.clientX - g.x, e.clientY - g.y) > 6) {
+      g.moved = true;
+      bot.state = "drag"; bot.surface = null; bot.vy = 0; bot.lastActive = performance.now();
+      say(pickFrom(CARRIED), "carry");
+      document.documentElement.classList.add("pip-carrying");
+    }
+    if (g.moved) bot.drag = { x: e.clientX, y: e.clientY };
+  };
+  const up = (e) => {
+    const g = grab.current;
+    if (!g || g.id !== e.pointerId) return;
+    if (g.moved) {
+      // let go: find what's under it and fall onto it
+      const y = Math.max(60, window.innerHeight - bot.lift - 12);
+      bot.surface = findLanding(e.clientX, y);
+      bot.state = "fall"; bot.vy = 0; bot.drag = null;
+      hush("carry");
+      document.documentElement.classList.remove("pip-carrying");
+      g.dropped = performance.now();
+    }
+    grab.current = g.moved ? { dropped: performance.now() } : null;
+  };
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -203,7 +267,12 @@ function BotDock() {
         ref={(el) => { hit.current = el; bot.hitEl = gl ? el : null; }}
         type="button"
         aria-label={count ? `Poke Pip (poked ${count} ${count === 1 ? "time" : "times"} this visit)` : "Poke Pip"}
-        onClick={poke}
+        onClick={() => { if (grab.current?.dropped && performance.now() - grab.current.dropped < 400) { grab.current = null; return; } grab.current = null; poke(); }}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+        title="Poke me, or pick me up and drop me somewhere"
         onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; bot.hover = true; if (!pokes.current.total) say("Psst. Poke me.", "hover"); else if (!count) say(`Welcome back! You've poked me ${pokes.current.total === 1 ? "once" : `${pokes.current.total} times`}.`, "hover"); }}
         onPointerLeave={() => { bot.hover = false; hush("hover"); }}
         onFocus={() => (bot.hover = true)}
