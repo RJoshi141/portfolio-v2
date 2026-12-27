@@ -1,10 +1,11 @@
-// A small glass bot that floats along the bottom of every page and answers questions about Ritika.
-// The 3D scene (BotScene) moves it; this file owns the click target, the speech bubble and the chat.
-// Loaded lazily from NextApp, so three.js never sits in the first page load.
+// A small glass bot that floats along the bottom of every page. Poke it and it counts: every tap
+// gets a hop and a line with the tally, and it grows a personality as the number climbs (shy,
+// then chuffed, then a little dance, then mock-offended, then resigned to being your pet). Poke
+// too fast and it gets dizzy; poke it while it naps and it grumbles awake. The count is kept
+// between visits, so it remembers you. The 3D scene (BotScene) moves it; this file owns the tap
+// target and the speech bubble. Loaded lazily from NextApp, so three.js never sits in the first page load.
 import { Component, lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { ask, STARTERS, greeting, woken, firstHello, whisper, dizzyLine, partOfDay } from "./brain";
-import { go } from "../shared";
-import { isBooking, openBooking } from "../openBooking";
+import { firstHello, whisper, dizzyLine, partOfDay } from "./brain";
 import { BotFace } from "./BotFace";
 
 const BotScene = lazy(() => import("./BotScene"));
@@ -16,112 +17,52 @@ const webgl = () => {
 const seen = () => { try { return sessionStorage.getItem("bot-hi") === "1"; } catch { return false; } };
 const markSeen = () => { try { sessionStorage.setItem("bot-hi", "1"); } catch { /* private mode */ } };
 
-const Action = ({ a, onNav }) => (
-  <a href={a.href} target={a.external ? "_blank" : undefined} rel={a.external ? "noopener noreferrer" : undefined}
-    onClick={isBooking(a.href) ? openBooking : a.external ? undefined : (e) => { go(a.href)(e); onNav(); }}
-    className="bot-action">{a.label}</a>
-);
+// the tally, kept between visits
+const loadTotal = () => { try { return parseInt(localStorage.getItem("pip-pokes") || "0", 10) || 0; } catch { return 0; } };
+const saveTotal = (n) => { try { localStorage.setItem("pip-pokes", String(n)); } catch { /* private mode */ } };
 
-// the newest bot reply types itself out
-const Typed = ({ text, onDone }) => {
-  const [n, setN] = useState(0);
-  useEffect(() => {
-    if (n >= text.length) { onDone?.(); return; }
-    const id = setTimeout(() => setN((v) => Math.min(text.length, v + 2 + Math.floor(Math.random() * 3))), 14);
-    return () => clearTimeout(id);
-  }, [n, text, onDone]);
-  return <>{text.slice(0, n)}</>;
+// a random line, never the one it said last
+let lastLine = "";
+const pickFrom = (arr) => {
+  let line;
+  do line = arr[Math.floor(Math.random() * arr.length)]; while (line === lastLine && arr.length > 1);
+  return (lastLine = line);
 };
 
-function Chat({ open, onClose, bot, returnFocus, woke, queued, onQueued }) {
-  const [msgs, setMsgs] = useState(() => [{ from: "bot", text: greeting(), done: true, follow: "starters" }]);
-  const [draft, setDraft] = useState("");
-  const [busy, setBusy] = useState(false);
-  const list = useRef(null), input = useRef(null);
+// What Pip says for poke number n (the running total), and what it does about it. Most pokes just
+// get a reaction; only now and then does it tell you the tally so far.
+// mood: hop (default), blush, dance, twirl, dizzy
+const MILESTONES = {
+  1: ["Oh! Hi.", "blush"],
+  5: ["5 pokes so far. Does this mean we're friends?", "blush"],
+  10: ["That's 10! This calls for a dance.", "dance"],
+  20: ["20 so far. I'm not ticklish. (I'm a little ticklish.)", "blush"],
+  30: ["30 pokes. My glass is getting smudgy.", "hop"],
+  42: ["42. The answer to everything, apparently.", "twirl"],
+  50: ["50 pokes so far. Fine. I'm your pet now.", "dance"],
+  75: ["75. Ritika's going to ask why I'm so bouncy.", "hop"],
+  100: ["100 POKES. You are the poke champion. 🏆", "dance"],
+  200: ["200 so far. We've been through a lot together.", "twirl"],
+  500: ["500?! Okay, you really like me.", "dance"],
+  1000: ["1,000 pokes. I'll tell my grandchildren about you.", "dance"],
+};
+const FILLER = [
+  "Boop.", "Hey!", "Eep!", "Hehe.", "I felt that one.", "Rude!", "Hi again.", "Wheee!",
+  "That tickles.", "Again?", "I'm awake, I'm awake!", "Careful, I'm glass.", "You're very poky today.",
+  "Ow. (Not really.)", "Hello to you too.", "Boing!",
+];
+const SLEEPY = ["Mm..? Oh. I was napping.", "Five more minutes…", "Huh? I wasn't sleeping. Nope."];
+const NIGHT = ["Shh, it's late.", "A midnight poke.", "Shouldn't you be asleep?"];
+const DIZZY = ["Whoa whoa, slow down!", "Too fast! The room is spinning.", "My eyes are swirling…"];
 
-  useEffect(() => { if (open) setTimeout(() => input.current?.focus(), 250); }, [open]);
-  // opened while it was napping: it says so
-  useEffect(() => { if (woke) setMsgs((m) => [...m, { from: "bot", text: woken(), follow: "starters" }]); }, [woke]);
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => { if (e.key === "Escape") { onClose(); returnFocus(); } };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open, onClose, returnFocus]);
-  const scroll = () => requestAnimationFrame(() => list.current?.scrollTo({ top: list.current.scrollHeight, behavior: "smooth" }));
-  useEffect(() => { scroll(); }, [msgs, busy]);
-
-  const send = async (text) => {
-    const q = text.trim();
-    if (!q || busy) return;
-    setDraft("");
-    const history = msgs.filter((m) => m.text).slice(-8).map((m) => ({ role: m.from === "me" ? "user" : "assistant", content: m.text }));
-    setMsgs((m) => [...m, { from: "me", text: q }]);
-    setBusy(true); bot.thinking = true;
-    const a = await ask(q, history);
-    bot.thinking = false; bot.poke = true; setBusy(false);
-    if (a.mood === "blush") bot.blushUntil = performance.now() + 3000;
-    if (a.mood === "dance") bot.dance = true;
-    setMsgs((m) => [...m, { from: "bot", ...a }]);
-  };
-  // a question handed over from the page (e.g. Contact's "Show me around"), asked once the chat is open
-  useEffect(() => {
-    if (!open || !queued) return;
-    const id = setTimeout(() => { send(queued); onQueued(); }, 450);
-    return () => clearTimeout(id);
-  }, [open, queued]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const finish = (i) => setMsgs((m) => m.map((x, k) => (k === i ? { ...x, done: true } : x)));
-  // chips under the newest reply: the four starters, or that answer's own gentle next steps
-  const last = msgs[msgs.length - 1];
-  const chips = last?.from === "bot" && last.done && !busy
-    ? last.follow === "starters" ? STARTERS : (last.follow || []).map((label) => ({ label }))
-    : [];
-
-  return (
-    <section role="dialog" aria-label="Chat with Pip, Ritika's helper" aria-hidden={!open}
-      className={`bot-panel ${open ? "is-open" : ""}`} inert={!open}>
-      <header className="flex items-center gap-2.5 px-4 pt-3.5 pb-3">
-        <BotFace className="w-8 h-8 shrink-0" />
-        <div className="min-w-0 flex-1 leading-tight">
-          <p className="text-[0.86rem] font-medium text-[var(--ink)]">Pip</p>
-          <p className="text-[0.74rem] text-[var(--muted)]">Ritika's little helper</p>
-        </div>
-        <button type="button" onClick={() => { onClose(); returnFocus(); }} aria-label="Close chat" className="bot-close">
-          <svg viewBox="0 0 24 24" className="w-3.5 h-3.5" aria-hidden><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" /></svg>
-        </button>
-      </header>
-
-      <div ref={list} data-lenis-prevent className="bot-list" aria-live="polite">
-        {msgs.map((m, i) => (
-          <div key={i} className={m.from === "me" ? "flex justify-end" : "flex"}>
-            <div className={m.from === "me" ? "bot-msg bot-msg-me" : "bot-msg bot-msg-bot"}>
-              {m.from === "bot" && !m.done ? <Typed text={m.text} onDone={() => { finish(i); scroll(); }} /> : m.text}
-              {m.from === "bot" && m.done && m.actions?.length > 0 && (
-                <div className="mt-2.5 flex flex-wrap gap-1.5">{m.actions.map((a) => <Action key={a.href + a.label} a={a} onNav={onClose} />)}</div>
-              )}
-            </div>
-          </div>
-        ))}
-        {busy && <div className="flex"><div className="bot-msg bot-msg-bot bot-dots" aria-label="Thinking"><i /><i /><i /></div></div>}
-        {chips.length > 0 && (
-          <div className="bot-chips flex flex-wrap gap-1.5 pt-1">
-            {chips.map((c) => (
-              <button key={c.label} type="button" onClick={() => send(c.label)} className="bot-chip">{c.label}</button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <form onSubmit={(e) => { e.preventDefault(); send(draft); }} className="bot-form">
-        <input ref={input} value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Ask anything about Ritika…" aria-label="Your question" maxLength={300} className="bot-input" />
-        <button type="submit" disabled={!draft.trim() || busy} aria-label="Send" className="bot-send">
-          <svg viewBox="0 0 24 24" className="w-4 h-4" aria-hidden><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" fill="none" /></svg>
-        </button>
-      </form>
-    </section>
-  );
-}
+const reaction = (n, { asleep, rapid, night }) => {
+  if (MILESTONES[n]) return MILESTONES[n];
+  if (n % 100 === 0) return [`${n} so far! Another hundred. You're relentless.`, "dance"];
+  if (rapid) return [pickFrom(DIZZY), "dizzy"];
+  if (asleep) return [pickFrom(SLEEPY), "hop"];
+  if (night && Math.random() < 0.4) return [pickFrom(NIGHT), "hop"];
+  return [pickFrom(FILLER), Math.random() < 0.2 ? "twirl" : "hop"];
+};
 
 // if anything in the bot breaks, it quietly disappears instead of taking the page with it
 class Safe extends Component {
@@ -138,8 +79,6 @@ export default function Bot() {
 function BotDock() {
   const bot = useMemo(() => ({ x: null, target: null, vx: 0, open: false, thinking: false, hover: false, poke: false, twirl: false, mode: "awake", lastActive: performance.now(), blushUntil: 0, openX: 0, reduced: false, pointer: { x: 0, y: 999, active: false } }), []);
   if (import.meta.env.DEV) window.__pip = bot; // poke at Pip from the console while developing
-  const [open, setOpen] = useState(false);
-  const [woke, setWoke] = useState(0);
   const [bubble, setBubbleText] = useState("");
   // what the bubble is saying, so a whisper or a "whoa" only clears itself
   const { say, hush } = useMemo(() => {
@@ -229,23 +168,26 @@ function BotDock() {
       acts.forEach((a) => window.removeEventListener(a, active)); mq.removeEventListener("change", setR); window.removeEventListener("pointermove", move); document.removeEventListener("pointerleave", leave); clearTimeout(idle); clearTimeout(hi); };
   }, [bot, say, hush]);
 
-  // where the bot parks while the chat is open: under the panel's centre
-  useEffect(() => {
-    const place = () => (bot.openX = window.innerWidth < 640 ? window.innerWidth - 60 : window.innerWidth - 24 - 180);
-    place(); window.addEventListener("resize", place);
-    return () => window.removeEventListener("resize", place);
-  }, [bot]);
-
-
-  const setO = (v) => { bot.open = v; setOpen(v); if (v) say(""); };
-
-  // other parts of the site can open Pip: window.dispatchEvent(new CustomEvent("pip:open", { detail: { ask } }))
-  const [queued, setQueued] = useState("");
-  useEffect(() => {
-    const onOpen = (e) => { bot.twirl = true; bot.lastActive = performance.now(); bot.open = true; setOpen(true); say(""); if (e.detail?.ask) setQueued(e.detail.ask); };
-    window.addEventListener("pip:open", onOpen);
-    return () => window.removeEventListener("pip:open", onOpen);
-  }, [bot, say]);
+  // a poke: count it, react, say so. Taps that come in quick succession make it dizzy.
+  const pokes = useRef({ total: 0, recent: [] });
+  useEffect(() => { pokes.current.total = loadTotal(); }, []);
+  const [count, setCount] = useState(0); // pokes this visit, for the little tally
+  const poke = () => {
+    const now = performance.now(), P = pokes.current;
+    P.recent = [...P.recent.filter((t) => now - t < 1500), now];
+    const n = (P.total += 1);
+    saveTotal(n);
+    setCount((c) => c + 1);
+    const asleep = bot.mode === "asleep" || bot.mode === "yawn";
+    const [line, mood] = reaction(n, { asleep, rapid: P.recent.length >= 5, night: bot.night });
+    bot.lastActive = now;
+    bot.poke = true;
+    if (mood === "blush") bot.blushUntil = now + 2200;
+    if (mood === "dance") bot.dance = true;
+    if (mood === "twirl") bot.twirl = true;
+    if (mood === "dizzy") { bot.dizzyUntil = now + 1800; P.recent = []; }
+    say(line, "poke", mood === "dance" ? 4200 : 2800);
+  };
 
   return (
     <>
@@ -254,22 +196,15 @@ function BotDock() {
       {gl && <div ref={(el) => (bot.zzzEl = el)} className="bot-zzz" data-on="0" aria-hidden><span>z</span><span>z</span><span>Z</span></div>}
       {gl && <div ref={(el) => (bot.starsEl = el)} className="bot-stars" data-on="0" aria-hidden><span>✦</span><span>✦</span><span>✦</span></div>}
       {gl && <div ref={(el) => (bot.notesEl = el)} className="bot-notes" data-on="0" aria-hidden><span>♪</span><span>♫</span><span>♪</span></div>}
-      <div ref={(el) => (bot.bubbleEl = el)} className="bot-bubble-track" aria-hidden={!bubble}>
-        <p className={`bot-bubble ${bubble ? "is-on" : ""}`}>{bubble}</p>
+      <div ref={(el) => (bot.bubbleEl = el)} className="bot-bubble-track" >
+        <p className={`bot-bubble ${bubble ? "is-on" : ""}`} aria-live="polite">{bubble}</p>
       </div>
       <button
         ref={(el) => { hit.current = el; bot.hitEl = gl ? el : null; }}
         type="button"
-       
-        aria-label={open ? "Close chat with Pip" : "Chat with Pip, Ritika's helper"}
-        aria-expanded={open}
-        onClick={() => {
-          // it twirls every time; if it was napping, it wakes up and says so
-          bot.twirl = true;
-          if (!open && (bot.mode === "asleep" || performance.now() - (bot.wokeAt || -1e9) < 5000)) setWoke((n) => n + 1);
-          setO(!open);
-        }}
-        onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; bot.hover = true; if (!open) say("Hello! Want to chat?", "hover"); }}
+        aria-label={count ? `Poke Pip (poked ${count} ${count === 1 ? "time" : "times"} this visit)` : "Poke Pip"}
+        onClick={poke}
+        onPointerEnter={(e) => { if (e.pointerType !== "mouse") return; bot.hover = true; if (!pokes.current.total) say("Psst. Poke me.", "hover"); else if (!count) say(`Welcome back! You've poked me ${pokes.current.total === 1 ? "once" : `${pokes.current.total} times`}.`, "hover"); }}
         onPointerLeave={() => { bot.hover = false; hush("hover"); }}
         onFocus={() => (bot.hover = true)}
         onBlur={() => (bot.hover = false)}
@@ -277,7 +212,6 @@ function BotDock() {
       >
         {!gl && <BotFace className="w-9 h-9" />}
       </button>
-      <Chat open={open} onClose={() => setO(false)} bot={bot} woke={woke} queued={queued} onQueued={() => setQueued("")} returnFocus={() => hit.current?.focus()} />
     </>
   );
 }

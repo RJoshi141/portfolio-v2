@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { featured, selected } from "../../revamp/data/projects";
 import { CardVisual, Clip, Device, Grain, Roll, go, getSettled, usePageMotion } from "../shared";
 import { gsap } from "../motion";
+import { Tags } from "../Tags";
 import { Footer } from "../NextApp";
 import duoCardMp4 from "../../assets/case-studies/duo/duo-card.mp4";
 import duoCardPoster from "../../assets/case-studies/duo/duo-card-poster.jpg";
@@ -196,117 +197,122 @@ const ListRow = ({ p }) => (
   </a>
 );
 
-// List view: one row per project, numbered, with its one-liner, tags and year. Pointing at a row
-// tints it, nudges the name along and turns the arrow; a small window with the project's cover
-// follows the cursor, leaning into the movement, and its covers roll up and down like a reel as you
-// move from row to row, so you always see what you're about to open.
+// List view: an index of the work, like the contents page of a book. A quiet header row names the
+// columns; each project is one compact row: number, name (in the header serif) with its kind, the
+// one-liner, its tags, the year and an arrow. Pointing at a row opens a small cover inside the row,
+// just before the name, and dims the other rows, so nothing floats over the text. Phones show the
+// cover in every row.
 const short = (p) => p.name.replace(/\s+Case Study$/i, "");
-// a soft wash per project for the hovered row
-const WASH = {
-  joydrop: "#F4E7FF", utter: "#F6EEDD", layer: "#F1ECE4", even: "#E6EDFF", lumon: "#E2ECF1",
-  bound: "#F3E9E1", cellscope: "#E5EFFB", "iphone-duo": "#ECECEA", zoomies: "#E1F2FC",
-};
-const useTouch = () => {
-  const [touch, setTouch] = useState(() => typeof window !== "undefined" && window.matchMedia("(hover: none)").matches);
-  useEffect(() => {
-    const m = window.matchMedia("(hover: none)");
-    const f = () => setTouch(m.matches);
-    m.addEventListener("change", f);
-    return () => m.removeEventListener("change", f);
-  }, []);
-  return touch;
-};
 const Cover = ({ q }) => (
   <Grain tone={coverTone(q)} className="relative overflow-hidden w-full h-full">
     <div className="absolute inset-0" style={q.slug === "utter" ? { transform: "scale(1.18)" } : undefined}><CardArt p={q} /></div>
   </Grain>
 );
 const Arrow = () => (
-  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
 );
-const NameList = () => {
-  const touch = useTouch();
+const NameList = ({ items = ordered }) => {
   const [on, setOn] = useState(null);
-  const peek = useRef(null);
-  const at = useRef({ x: 0, y: 0, tx: 0, ty: 0, r: 0, raf: 0, live: false });
-  // the window eases after the pointer and leans into the direction it's moving
-  const tick = () => {
-    const a = at.current;
-    const dx = (a.tx - a.x) * 0.16;
-    a.x += dx; a.y += (a.ty - a.y) * 0.16;
-    a.r += (Math.max(-10, Math.min(10, dx * 0.6)) - a.r) * 0.2;
-    if (peek.current) peek.current.style.transform = `translate3d(${a.x}px, ${a.y}px, 0) rotate(${a.r}deg)`;
-    a.raf = Math.abs(a.tx - a.x) + Math.abs(a.ty - a.y) + Math.abs(a.r) > 0.2 ? requestAnimationFrame(tick) : 0;
-  };
-  const place = (x, y) => {
-    const a = at.current, el = peek.current;
-    const w = el?.offsetWidth || 0, h = el?.offsetHeight || 0;
-    // centred on the cursor, kept inside the window
-    a.tx = Math.max(12, Math.min(x - w / 2, window.innerWidth - w - 12));
-    a.ty = Math.max(12, Math.min(y - h / 2, window.innerHeight - h - 12));
-    if (!a.live) { a.x = a.tx; a.y = a.ty; a.r = 0; a.live = true; }
-    if (!a.raf) a.raf = requestAnimationFrame(tick);
-  };
-  useEffect(() => () => cancelAnimationFrame(at.current.raf), []);
-  const leave = () => { setOn(null); at.current.live = false; };
-  const idx = ordered.findIndex((q) => q.slug === on);
   return (
-    <div className="wl" data-active={on || undefined} onPointerLeave={leave}>
-      {ordered.map((q, k) => (
-        <a key={q.slug} {...open(q)} data-item data-slug={q.slug}
-          className={`wl-row${q.slug === on ? " is-on" : ""}`} style={{ "--wash": WASH[q.slug] || "#EFEEE9" }}
-          onPointerEnter={(e) => { setOn(q.slug); if (e.pointerType === "mouse") place(e.clientX, e.clientY); }}
-          onPointerMove={(e) => e.pointerType === "mouse" && place(e.clientX, e.clientY)}
-          onFocus={() => setOn(q.slug)} onBlur={leave}>
-          <span className="wl-num">{String(k + 1).padStart(2, "0")}</span>
-          {touch && <span className="wl-thumb" aria-hidden><Cover q={q} /></span>}
-          <span className="wl-main">
-            <span className="wl-name">{short(q)}</span>
-            <span className="wl-tag">{q.tagline}</span>
+    <div className="wx" data-active={on || undefined} onPointerLeave={() => setOn(null)}>
+      <div className="wx-head" aria-hidden>
+        <span>No.</span><span>Project</span><span className="wx-c-line">About</span><span className="wx-c-tags">Built with</span><span className="wx-c-year">Year</span><span />
+      </div>
+      {items.map((q, k) => (
+        <a key={q.slug} {...open(q)} data-item data-slug={q.slug} className={`wx-row${q.slug === on ? " is-on" : ""}`}
+          onPointerEnter={() => setOn(q.slug)} onFocus={() => setOn(q.slug)} onBlur={() => setOn(null)}>
+          <span className="wx-num">{String(k + 1).padStart(2, "0")}</span>
+          <span className="wx-title">
+            <span className="wx-thumb" aria-hidden><Cover q={q} /></span>
+            <span className="wx-name-wrap">
+              <span className="wx-name">{short(q)}</span>
+              <span className="wx-kind">{kindOf(q)}</span>
+            </span>
           </span>
-          <span className="wl-chips">{(q.tags || []).slice(0, 3).map((t) => <span key={t}>{t}</span>)}</span>
-          <span className="wl-year">{q.year || ""}</span>
-          <span className="wl-go"><Arrow /></span>
+          <span className="wx-line">{q.tagline}</span>
+          <Tags tags={q.tags} className="wx-tags" />
+          <span className="wx-year">{q.year || "—"}</span>
+          <span className={`wx-go${q.link ? " is-out" : ""}`}>{q.link ? <OutArrow /> : <Arrow />}</span>
         </a>
       ))}
-      {!touch && (
-        <div ref={peek} aria-hidden className={`wl-peek${on ? " is-on" : ""}`}>
-          <div className="wl-reel" style={{ transform: `translateY(${-Math.max(0, idx) * 100}%)` }}>
-            {ordered.map((q) => <div key={q.slug} className="wl-frame"><Cover q={q} /></div>)}
-          </div>
-        </div>
-      )}
     </div>
   );
 };
 
-// Image view, exactly after motherdesign.com/work (measured at 1440): one landscape shape for every
-// card (335 x 258, about 1.3 : 1), two sizes, a quarter or a half of the 12-column grid, 20px apart,
-// in Mother's row patterns: small small big, big big, four small, big small small, and so on.
-// The name in 16px semibold, the one-liner in 16px grey, 12px under the picture.
-// the image view's own order and sizes (picked by hand): Joydrop big with Utter and Layer small beside
-// it, Even and Lumon side by side, then four small. Anything new goes small, at the end.
-const GRID = [["joydrop", 6], ["utter", 3], ["layer", 3], ["even", 6], ["lumon", 6], ["bound", 3], ["cellscope", 3], ["iphone-duo", 3], ["zoomies", 3]];
-const gridOrder = [...GRID.map(([slug]) => ordered.find((q) => q.slug === slug)).filter(Boolean), ...ordered.filter((q) => !GRID.some(([slug]) => slug === q.slug))];
-const span = (q) => GRID.find(([slug]) => slug === q.slug)?.[1] || 3;
-const ImageGrid = () => {
+// Image view, after roydenso.com/index: an index of the work in three columns (two on tablets, one on
+// phones), packed like a masonry wall with tight 12px gaps. Each picture keeps the shape that suits
+// it (tall for phone work, wide for screens), and a short caption sits under it: the name in ink with
+// its kind in grey, the one-liner, then the tags. Work that opens another site wears a small arrow.
+// the shape of each picture, width / height
+const RATIO = { joydrop: 4 / 5, utter: 1, layer: 4 / 5, even: 4 / 5, bound: 4 / 3, cellscope: 16 / 10, "iphone-duo": 16 / 10, zoomies: 16 / 10, lumon: 4 / 3 };
+const ratio = (q) => RATIO[q.slug] || 4 / 3;
+// what each project is: the full write-ups are case studies, the smaller builds experiments
+const EXPERIMENTS = ["iphone-duo", "zoomies", "lumon"];
+const kindOf = (q) => (EXPERIMENTS.includes(q.slug) ? "Experiment" : "Case study");
+const FILTERS = [["all", "All"], ["case", "Case studies"], ["exp", "Experiments"]];
+const pass = (f) => (q) => f === "all" || (f === "exp") === EXPERIMENTS.includes(q.slug);
+const useCols = () => {
+  const count = () => (typeof window === "undefined" ? 3 : window.innerWidth >= 1024 ? 3 : window.innerWidth >= 640 ? 2 : 1);
+  const [n, setN] = useState(count);
+  useEffect(() => {
+    const f = () => setN(count());
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, []);
+  return n;
+};
+const OutArrow = () => (
+  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 17 17 7M9 7h8v8" /></svg>
+);
+const IndexCard = ({ q }) => (
+  <a {...open(q)} data-slug={q.slug} className="ix-card">
+    <span className="ix-media" style={{ aspectRatio: ratio(q) }}>
+      <Grain tone={coverTone(q)} className="ix-fill overflow-hidden">
+        <span className="ix-zoom absolute inset-0" style={{ "--s": q.slug === "utter" ? 1.18 : 1 }}><CardArt p={q} /></span>
+      </Grain>
+      {q.link && <span className="ix-out" aria-label="Opens another site"><OutArrow /></span>}
+    </span>
+    <span className="ix-cap">
+      <span className="ix-title"><span className="ix-name work-ul">{q.name.replace(/\s+Case Study$/i, "")}</span> <span className="ix-kind">{kindOf(q)}</span></span>
+      <span className="ix-line">{q.tagline}</span>
+      <Tags tags={q.tags} className="ix-tags" />
+    </span>
+  </a>
+);
+const ImageGrid = ({ items }) => {
+  const n = useCols();
+  // dealt into columns one at a time, each to whichever column is shortest so far (by picture
+  // height plus a caption), so the columns end close together and the order still reads across
+  const cols = Array.from({ length: n }, () => ({ h: 0, list: [] }));
+  items.forEach((q) => {
+    const c = cols.reduce((a, b) => (b.h < a.h ? b : a));
+    c.list.push(q);
+    c.h += 1 / ratio(q) + 0.28;
+  });
   return (
-    <div className="work-grid">
-      {gridOrder.map((q) => (
-        <a key={q.slug} {...open(q)} data-item data-slug={q.slug}
-          className={`work-tile ${span(q) === 6 ? "is-big" : "is-small"}`} style={{ "--c": `span ${span(q)}` }}>
-          <Grain tone={coverTone(q)}
-            className="work-tile-art relative overflow-hidden">
-            {/* darkens on hover (the veil is the ::after on the tile) */}
-            <div className="work-tile-zoom absolute inset-0" style={{ "--s": q.slug === "utter" ? 1.18 : 1 }}>
-              <CardArt p={q} />
-            </div>
-          </Grain>
-          {/* the name draws an underline in from the left on hover, and lets it go to the right */}
-          <p className="work-tile-name"><span className="work-ul">{q.name}</span></p>
-          <p className="work-tile-tag">{q.tagline}</p>
-        </a>
-      ))}
+    <div className="ix-grid" style={{ "--cols": n }}>
+      {cols.map((c, k) => <div key={k} className="ix-col">{c.list.map((q) => <IndexCard key={q.slug} q={q} />)}</div>)}
+    </div>
+  );
+};
+
+// the filter, floating at the top of the work as you scroll: a white pill with a dark marker that
+// slides to the one chosen
+const Filter = ({ value, onChange }) => {
+  const ref = useRef(null);
+  const [mark, setMark] = useState(null);
+  useLayoutEffect(() => {
+    const b = ref.current?.querySelector(`[data-f="${value}"]`);
+    if (b) setMark({ x: b.offsetLeft, w: b.offsetWidth });
+  }, [value]);
+  return (
+    <div className="ix-filter-wrap">
+      <div ref={ref} className="ix-filter" role="group" aria-label="Show">
+        {mark && <span className="ix-mark" style={{ transform: `translateX(${mark.x}px)`, width: mark.w }} aria-hidden />}
+        {FILTERS.map(([v, label]) => (
+          <button key={v} type="button" data-f={v} aria-pressed={value === v} onClick={() => onChange(v)}>{label}</button>
+        ))}
+      </div>
     </div>
   );
 };
@@ -323,6 +329,8 @@ export default function Work() {
   const root = useRef(null);
   const [view, setViewState] = useState(() => { try { return sessionStorage.getItem("work-view") || "grid"; } catch { return "grid"; } });
   const setView = (v) => { setViewState(v); try { sessionStorage.setItem("work-view", v); } catch { /* private mode */ } };
+  const [filter, setFilter] = useState("all");
+  const items = ordered.filter(pass(filter));
   usePageMotion(root);
 
   // switching views: the new layout's items rise in one after another. On arrival they wait
@@ -346,10 +354,11 @@ export default function Work() {
             </div>
           </div>
         </header>
-        {view === "list" ? <NameList /> : <ImageGrid />}
+        <Filter value={filter} onChange={setFilter} />
+        {view === "list" ? <NameList items={items} /> : <ImageGrid items={items} />}
       </div>
       {/* the footer runs the full width, on the same gutter as the grid */}
-      <div className="px-4 md:px-5 work-foot"><Footer /></div>
+      <div className="work-foot"><Footer /></div>
     </main>
   );
 }
