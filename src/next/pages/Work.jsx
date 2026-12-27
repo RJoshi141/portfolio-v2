@@ -13,7 +13,7 @@ import { Footer } from "../NextApp";
 import duoCardMp4 from "../../assets/case-studies/duo/duo-card.mp4";
 import duoCardPoster from "../../assets/case-studies/duo/duo-card-poster.jpg";
 import bHome from "../../assets/case-studies/bound/bound-card.jpg";
-import jCard from "../../assets/case-studies/joydrop/joydrop-card.jpg";
+import jCard from "../../assets/case-studies/joydrop/joydrop-card-send.jpg";
 import lCard from "../../assets/case-studies/layer2/layer-card.jpg";
 import landscapeFrame from "../../assets/case-studies/iphone-landscape-frame.png";
 import zMenu from "../../assets/case-studies/zoomies/menu-poster.jpg";
@@ -157,7 +157,7 @@ export const CardArt = ({ p }) => {
   // Even: the reach dial turning on the web app, cropped tall so the ring fills the card
   if (p.slug === "even" && p.cardDemo?.mp4) return <Clip mp4={p.cardDemo.mp4} poster={p.cardDemo.poster} className="absolute inset-0 w-full h-full object-cover" />;
   // Joydrop: the app in hand, sending a joydrop
-  if (p.slug === "joydrop") return <img src={jCard} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[78%_50%]" />;
+  if (p.slug === "joydrop") return <img src={jCard} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[50%_40%]" />;
   if (p.slug === "iphone-duo") return <Clip mp4={duoCardMp4} poster={duoCardPoster} className="absolute inset-0 w-full h-full object-cover scale-[1.06]" />;
   const c = appClip(p);
   if (c) { const { tone, ...d } = c; return <div className="absolute inset-0 flex items-center justify-center"><Device {...d} className="h-[78%]" /></div>; }
