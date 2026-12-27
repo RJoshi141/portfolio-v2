@@ -364,11 +364,12 @@ if (typeof window !== "undefined") {
   window.scrollTo(0, 0);
 }
 
-export default function NextApp() {
+export default function NextApp({ recovered = false }) {
   // the page renders underneath straight away; Pip's loading screen sits on top until it's ready,
   // then flies down to the corner and the 3D Pip takes over
   const loaded = true;
-  const [booted, setBooted] = useState(false);
+  // rebuilt after a crash (see main.jsx): straight back to the page, no loading screen again
+  const [booted, setBooted] = useState(recovered);
   const boot = useCallback(() => setBooted(true), []);
   const wide = useWide();
   // light by default like most of the references; remembers the visitor's pick

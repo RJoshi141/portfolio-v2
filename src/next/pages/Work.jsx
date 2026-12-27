@@ -12,8 +12,9 @@ import { Tags } from "../Tags";
 import { Footer } from "../NextApp";
 import duoCardMp4 from "../../assets/case-studies/duo/duo-card.mp4";
 import duoCardPoster from "../../assets/case-studies/duo/duo-card-poster.jpg";
-import bHome from "../../assets/case-studies/bound/bound-card.jpg";
+import bHome from "../../assets/case-studies/bound/bound-cover.jpg";
 import jCard from "../../assets/case-studies/joydrop/joydrop-card-send.jpg";
+import evCard from "../../assets/case-studies/even/even-card.jpg";
 import lCard from "../../assets/case-studies/layer2/layer-card.jpg";
 import landscapeFrame from "../../assets/case-studies/iphone-landscape-frame.png";
 import zMenu from "../../assets/case-studies/zoomies/menu-poster.jpg";
@@ -135,7 +136,7 @@ export const CardArt = ({ p }) => {
   // Bound: the wax seal icon on a real home screen, filling the card
   // Layer: the routine review on a phone, lying on cork and linen
   if (p.slug === "layer") return <img src={lCard} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[50%_62%]" />;
-  if (p.slug === "bound") return <img src={bHome} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[52%_50%]" />;
+  if (p.slug === "bound") return <img src={bHome} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[45%_45%]" />;
   // Lumon: the retro terminal booting on a pale desk, the globe drawing itself on its screen
   if (p.slug === "lumon" && p.terminal) return (
     <div className="lumon-desk absolute inset-0 grid place-items-center">
@@ -155,7 +156,7 @@ export const CardArt = ({ p }) => {
     </div>
   );
   // Even: the reach dial turning on the web app, cropped tall so the ring fills the card
-  if (p.slug === "even" && p.cardDemo?.mp4) return <Clip mp4={p.cardDemo.mp4} poster={p.cardDemo.poster} className="absolute inset-0 w-full h-full object-cover" />;
+  if (p.slug === "even") return <img src={evCard} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[50%_45%]" />;
   // Joydrop: the app in hand, sending a joydrop
   if (p.slug === "joydrop") return <img src={jCard} alt="" loading="lazy" className="absolute inset-0 w-full h-full object-cover object-[50%_40%]" />;
   if (p.slug === "iphone-duo") return <Clip mp4={duoCardMp4} poster={duoCardPoster} className="absolute inset-0 w-full h-full object-cover scale-[1.06]" />;
