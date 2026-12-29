@@ -6,8 +6,7 @@
 // app opens with the draft filled in. ⌘/Ctrl + Enter sends. Edits stay put while you switch reasons.
 // The reason lives in the URL (#/contact/hiring), so a link can send recruiters straight to it.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { usePageMotion } from "../shared";
-import { Grid, at as col, Section, PageFoot } from "../mother";
+import { usePageMotion, useClock } from "../shared";
 import { CALENDLY, socials } from "../../revamp/data/content";
 import { openBooking } from "../openBooking";
 import { play } from "../sound";
@@ -238,8 +237,9 @@ const Compose = ({ at, setAt }) => {
 };
 
 export default function Contact({ slug }) {
-  const root = useRef(null);
+  const root = useRef(null), clock = useRef(null);
   usePageMotion(root);
+  useClock(clock);
   const start = DRAFTS.findIndex((d) => d.id === slug);
   const [at, setAtRaw] = useState(start < 0 ? 0 : start);
   // keep the reason in the URL without triggering a page change
@@ -247,33 +247,30 @@ export default function Contact({ slug }) {
 
   return (
     <main ref={root} className="case-mother ct mc">
-      <Grid className="mc-head">
-        <h1 data-fade className="m-xl" style={col("1 / span 8")}>Let's talk.</h1>
-        <p data-fade className="m-xl m-grey" style={col("1 / span 8")}>Book a call, or write. The email is already half written.</p>
-      </Grid>
-
-      <Section title="Book a call" col="4 / span 6">
-        <div data-fade><BookCall /></div>
-      </Section>
-
-      <Section title="Write" col="4 / span 6">
-        <div data-fade><Compose at={at} setAt={setAt} /></div>
-      </Section>
-
-      {/* my links, large, after Mother's contact page */}
-      <Section title="Elsewhere">
-        <ul className="mc-links">
-          {LINKS.map((s) => (
-            <li key={s.label} data-fade>
-              <a href={s.href} target={s.label === "Email" ? undefined : "_blank"} rel="noopener noreferrer" className="m-xl mc-link no-red">
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <PageFoot />
+      <h1 className="sr-only">Contact</h1>
+      {/* one screen of cards: who and when on the left (hello, book a call, my links), the email on the right */}
+      <section className="cb-board" aria-label="Contact">
+        <div className="bx cb-hello" style={{ "--d": 0 }}>
+          <p className="cb-title">Let's talk.</p>
+          <p className="cb-sub">Book a call, or write. The email is already half written.</p>
+          <p className="cb-when"><span>San Francisco, CA</span><span><span ref={clock} /> PT</span></p>
+        </div>
+        <div className="bx cb-book" style={{ "--d": 1 }}><BookCall /></div>
+        <div className="bx cb-links" style={{ "--d": 2 }}>
+          <span className="bx-label">Elsewhere</span>
+          <ul>
+            {LINKS.map((s) => (
+              <li key={s.label}>
+                <a href={s.href} target={s.label === "Email" ? undefined : "_blank"} rel="noopener noreferrer" className="no-red">
+                  <span>{s.label}</span>
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden><path d="M7 17 17 7M8 7h9v9" /></svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div className="bx cb-write" style={{ "--d": 3 }}><Compose at={at} setAt={setAt} /></div>
+      </section>
     </main>
   );
 }

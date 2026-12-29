@@ -6,6 +6,7 @@
 //   blocks yours and likes the middle, but it isn't perfect
 //   four in a row lights up, the rest of the board dims; the first move alternates between games
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PASTELS } from "./selection";
 import { play } from "./sound";
 
 const PINK = "#E784B0";
@@ -90,6 +91,8 @@ export default function ConnectFour() {
   const [score, setScore] = useState({ me: 0, pip: 0, draw: 0 });
   const win = winner(board), draw = !win && full(board), over = !!win || draw;
   const thinking = useRef(null);
+  // your pieces wear one of the highlight pastels, a new one each game (Pip plays in ink)
+  const [tint, setTint] = useState(() => Math.floor(Math.random() * PASTELS.length));
 
   const drop = useCallback((b, c, who) => {
     const r = dropRow(b, c); if (r < 0) return;
@@ -115,7 +118,7 @@ export default function ConnectFour() {
   const restart = () => {
     clearTimeout(thinking.current);
     const nf = first === ME ? PIP : ME;
-    setBoard(empty()); setLast(null); setFirst(nf); setTurn(nf);
+    setBoard(empty()); setTint((t) => (t + 1) % PASTELS.length); setLast(null); setFirst(nf); setTurn(nf);
     sfx("tap", false, 0.5);
   };
   const winning = new Set(win ? win.cells.map(([r, c]) => `${r}-${c}`) : []);
@@ -125,7 +128,7 @@ export default function ConnectFour() {
 
   return (
     // kept minimal: the board as thin rings with solid pieces, and one line of text underneath
-    <div className="c4-split">
+    <div className="c4-split" style={{ "--c4-you": PASTELS[tint] }}>
       <div className={`c4-stage ${over ? "is-over" : ""}`} onPointerLeave={() => setHover(-1)}>
         <div className="c4">
           {/* your next piece, waiting above the column you're pointing at */}

@@ -11,6 +11,7 @@ import Work from "./pages/Work";
 import About from "./pages/About";
 import Resume from "./pages/Resume";
 import Contact from "./pages/Contact";
+import Writing from "./pages/Writing";
 import "../styles/themeToggle.css";
 import Case from "./pages/Case";
 import CaseDrop from "./pages/CaseDrop";
@@ -472,7 +473,7 @@ export default function NextApp({ recovered = false }) {
     return () => window.removeEventListener("hashchange", onHash);
   }, [lenis]);
 
-  const pageFor = ({ page, slug }) => (page === "work" && slug ? (findProject(slug)?.mother ? CaseMother : findProject(slug)?.drop ? CaseDrop : Case) : page === "work" ? Work : page === "about" ? About : page === "resume" ? Resume : page === "contact" ? Contact : Work);
+  const pageFor = ({ page, slug }) => (page === "work" && slug ? (findProject(slug)?.mother ? CaseMother : findProject(slug)?.drop ? CaseDrop : Case) : page === "work" ? Work : page === "about" ? About : page === "resume" ? Resume : page === "contact" ? Contact : page === "writing" ? Writing : Work);
   const current = pages[pages.length - 1].route;
 
   return (
@@ -492,7 +493,7 @@ export default function NextApp({ recovered = false }) {
             style={entering ? { visibility: "hidden" } : undefined}
           >
             {/* drafting lines behind every page except works, resume and contact */}
-            {!((route.page === "work" && (!route.slug || findProject(route.slug)?.layout === "story")) || ["contact", "resume", "about"].includes(route.page)) && <GridLines />}
+            {!((route.page === "work" && (!route.slug || findProject(route.slug)?.layout === "story")) || ["contact", "resume", "about", "writing"].includes(route.page)) && <GridLines />}
             {/* every page sits centered; case studies keep equal room on both sides so their fixed legend never overlaps */}
             <div className={`relative z-10 ${route.page === "work" && route.slug && !findProject(route.slug)?.drop ? "md:px-[11rem]" : ""}`}><PageGuard><Page slug={route.slug} /></PageGuard></div>
           </div>
