@@ -14,6 +14,7 @@ export const experience = [
     link: "https://app.joydrop.me/",
     caseStudy: "#/work/joydrop",
     line: "Built the product from 0 to 1 as founding engineer across web and iOS, owning everything from Communities and push notifications to releases and performance.", // the one line the Resume page shows
+    more: "Shipped push notifications across 8+ triggers, released builds solo to TestFlight through EAS and CI/CD, and made the app about 30% faster.", // a second line on the Resume page: results from the bullets below
     bullets: [
       "Delivered the 0→1 build as founding engineer, owning the full stack end to end and shipping the product across web and iOS.",
       "Built the Communities feature end to end, letting users create public and private groups, send invites, and self-manage join requests.",
@@ -30,6 +31,7 @@ export const experience = [
     whereIcon: "sf",
     link: "https://brightmindenrichment.org/",
     line: "Rebuilt the donation flow and sped up the site with leaner React components and backend work, which lifted donations and engagement.", // the one line the Resume page shows
+    more: "Donation conversions rose 20%, load times dropped 30%, and the accessible features I shipped grew traffic and engagement by 25%.", // a second line on the Resume page: results from the bullets below
     bullets: [
       "Built and maintained donation pages with smoother, secure payment flows, lifting conversions by 20%.",
       "Cut load times by 30% with optimized React components and REST API integrations.",
@@ -45,6 +47,7 @@ export const experience = [
     whereIcon: "kentucky",
     link: "https://pressroom.toyota.com/facility/toyota-motor-manufacturing-kentucky/",
     line: "A summer at the Kentucky plant, replacing manual supplier change tracking with SQL pipelines and live Power BI dashboards used across five production teams.", // the one line the Resume page shows
+    more: "The pipelines cut manual errors by 20% and manual reporting by 40%, and made supplier data 42% faster to pull.", // a second line on the Resume page: results from the bullets below
     bullets: [
       "Designed and deployed SQL pipelines for Supplier Change Requests, reducing manual errors by 20%.",
       "Automated workflows with Azure and Kaizen methods, improving scalability and collaboration by 30%.",
@@ -60,6 +63,7 @@ export const experience = [
     whereIcon: "singapore",
     link: "https://beco-ventures.com/",
     line: "Four months in Singapore, building a cloud pipeline and React dashboards for real-time monitoring of thousands of greenhouse sensor readings.", // the one line the Resume page shows
+    more: "The dashboards made users 40% more efficient, real-time processing cut report generation by 30%, and the AWS setup held 99.9% uptime.", // a second line on the Resume page: results from the bullets below
     bullets: [
       "Built a cloud data pipeline for real-time monitoring of 10K+ greenhouse sensor readings.",
       "Built interactive dashboards with React, Python, SQL, and MongoDB, making users 40% more efficient.",
@@ -75,6 +79,7 @@ export const experience = [
     whereIcon: "cincinnati",
     link: "https://us.pg.com/",
     line: "At P&G's headquarters in Cincinnati, automating global warehouse reporting and building shared Power BI dashboards that helped teams across time zones decide faster.", // the one line the Resume page shows
+    more: "Automation with Excel VBA and REST APIs cut processing time by 40%, the dashboards sped up decisions by 25%, and PyTest pipelines kept the data accurate.", // a second line on the Resume page: results from the bullets below
     bullets: [
       "Automated analytics with Excel VBA and REST APIs, cutting processing time by 40% for global warehouse operations.",
       "Built Power BI dashboards that sped up decisions by 25% across 3+ time zones.",
@@ -90,6 +95,7 @@ export const experience = [
     whereIcon: "cincinnati",
     link: "https://apps.apple.com/us/app/kroger/id403901186",
     line: "My first internship, at Kroger's Virtual Innovation Studio during COVID, using usage data to improve navigation, accessibility and engagement on the Kroger iOS app.", // the one line the Resume page shows
+    more: "The features I shipped raised engagement 15% and retention 10%, and new navigation made the app more accessible for 500K+ users.", // a second line on the Resume page: results from the bullets below
     bullets: [
       "Enhanced Kroger Plus iOS features based on usage data, raising engagement 15% and retention 10%.",
       "Analyzed customer behavior to deliver personalized promotions, boosting interaction by 20%.",

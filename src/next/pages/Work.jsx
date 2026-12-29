@@ -341,11 +341,11 @@ export default function Work() {
   // the cards are simply there with the page (no staggered rise)
 
   return (
-    <main ref={root} className="pt-[7.5rem] md:pt-[10rem]">
+    <main ref={root} className="pt-[28px] md:pt-[33px]">
       {/* full width, like Mother's index: the page runs edge to edge with a small gutter */}
       <div className="px-5">
         {/* the title on the left (styled like the Resume page's) with the Image / List switch under it */}
-        <header className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-4 pb-10 md:pb-14">
+        <header className="relative z-10 flex flex-wrap items-start justify-between gap-x-6 gap-y-4 pb-8 md:pb-10 md:pl-[13px]">
           <div>
             <h1 className="res-title">Works</h1>
             <div className="work-view mt-3" role="group" aria-label="View">
